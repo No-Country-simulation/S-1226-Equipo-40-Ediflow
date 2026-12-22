@@ -163,7 +163,7 @@ The table `activity_event` is append-only and has no `updated_at`.
 | `unit_id` | `uuid` | Unit the access applies to. Empty for manager and staff. |
 | `role` | `text` | `manager`, `staff`, `owner`, `tenant`, `resident`. |
 | `status` | `text` | `pending`, `active`, `suspended`, `revoked`. |
-| `granted_by` | `uuid` | `contact_id` of the person who granted or approved the access. |
+| `granted_by` | `uuid` | Optional until approved (empty for `resident` requests). `contact_id` of the person who granted or approved the access. |
 | `granted_at` | `timestamptz` | |
 | `revoked_at` | `timestamptz` | Optional. |
 
@@ -252,7 +252,7 @@ The table `activity_event` is append-only and has no `updated_at`.
 | `unit_service.svc_code` | `area_booking`, `guest_reg`, `move_req` |
 | `guest_pass.status` | `active`, `used`, `expired`, `cancelled` |
 | `entry_log.entry_type` | `qr`, `manual` |
-| `activity_event.event_type` (initial) | `access_granted`, `access_revoked`, `access_suspended`, `access_restored`, `tenant_started`, `tenant_ended`, `srv_locked`, `srv_unlocked`, `guest_registered`, `entry_recorded` |
+| `activity_event.event_type` (initial) | `contact_created`, `relationship_started`, `relationship_ended`, `access_requested`, `access_granted`, `access_rejected`, `access_activated`, `access_revoked`, `access_suspended`, `access_restored`, `config_changed`, `srv_locked`, `srv_unlocked`, `guest_registered`, `entry_recorded` |
 
 ### Property configuration keys
 
