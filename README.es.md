@@ -27,6 +27,7 @@ flowchart LR
 Para evitar que este archivo crezca demasiado, las guías detalladas viven en documentos separados:
 
 * **Instalación y configuración:** *(pendiente — `docs/setup.md`)*
+* **Brief del proyecto:** [docs/project-brief.md](docs/project-brief.md)
 * **Reglas del equipo y agentes:** [AGENTS.md](AGENTS.md)
 * **Decisiones de diseño:** [docs/decisions/core_foundation_design_decisions.md](docs/decisions/core_foundation_design_decisions.md)
 * **Plantilla de spec de módulo:** [docs/templates/module-spec-template.md](docs/templates/module-spec-template.md)

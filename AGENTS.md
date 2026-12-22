@@ -15,7 +15,7 @@ Instructions for AI agents working in this repository. Humans should follow them
 
 ## 2. Before Changing Anything
 
-* Read the relevant documents in `docs/` before writing code or migrations.
+* Read `docs/project-brief.md` for product context and scope, and the relevant documents in `docs/` before writing code or migrations.
 * Check the status of every document you rely on. Only documents marked `approved` are a basis for implementation. Documents marked `proposed` are open for discussion and must not be implemented as final.
 * If the documentation is missing, ambiguous, or contradicts itself, **stop and ask**. Do not fill the gap with assumptions.
 
@@ -126,10 +126,11 @@ For commit format, branch naming, pull request workflow, and merge rules, follow
 
 ```text
 docs/
-  decisions/     Decision records and approved design decisions
-  specs/         Functional specifications, organized by module
-  templates/     Reusable documentation templates
-  data-model/    Tables, columns and key values
+  project-brief.md  Product context, goals, and scope
+  decisions/        Decision records and approved design decisions
+  specs/            Functional specifications, organized by module
+  templates/        Reusable documentation templates
+  data-model/       Tables, columns and key values
 
 src/
   app/           Routes (App Router)
