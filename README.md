@@ -27,6 +27,7 @@ flowchart LR
 Instead of growing this file, detailed guides live in dedicated documents:
 
 * **Setup & installation:** *(pending — `docs/setup.md`)*
+* **Project brief:** [docs/project-brief.md](docs/project-brief.md)
 * **Agent & team rules:** [AGENTS.md](AGENTS.md)
 * **Design decisions:** [docs/decisions/core_foundation_design_decisions.md](docs/decisions/core_foundation_design_decisions.md)
 * **Module spec template:** [docs/templates/module-spec-template.md](docs/templates/module-spec-template.md)
