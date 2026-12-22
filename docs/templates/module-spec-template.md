@@ -50,6 +50,10 @@ stateDiagram-v2
 * [ ] Migración y políticas RLS (si aplica).
 * [ ] Documentación actualizada (`docs/data-model/`, `README.md`, etc.).
 
-## 7. Preguntas abiertas
+## 7. Decisiones pendientes
 
-* [ ] *(Resolver antes de pasar el estado a `approved`.)*
+*Resolver antes de pasar el estado a `approved`. El usuario puede elegir una alternativa o escribir su propia decisión.*
+
+| ID | Tema / pregunta | Alternativas | Recomendada | Decisión |
+| :--- | :--- | :--- | :--- | :--- |
+| DEC-01 | *(Qué falta definir)* | A) ... / B) ... / C) Otra: ... | *(Opcional)* | *(Pendiente)* |

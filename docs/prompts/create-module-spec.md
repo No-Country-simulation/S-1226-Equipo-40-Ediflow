@@ -38,7 +38,7 @@ La especificación debe describir qué hace el módulo, quién lo utiliza, qué 
 5. Identifica actores, permisos, flujos, reglas de negocio, estados, excepciones y criterios de aceptación, según corresponda.
 6. Utiliza identificadores técnicos en inglés y descripciones funcionales en español.
 7. Conserva identificadores existentes cuando sean útiles.
-8. Registra las dudas, contradicciones y definiciones pendientes.
+8. Registra las dudas, contradicciones y definiciones pendientes en la sección **Decisiones pendientes** con alternativas concretas (`A`, `B`, `C) Otra: ...`) y, cuando sea útil, una recomendación.
 9. No inventes reglas ni tomes decisiones que correspondan al equipo.
 10. Mantén la especificación enfocada en el alcance del módulo.
 
@@ -57,6 +57,14 @@ No debe considerarse autorizada para implementación hasta que sea revisada y ap
 - No modificar código ni migraciones.
 - No crear documentos separados de diseño o tareas.
 - No implementar funcionalidades.
+
+## Resolución y aprobación
+
+Cuando el usuario seleccione o agregue su decisión para cada punto de **Decisiones pendientes**:
+
+1. Integra las decisiones elegidas en las secciones correspondientes de la especificación.
+2. Si alguna decisión afecta a varios módulos o al modelo de datos transversal, regístrala también en `docs/decisions/`.
+3. Marca la sección **Decisiones pendientes** como resuelta y cambia el estado de la especificación a `approved`.
 
 ## Resultado
 
