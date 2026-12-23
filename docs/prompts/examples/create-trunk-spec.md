@@ -10,6 +10,14 @@ El módulo Trunk constituye la base común de Ediflow. Debe proporcionar la estr
 
 Esta información será utilizada transversalmente por los demás módulos.
 
+## Fuente de referencia
+
+Utiliza como insumo principal:
+
+- `docs/references/Ficha 1 Tronco (property, unidades, personas y accesos al sistema).md`
+
+Contrasta su contenido con `docs/project-brief.md` y `docs/decisions/`: conserva las reglas que no entren en conflicto y registra cualquier contradicción o vacío en la sección **Decisiones pendientes** con alternativas.
+
 ## Alcance funcional esperado
 
 Analiza la documentación existente y determina cómo debe cubrirse:
