@@ -1,61 +1,55 @@
 /**
- * Purpose: Render SCR-01 property and private unit selection screen.
- * Inputs: Authenticated user context and selectable properties/units from Supabase.
- * Outputs: React UI allowing selection of a property and unit with summary details.
+ * Purpose: Reference property and unit selection screen using shared UI components and i18n.
+ * Inputs: Default locale dictionary.
+ * Outputs: Styled selection screen without internal technical identifiers in visible text.
  */
 
 import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
+import { DEFAULT_LOCALE, getDictionary } from '@/lib/i18n';
 
 /**
- * Property and unit selection page (SCR-01).
- * Users with access to multiple units can pick the active unit to inspect
- * its active relationships and user_role grants once connected to Supabase.
+ * Property and unit selection screen (reference implementation for team modules).
+ *
+ * @returns The rendered selection page.
  */
 export default function SelectPropertyPage() {
-  return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Select property and unit</h1>
-        <p className="text-sm text-neutral-600">
-          Choose a property and, when applicable, a private unit to view active relationships and
-          system access grants.
-        </p>
-      </header>
+  const t = getDictionary(DEFAULT_LOCALE);
 
-      <section className="rounded-lg border border-neutral-200 p-6">
-        <p className="text-sm text-neutral-700">
-          Database connection pending: once Trunk migrations are applied and{' '}
-          <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">
-            src/types/database.types.ts
-          </code>{' '}
-          is regenerated, this screen will list only the properties and units permitted by Row Level
-          Security.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            href="/properties/demo/settings"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50"
-          >
-            Settings (SCR-02)
-          </Link>
-          <Link
-            href="/properties/demo/locations"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50"
-          >
-            Locations (SCR-03)
-          </Link>
-          <Link
-            href="/properties/demo/contacts"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50"
-          >
-            Contacts (SCR-04)
-          </Link>
-          <Link
-            href="/properties/demo/user-roles"
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50"
-          >
-            User roles (SCR-05)
-          </Link>
+  const sections = [
+    { href: '/properties/demo/settings', label: t.nav.settings },
+    { href: '/properties/demo/locations', label: t.nav.locations },
+    { href: '/properties/demo/contacts', label: t.nav.contacts },
+    { href: '/properties/demo/user-roles', label: t.nav.userRoles },
+  ];
+
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <PageHeader
+        title={t.selectProperty.title}
+        description={t.selectProperty.subtitle}
+        action={<Badge variant="neutral">{t.common.comingSoon}</Badge>}
+      />
+
+      <Card className="space-y-2">
+        <h2 className="text-base font-medium text-slate-900">{t.selectProperty.emptyTitle}</h2>
+        <p className="text-sm text-slate-600">{t.selectProperty.emptyDescription}</p>
+      </Card>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-medium text-slate-700">{t.selectProperty.quickLinksTitle}</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {sections.map((section) => (
+            <Link
+              key={section.href}
+              href={section.href}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-700"
+            >
+              {section.label}
+            </Link>
+          ))}
         </div>
       </section>
     </main>
