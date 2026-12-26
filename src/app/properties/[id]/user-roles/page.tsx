@@ -4,8 +4,15 @@
  * Outputs: React UI shell for granting, requesting, approving, suspending, and revoking access.
  */
 
+import { Suspense } from "react";
+
 interface PropertyUserRolesPageProps {
   params: Promise<{ id: string }>;
+}
+
+async function PropertyIdLabel({ params }: PropertyUserRolesPageProps) {
+  const { id } = await params;
+  return <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>;
 }
 
 /**
@@ -14,15 +21,16 @@ interface PropertyUserRolesPageProps {
  * supports resident access requests (FL-03), invitation resend after 7 days (DEC-05),
  * and unit_user_cap feedback (AC-06).
  */
-export default async function PropertyUserRolesPage({ params }: PropertyUserRolesPageProps) {
-  const { id } = await params;
-
+export default function PropertyUserRolesPage({ params }: PropertyUserRolesPageProps) {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">User roles and access requests</h1>
         <p className="text-sm text-neutral-600">
-          Property ID: <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>
+          Property ID:{' '}
+          <Suspense fallback={<code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">...</code>}>
+            <PropertyIdLabel params={params} />
+          </Suspense>
         </p>
       </header>
 

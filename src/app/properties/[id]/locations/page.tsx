@@ -4,8 +4,15 @@
  * Outputs: React UI shell for hierarchical location, private_unit, and common_area management.
  */
 
+import { Suspense } from "react";
+
 interface PropertyLocationsPageProps {
   params: Promise<{ id: string }>;
+}
+
+async function PropertyIdLabel({ params }: PropertyLocationsPageProps) {
+  const { id } = await params;
+  return <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>;
 }
 
 /**
@@ -13,15 +20,16 @@ interface PropertyLocationsPageProps {
  * Managers can create, edit, and soft-deactivate (is_active = false) hierarchical
  * locations, private units, and common areas.
  */
-export default async function PropertyLocationsPage({ params }: PropertyLocationsPageProps) {
-  const { id } = await params;
-
+export default function PropertyLocationsPage({ params }: PropertyLocationsPageProps) {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Physical structure</h1>
         <p className="text-sm text-neutral-600">
-          Property ID: <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>
+          Property ID:{' '}
+          <Suspense fallback={<code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">...</code>}>
+            <PropertyIdLabel params={params} />
+          </Suspense>
         </p>
       </header>
 

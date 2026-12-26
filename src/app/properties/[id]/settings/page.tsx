@@ -4,8 +4,15 @@
  * Outputs: React UI for editing property metadata, property_config, and config_option.
  */
 
+import { Suspense } from "react";
+
 interface PropertySettingsPageProps {
   params: Promise<{ id: string }>;
+}
+
+async function PropertyIdLabel({ params }: PropertySettingsPageProps) {
+  const { id } = await params;
+  return <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>;
 }
 
 /**
@@ -13,15 +20,16 @@ interface PropertySettingsPageProps {
  * Restricted to managers; changes to unit_user_cap and owner_use_rented record
  * config_changed events in activity_event once connected to Supabase.
  */
-export default async function PropertySettingsPage({ params }: PropertySettingsPageProps) {
-  const { id } = await params;
-
+export default function PropertySettingsPage({ params }: PropertySettingsPageProps) {
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Property settings</h1>
         <p className="text-sm text-neutral-600">
-          Property ID: <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>
+          Property ID:{' '}
+          <Suspense fallback={<code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">...</code>}>
+            <PropertyIdLabel params={params} />
+          </Suspense>
         </p>
       </header>
 
