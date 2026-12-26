@@ -1,22 +1,25 @@
 /**
- * Purpose: Root layout configuring fonts, metadata, and shared Ediflow header chrome.
+ * Purpose: Root layout configuring Manrope/Fragment Mono fonts, theme initialization, and shared Ediflow header.
  * Inputs: Child route content.
- * Outputs: Full HTML document shell with consistent navigation and language defaults.
+ * Outputs: Full HTML document shell supporting the 4 Ediflow color palettes.
  */
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Fragment_Mono, Manrope } from 'next/font/google';
+import { ThemeSwitcher } from '@/components/theme-switcher';
+import { Logo } from '@/components/ui/logo';
 import { DEFAULT_LOCALE, getDictionary } from '@/lib/i18n';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const manrope = Manrope({
+  variable: '--font-manrope',
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const fragmentMono = Fragment_Mono({
+  variable: '--font-fragment-mono',
+  weight: '400',
   subsets: ['latin'],
 });
 
@@ -26,6 +29,8 @@ export const metadata: Metadata = {
   title: t.common.appName,
   description: t.common.appTagline,
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var k='ediflow-theme';var v=localStorage.getItem(k);var ok=['petroleo','dark','azul','claro'];document.documentElement.setAttribute('data-theme',ok.indexOf(v)!==-1?v:'petroleo');}catch(e){document.documentElement.setAttribute('data-theme','petroleo');}})();`;
 
 /**
  * Root application layout wrapping every route in the Ediflow shell.
@@ -37,22 +42,25 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang={DEFAULT_LOCALE}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="petroleo"
+      suppressHydrationWarning
+      className={`${manrope.variable} ${fragmentMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900"
-            >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
-                E
-              </span>
-              <span>{t.common.appName}</span>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-background text-foreground">
+        <header className="sticky top-0 z-40 border-b border-border bg-surface-card/95 backdrop-blur-sm">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+            <Link href="/" className="transition-opacity hover:opacity-90">
+              <Logo label={t.common.appName} />
             </Link>
-            <nav className="flex items-center gap-4 text-sm text-slate-600">
-              <Link href="/select-property" className="hover:text-indigo-600">
+            <nav className="flex items-center gap-3">
+              <ThemeSwitcher />
+              <Link
+                href="/select-property"
+                className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+              >
                 {t.nav.selectProperty}
               </Link>
             </nav>

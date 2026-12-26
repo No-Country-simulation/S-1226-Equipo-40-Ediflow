@@ -34,18 +34,20 @@ export default function SelectPropertyPage() {
       />
 
       <Card className="space-y-2">
-        <h2 className="text-base font-medium text-slate-900">{t.selectProperty.emptyTitle}</h2>
-        <p className="text-sm text-slate-600">{t.selectProperty.emptyDescription}</p>
+        <h2 className="text-base font-medium text-foreground">{t.selectProperty.emptyTitle}</h2>
+        <p className="text-sm text-muted-foreground">{t.selectProperty.emptyDescription}</p>
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-slate-700">{t.selectProperty.quickLinksTitle}</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">
+          {t.selectProperty.quickLinksTitle}
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {sections.map((section) => (
             <Link
               key={section.href}
               href={section.href}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-700"
+              className="rounded-xl border border-border bg-surface-card px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary-soft-foreground"
             >
               {section.label}
             </Link>
