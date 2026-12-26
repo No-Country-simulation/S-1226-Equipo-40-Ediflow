@@ -10,6 +10,12 @@ import {
   type PropertyConfigType,
 } from '@/lib/constants/config';
 import { ACTIVITY_EVENT } from '@/lib/constants/events';
+import type { Database } from '@/types/database.types';
+
+export type PropertyRow = Database['public']['Tables']['property']['Row'];
+export type PropertyInsert = Database['public']['Tables']['property']['Insert'];
+export type PropertyConfigRow = Database['public']['Tables']['property_config']['Row'];
+export type PropertyConfigInsert = Database['public']['Tables']['property_config']['Insert'];
 
 /**
  * Input to create or update a property.
