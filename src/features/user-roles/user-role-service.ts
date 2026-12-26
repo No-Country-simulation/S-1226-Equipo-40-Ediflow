@@ -13,21 +13,21 @@ import {
   canTransitionUserRoleStatus,
   type UserRoleStatus,
 } from '@/lib/constants/statuses';
+import type { Database } from '@/types/database.types';
+
+export type UserRoleRow = Database['public']['Tables']['user_role']['Row'];
+export type UserRoleInsert = Database['public']['Tables']['user_role']['Insert'];
 
 /**
  * Minimal user_role representation used by lifecycle rules.
  */
-export interface UserRoleRecord {
-  id: string;
-  property_id: string;
-  contact_id: string;
-  unit_id: string | null;
+export interface UserRoleRecord
+  extends Pick<
+    UserRoleRow,
+    'id' | 'property_id' | 'contact_id' | 'unit_id' | 'granted_by' | 'granted_at' | 'revoked_at' | 'created_at'
+  > {
   role: UserRoleType;
   status: UserRoleStatus;
-  granted_by: string | null;
-  granted_at: string | null;
-  revoked_at: string | null;
-  created_at: string;
 }
 
 /**

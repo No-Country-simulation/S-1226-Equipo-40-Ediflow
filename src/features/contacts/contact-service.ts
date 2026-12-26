@@ -13,30 +13,27 @@ import {
   type RelationshipRefType,
   type RelationshipRole,
 } from '@/lib/constants/roles';
+import type { Database } from '@/types/database.types';
+
+export type ContactRow = Database['public']['Tables']['contact']['Row'];
+export type ContactInsert = Database['public']['Tables']['contact']['Insert'];
+export type ContactRelationshipRow = Database['public']['Tables']['contact_relationship']['Row'];
 
 /**
  * Minimal contact representation needed for deduplication and validation.
  */
-export interface ContactRecord {
-  id: string;
-  property_id: string;
-  doc_num: string | null;
-  is_active: boolean;
-}
+export type ContactRecord = Pick<ContactRow, 'id' | 'property_id' | 'doc_num' | 'is_active'>;
 
 /**
  * Minimal contact_relationship representation needed for lifecycle rules.
  */
-export interface ContactRelationshipRecord {
-  id: string;
-  property_id: string;
-  contact_id: string;
+export interface ContactRelationshipRecord
+  extends Pick<
+    ContactRelationshipRow,
+    'id' | 'property_id' | 'contact_id' | 'ref_id' | 'valid_from' | 'valid_to' | 'is_active'
+  > {
   ref_type: RelationshipRefType;
-  ref_id: string;
   role: RelationshipRole;
-  valid_from: string;
-  valid_to: string | null;
-  is_active: boolean;
 }
 
 /**

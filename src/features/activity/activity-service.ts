@@ -5,6 +5,10 @@
  */
 
 import type { ActivityEventType } from '@/lib/constants/events';
+import type { Database } from '@/types/database.types';
+
+export type ActivityEventRow = Database['public']['Tables']['activity_event']['Row'];
+export type ActivityEventInsert = Database['public']['Tables']['activity_event']['Insert'];
 
 const FORBIDDEN_PII_KEYS = new Set(['doc_num', 'phone', 'email']);
 
@@ -24,10 +28,10 @@ export interface ActivityEventInput {
 /**
  * Validates and builds an activity_event record ensuring no personal fields are logged.
  * @param input - Event attributes to record.
- * @returns Sanitized activity_event payload.
+ * @returns Sanitized activity_event payload matching the generated database schema.
  * @throws Error when required identifiers are missing or forbidden PII keys are present.
  */
-export function buildActivityEvent(input: ActivityEventInput): ActivityEventInput {
+export function buildActivityEvent(input: ActivityEventInput): ActivityEventInsert {
   if (!input.property_id.trim()) {
     throw new Error('property_id is required to record an activity event.');
   }

@@ -4,6 +4,15 @@
  * Outputs: Validated payloads ready for persistence.
  */
 
+import type { Database } from '@/types/database.types';
+
+export type LocationRow = Database['public']['Tables']['location']['Row'];
+export type LocationInsert = Database['public']['Tables']['location']['Insert'];
+export type PrivateUnitRow = Database['public']['Tables']['private_unit']['Row'];
+export type PrivateUnitInsert = Database['public']['Tables']['private_unit']['Insert'];
+export type CommonAreaRow = Database['public']['Tables']['common_area']['Row'];
+export type CommonAreaInsert = Database['public']['Tables']['common_area']['Insert'];
+
 /**
  * Input to create or update a hierarchical location (tower, floor, zone).
  */
