@@ -1,18 +1,24 @@
 /**
  * Purpose: Entry point for Next.js request proxy (session refresh and route protection).
  * Inputs: Incoming NextRequest.
- * Outputs: NextResponse allowing the request to continue.
+ * Outputs: NextResponse with refreshed session cookies or redirect to /login.
  */
 
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, type NextResponse } from "next/server";
+import { updateSession } from "@/lib/supabase/proxy";
 
 /**
  * Handles incoming requests at the Next.js proxy boundary.
- * Currently passes requests through until session refresh is implemented.
  *
- * @param _request - The incoming Next.js request.
- * @returns A response that continues processing the request.
+ * @param request - The incoming Next.js request.
+ * @returns A response that refreshes session cookies or redirects unauthenticated users.
  */
-export function proxy(_request: NextRequest): NextResponse {
-  return NextResponse.next();
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  return updateSession(request);
 }
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};
