@@ -58,10 +58,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <nav className="flex items-center gap-3">
               <ThemeSwitcher />
               <Link
-                href="/select-property"
+                href="/login"
                 className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
-                {t.nav.selectProperty}
+                Iniciar sesión
               </Link>
             </nav>
           </div>
