@@ -78,7 +78,11 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
       {property ? (
         <section className="space-y-3">
           <h2 className="text-base font-semibold text-foreground">{t.settings.propertyDataTitle}</h2>
-          <PropertyInfoForm property={property} />
+          <PropertyInfoForm
+            property={property}
+            copy={t.forms.property}
+            savingLabel={t.common.saving}
+          />
         </section>
       ) : null}
 
@@ -89,7 +93,12 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {configs.map((cfg) => (
-              <PropertyConfigForm key={cfg.cfg_key} propertyId={id} config={cfg} />
+              <PropertyConfigForm
+                key={cfg.cfg_key}
+                propertyId={id}
+                config={cfg}
+                saveLabel={t.forms.config.save}
+              />
             ))}
           </div>
         )}
@@ -97,7 +106,7 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">{t.settings.catalogsTitle}</h2>
-        <CreateConfigOptionForm propertyId={id} />
+        <CreateConfigOptionForm propertyId={id} copy={t.forms.configOption} />
         {options.length === 0 ? (
           <Card className="p-5 text-sm text-muted-foreground">{t.settings.catalogsEmpty}</Card>
         ) : (
@@ -130,6 +139,8 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
                         propertyId={id}
                         optionId={opt.id}
                         isActive={opt.is_active}
+                        activateLabel={t.common.activate}
+                        deactivateLabel={t.common.deactivate}
                       />
                     </td>
                   </tr>

@@ -88,7 +88,14 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
         ))}
       </section>
 
-      <GrantAccessForm propertyId={id} contacts={contactOptions} units={unitOptions} />
+      <GrantAccessForm
+        propertyId={id}
+        contacts={contactOptions}
+        units={unitOptions}
+        copy={t.forms.grantAccess}
+        roleLabels={t.labels.roles}
+        savingLabel={t.common.saving}
+      />
 
       {roles.length === 0 ? (
         <Card className="p-6 text-sm text-muted-foreground">{t.userRoles.empty}</Card>
@@ -132,6 +139,7 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
                       propertyId={id}
                       userRoleId={row.id}
                       status={row.status as UserRoleStatus}
+                      copy={t.forms.userRoleActions}
                     />
                   </td>
                 </tr>

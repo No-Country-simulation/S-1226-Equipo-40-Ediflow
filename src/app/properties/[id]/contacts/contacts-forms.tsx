@@ -16,6 +16,8 @@ import {
   type ContactActionState,
 } from '@/features/contacts/contact-actions';
 
+import type { Dictionary } from '@/lib/i18n';
+
 const INITIAL_STATE: ContactActionState = { status: 'idle', message: '' };
 
 interface OptionItem {
@@ -25,37 +27,39 @@ interface OptionItem {
 
 interface CreateContactFormProps {
   propertyId: string;
+  copy: Dictionary['forms']['contact'];
+  savingLabel: string;
 }
 
 /**
  * Form to register a new contact (deduplicated by doc_num on the server).
- * @param props - Property id.
+ * @param props - Property id and localized copy.
  * @returns Rendered contact creation form.
  */
-export function CreateContactForm({ propertyId }: CreateContactFormProps) {
+export function CreateContactForm({ propertyId, copy, savingLabel }: CreateContactFormProps) {
   const boundAction = createContactAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
 
   return (
     <Card className="p-4">
       <form action={formAction} className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">Registrar contacto</h3>
+        <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
         <div className="grid gap-2.5 sm:grid-cols-4">
           <input
             name="code"
-            placeholder="Código (C-01)"
+            placeholder={copy.codePlaceholder}
             required
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
           <input
             name="first_name"
-            placeholder="Nombre"
+            placeholder={copy.firstNamePlaceholder}
             required
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
           <input
             name="display_name"
-            placeholder="Nombre visible"
+            placeholder={copy.displayNamePlaceholder}
             required
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
@@ -64,30 +68,30 @@ export function CreateContactForm({ propertyId }: CreateContactFormProps) {
             defaultValue="person"
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           >
-            <option value="person">Persona</option>
-            <option value="company">Empresa</option>
+            <option value="person">{copy.person}</option>
+            <option value="company">{copy.company}</option>
           </select>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-4">
           <input
             name="last_name"
-            placeholder="Apellido (opcional)"
+            placeholder={copy.lastNamePlaceholder}
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
           <input
             name="doc_num"
-            placeholder="Documento (opcional)"
+            placeholder={copy.docNumPlaceholder}
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
           <input
             name="phone"
-            placeholder="Teléfono (opcional)"
+            placeholder={copy.phonePlaceholder}
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
           <input
             name="email"
             type="email"
-            placeholder="Email (opcional)"
+            placeholder={copy.emailPlaceholder}
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           />
         </div>
@@ -100,7 +104,7 @@ export function CreateContactForm({ propertyId }: CreateContactFormProps) {
             disabled={isPending}
             className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-medium text-background disabled:opacity-60"
           >
-            {isPending ? 'Guardando...' : 'Registrar'}
+            {isPending ? savingLabel : copy.submit}
           </button>
         </div>
       </form>
@@ -112,17 +116,23 @@ interface StartRelationshipFormProps {
   propertyId: string;
   contacts: OptionItem[];
   units: OptionItem[];
+  copy: Dictionary['forms']['relationship'];
+  roleLabels: Record<string, string>;
+  savingLabel: string;
 }
 
 /**
  * Form to create a new contact_relationship.
- * @param props - Property id, available contacts, and private units.
+ * @param props - Property id, available contacts, private units, and localized copy.
  * @returns Rendered relationship form.
  */
 export function StartRelationshipForm({
   propertyId,
   contacts,
   units,
+  copy,
+  roleLabels,
+  savingLabel,
 }: StartRelationshipFormProps) {
   const boundAction = startRelationshipAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
@@ -133,14 +143,14 @@ export function StartRelationshipForm({
   return (
     <Card className="p-4">
       <form action={formAction} className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">Crear vínculo</h3>
+        <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
         <div className="grid gap-2.5 sm:grid-cols-4">
           <select
             name="contact_id"
             required
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           >
-            <option value="">Contacto...</option>
+            <option value="">{copy.contactPlaceholder}</option>
             {contacts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
@@ -153,13 +163,13 @@ export function StartRelationshipForm({
             onChange={(e) => setRole(e.target.value)}
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           >
-            <option value="owner">Propietario (owner)</option>
-            <option value="tenant">Inquilino (tenant)</option>
-            <option value="resident">Residente (resident)</option>
-            <option value="guest">Invitado (guest)</option>
-            <option value="manager">Administrador (manager)</option>
-            <option value="staff">Personal (staff)</option>
-            <option value="provider">Proveedor (provider)</option>
+            {(['owner', 'tenant', 'resident', 'guest', 'manager', 'staff', 'provider'] as const).map(
+              (r) => (
+                <option key={r} value={r}>
+                  {roleLabels[r] ?? r}
+                </option>
+              ),
+            )}
           </select>
           {needsUnit ? (
             <select
@@ -167,7 +177,7 @@ export function StartRelationshipForm({
               required
               className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
             >
-              <option value="">Unidad...</option>
+              <option value="">{copy.unitPlaceholder}</option>
               {units.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.label}
@@ -176,7 +186,7 @@ export function StartRelationshipForm({
             </select>
           ) : (
             <div className="flex items-center rounded-lg border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground">
-              A nivel de propiedad
+              {copy.propertyLevel}
             </div>
           )}
           <input
@@ -196,7 +206,7 @@ export function StartRelationshipForm({
             disabled={isPending}
             className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-medium text-background disabled:opacity-60"
           >
-            {isPending ? 'Guardando...' : 'Iniciar vínculo'}
+            {isPending ? savingLabel : copy.submit}
           </button>
         </div>
       </form>
@@ -207,14 +217,19 @@ export function StartRelationshipForm({
 interface DeactivateContactButtonProps {
   propertyId: string;
   contactId: string;
+  label: string;
 }
 
 /**
  * Button to soft-deactivate a contact when it has no active relationships.
- * @param props - Property id and contact id.
+ * @param props - Property id, contact id, and label.
  * @returns Rendered button.
  */
-export function DeactivateContactButton({ propertyId, contactId }: DeactivateContactButtonProps) {
+export function DeactivateContactButton({
+  propertyId,
+  contactId,
+  label,
+}: DeactivateContactButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -234,7 +249,7 @@ export function DeactivateContactButton({ propertyId, contactId }: DeactivateCon
         }}
         className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground disabled:opacity-60"
       >
-        {isPending ? '...' : 'Desactivar'}
+        {isPending ? '...' : label}
       </button>
       {error ? <span className="text-[11px] text-muted-foreground">{error}</span> : null}
     </div>
@@ -244,16 +259,18 @@ export function DeactivateContactButton({ propertyId, contactId }: DeactivateCon
 interface EndRelationshipButtonProps {
   propertyId: string;
   relationshipId: string;
+  label: string;
 }
 
 /**
  * Button to end an active contact_relationship.
- * @param props - Property id and relationship id.
+ * @param props - Property id, relationship id, and label.
  * @returns Rendered button.
  */
 export function EndRelationshipButton({
   propertyId,
   relationshipId,
+  label,
 }: EndRelationshipButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -274,7 +291,7 @@ export function EndRelationshipButton({
         }}
         className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
       >
-        {isPending ? '...' : 'Finalizar'}
+        {isPending ? '...' : label}
       </button>
       {error ? <span className="text-[11px] text-muted-foreground">{error}</span> : null}
     </div>

@@ -101,6 +101,56 @@ export interface Dictionary {
     linked: string;
     pending: string;
   };
+  forms: {
+    property: { code: string; name: string; address: string; submit: string };
+    config: { save: string };
+    configOption: { category: string; code: string; name: string; submit: string; adding: string };
+    location: { codePlaceholder: string; namePlaceholder: string; noParent: string; submit: string };
+    space: {
+      unitCodePlaceholder: string;
+      unitNamePlaceholder: string;
+      unitSubmit: string;
+      areaCodePlaceholder: string;
+      areaNamePlaceholder: string;
+      areaSubmit: string;
+      noLocation: string;
+    };
+    contact: {
+      heading: string;
+      codePlaceholder: string;
+      firstNamePlaceholder: string;
+      displayNamePlaceholder: string;
+      lastNamePlaceholder: string;
+      docNumPlaceholder: string;
+      phonePlaceholder: string;
+      emailPlaceholder: string;
+      person: string;
+      company: string;
+      submit: string;
+    };
+    relationship: {
+      heading: string;
+      contactPlaceholder: string;
+      unitPlaceholder: string;
+      propertyLevel: string;
+      submit: string;
+      end: string;
+    };
+    grantAccess: {
+      heading: string;
+      contactPlaceholder: string;
+      unitPlaceholder: string;
+      entireProperty: string;
+      submit: string;
+    };
+    userRoleActions: {
+      final: string;
+      activate: string;
+      suspend: string;
+      restore: string;
+      revoke: string;
+    };
+  };
   home: {
     title: string;
     subtitle: string;
@@ -238,6 +288,67 @@ const es: Dictionary = {
     auth: 'Auth',
     linked: 'Vinculado',
     pending: 'Pendiente',
+  },
+  forms: {
+    property: { code: 'Código', name: 'Nombre', address: 'Dirección', submit: 'Guardar propiedad' },
+    config: { save: 'Guardar' },
+    configOption: {
+      category: 'Categoría',
+      code: 'Código',
+      name: 'Nombre',
+      submit: 'Agregar opción',
+      adding: 'Agregando...',
+    },
+    location: {
+      codePlaceholder: 'Código (T1)',
+      namePlaceholder: 'Nombre (Torre 1)',
+      noParent: 'Sin ubicación padre',
+      submit: 'Agregar ubicación',
+    },
+    space: {
+      unitCodePlaceholder: 'Código (502)',
+      unitNamePlaceholder: 'Nombre (Apt 502)',
+      unitSubmit: 'Agregar unidad',
+      areaCodePlaceholder: 'Código (BBQ)',
+      areaNamePlaceholder: 'Nombre (Quincho)',
+      areaSubmit: 'Agregar área común',
+      noLocation: 'Sin ubicación',
+    },
+    contact: {
+      heading: 'Registrar contacto',
+      codePlaceholder: 'Código (C-01)',
+      firstNamePlaceholder: 'Nombre',
+      displayNamePlaceholder: 'Nombre visible',
+      lastNamePlaceholder: 'Apellido (opcional)',
+      docNumPlaceholder: 'Documento (opcional)',
+      phonePlaceholder: 'Teléfono (opcional)',
+      emailPlaceholder: 'Email (opcional)',
+      person: 'Persona',
+      company: 'Empresa',
+      submit: 'Registrar',
+    },
+    relationship: {
+      heading: 'Crear vínculo',
+      contactPlaceholder: 'Contacto...',
+      unitPlaceholder: 'Unidad...',
+      propertyLevel: 'A nivel de propiedad',
+      submit: 'Iniciar vínculo',
+      end: 'Finalizar',
+    },
+    grantAccess: {
+      heading: 'Otorgar acceso',
+      contactPlaceholder: 'Contacto...',
+      unitPlaceholder: 'Unidad...',
+      entireProperty: 'Toda la propiedad',
+      submit: 'Otorgar acceso',
+    },
+    userRoleActions: {
+      final: 'Final',
+      activate: 'Activar',
+      suspend: 'Suspender',
+      restore: 'Restaurar',
+      revoke: 'Revocar',
+    },
   },
   home: {
     title: 'Administra tu edificio en un solo lugar',
@@ -416,6 +527,67 @@ const en: Dictionary = {
     auth: 'Auth',
     linked: 'Linked',
     pending: 'Pending',
+  },
+  forms: {
+    property: { code: 'Code', name: 'Name', address: 'Address', submit: 'Save property' },
+    config: { save: 'Save' },
+    configOption: {
+      category: 'Category',
+      code: 'Code',
+      name: 'Name',
+      submit: 'Add option',
+      adding: 'Adding...',
+    },
+    location: {
+      codePlaceholder: 'Code (T1)',
+      namePlaceholder: 'Name (Tower 1)',
+      noParent: 'No parent location',
+      submit: 'Add location',
+    },
+    space: {
+      unitCodePlaceholder: 'Code (502)',
+      unitNamePlaceholder: 'Name (Apt 502)',
+      unitSubmit: 'Add unit',
+      areaCodePlaceholder: 'Code (BBQ)',
+      areaNamePlaceholder: 'Name (Grill)',
+      areaSubmit: 'Add common area',
+      noLocation: 'No location',
+    },
+    contact: {
+      heading: 'Register contact',
+      codePlaceholder: 'Code (C-01)',
+      firstNamePlaceholder: 'First name',
+      displayNamePlaceholder: 'Display name',
+      lastNamePlaceholder: 'Last name (optional)',
+      docNumPlaceholder: 'Document (optional)',
+      phonePlaceholder: 'Phone (optional)',
+      emailPlaceholder: 'Email (optional)',
+      person: 'Person',
+      company: 'Company',
+      submit: 'Register',
+    },
+    relationship: {
+      heading: 'Create relationship',
+      contactPlaceholder: 'Contact...',
+      unitPlaceholder: 'Unit...',
+      propertyLevel: 'Property level',
+      submit: 'Start relationship',
+      end: 'End',
+    },
+    grantAccess: {
+      heading: 'Grant access',
+      contactPlaceholder: 'Contact...',
+      unitPlaceholder: 'Unit...',
+      entireProperty: 'Entire property',
+      submit: 'Grant access',
+    },
+    userRoleActions: {
+      final: 'Final',
+      activate: 'Activate',
+      suspend: 'Suspend',
+      restore: 'Restore',
+      revoke: 'Revoke',
+    },
   },
   home: {
     title: 'Manage your building in one place',

@@ -98,8 +98,19 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
-      <CreateContactForm propertyId={id} />
-      <StartRelationshipForm propertyId={id} contacts={contactOptions} units={unitOptions} />
+      <CreateContactForm
+        propertyId={id}
+        copy={t.forms.contact}
+        savingLabel={t.common.saving}
+      />
+      <StartRelationshipForm
+        propertyId={id}
+        contacts={contactOptions}
+        units={unitOptions}
+        copy={t.forms.relationship}
+        roleLabels={t.labels.roles}
+        savingLabel={t.common.saving}
+      />
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">{t.contacts.directoryTitle}</h2>
@@ -150,7 +161,11 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
                       </td>
                       <td className="px-4 py-2.5 text-right">
                         {contact.is_active ? (
-                          <DeactivateContactButton propertyId={id} contactId={contact.id} />
+                          <DeactivateContactButton
+                            propertyId={id}
+                            contactId={contact.id}
+                            label={t.common.deactivate}
+                          />
                         ) : (
                           <span className="text-xs text-muted-foreground">—</span>
                         )}
@@ -199,7 +214,11 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       {rel.is_active && rel.valid_to === null ? (
-                        <EndRelationshipButton propertyId={id} relationshipId={rel.id} />
+                        <EndRelationshipButton
+                          propertyId={id}
+                          relationshipId={rel.id}
+                          label={t.forms.relationship.end}
+                        />
                       ) : (
                         <span className="text-xs text-muted-foreground">{t.contacts.closed}</span>
                       )}

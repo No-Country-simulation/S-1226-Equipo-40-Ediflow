@@ -105,12 +105,19 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     table="location"
                     recordId={loc.id}
                     isActive={loc.is_active}
+                    activateLabel={t.common.activate}
+                    deactivateLabel={t.common.deactivate}
                   />
                 </li>
               ))}
             </ul>
           )}
-          <CreateLocationForm propertyId={id} locations={locations} />
+          <CreateLocationForm
+            propertyId={id}
+            locations={locations}
+            copy={t.forms.location}
+            savingLabel={t.common.saving}
+          />
         </Card>
 
         <Card className="space-y-3 p-5">
@@ -138,12 +145,20 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     table="private_unit"
                     recordId={unit.id}
                     isActive={unit.is_active}
+                    activateLabel={t.common.activate}
+                    deactivateLabel={t.common.deactivate}
                   />
                 </li>
               ))}
             </ul>
           )}
-          <CreateSpaceForm propertyId={id} locations={locations} kind="private_unit" />
+          <CreateSpaceForm
+            propertyId={id}
+            locations={locations}
+            kind="private_unit"
+            copy={t.forms.space}
+            savingLabel={t.common.saving}
+          />
         </Card>
 
         <Card className="space-y-3 p-5">
@@ -171,12 +186,20 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     table="common_area"
                     recordId={area.id}
                     isActive={area.is_active}
+                    activateLabel={t.common.activate}
+                    deactivateLabel={t.common.deactivate}
                   />
                 </li>
               ))}
             </ul>
           )}
-          <CreateSpaceForm propertyId={id} locations={locations} kind="common_area" />
+          <CreateSpaceForm
+            propertyId={id}
+            locations={locations}
+            kind="common_area"
+            copy={t.forms.space}
+            savingLabel={t.common.saving}
+          />
         </Card>
       </section>
     </>

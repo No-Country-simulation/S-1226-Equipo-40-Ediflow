@@ -15,6 +15,8 @@ import {
   type StructureActionState,
 } from '@/features/units/structure-actions';
 
+import type { Dictionary } from '@/lib/i18n';
+
 const INITIAL_STATE: StructureActionState = { status: 'idle', message: '' };
 
 interface LocationOption {
@@ -26,14 +28,21 @@ interface LocationOption {
 interface CreateLocationFormProps {
   propertyId: string;
   locations: LocationOption[];
+  copy: Dictionary['forms']['location'];
+  savingLabel: string;
 }
 
 /**
  * Form to create a hierarchical location.
- * @param props - Property id and available parent locations.
+ * @param props - Property id, available parent locations, and localized copy.
  * @returns Rendered location form.
  */
-export function CreateLocationForm({ propertyId, locations }: CreateLocationFormProps) {
+export function CreateLocationForm({
+  propertyId,
+  locations,
+  copy,
+  savingLabel,
+}: CreateLocationFormProps) {
   const boundAction = createLocationAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
 
@@ -42,13 +51,13 @@ export function CreateLocationForm({ propertyId, locations }: CreateLocationForm
       <div className="grid grid-cols-2 gap-2">
         <input
           name="code"
-          placeholder="Código (T1)"
+          placeholder={copy.codePlaceholder}
           required
           className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
         />
         <input
           name="name"
-          placeholder="Nombre (Torre 1)"
+          placeholder={copy.namePlaceholder}
           required
           className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
         />
@@ -58,7 +67,7 @@ export function CreateLocationForm({ propertyId, locations }: CreateLocationForm
         defaultValue=""
         className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
       >
-        <option value="">Sin ubicación padre</option>
+        <option value="">{copy.noParent}</option>
         {locations.map((loc) => (
           <option key={loc.id} value={loc.id}>
             {loc.name} ({loc.code})
@@ -70,7 +79,7 @@ export function CreateLocationForm({ propertyId, locations }: CreateLocationForm
         disabled={isPending}
         className="w-full rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background disabled:opacity-60"
       >
-        {isPending ? 'Guardando...' : 'Agregar ubicación'}
+        {isPending ? savingLabel : copy.submit}
       </button>
       {state.status !== 'idle' ? (
         <p className="text-xs text-muted-foreground">{state.message}</p>
@@ -83,23 +92,33 @@ interface CreateSpaceFormProps {
   propertyId: string;
   locations: LocationOption[];
   kind: 'private_unit' | 'common_area';
+  copy: Dictionary['forms']['space'];
+  savingLabel: string;
 }
 
 /**
  * Form to create a private unit or common area.
- * @param props - Property id, available locations, and target entity kind.
+ * @param props - Property id, available locations, target entity kind, and localized copy.
  * @returns Rendered space creation form.
  */
-export function CreateSpaceForm({ propertyId, locations, kind }: CreateSpaceFormProps) {
+export function CreateSpaceForm({
+  propertyId,
+  locations,
+  kind,
+  copy,
+  savingLabel,
+}: CreateSpaceFormProps) {
   const action =
     kind === 'private_unit'
       ? createPrivateUnitAction.bind(null, propertyId)
       : createCommonAreaAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(action, INITIAL_STATE);
 
-  const codePlaceholder = kind === 'private_unit' ? 'Código (502)' : 'Código (BBQ)';
-  const namePlaceholder = kind === 'private_unit' ? 'Nombre (Apt 502)' : 'Nombre (Quincho)';
-  const submitLabel = kind === 'private_unit' ? 'Agregar unidad' : 'Agregar área común';
+  const codePlaceholder =
+    kind === 'private_unit' ? copy.unitCodePlaceholder : copy.areaCodePlaceholder;
+  const namePlaceholder =
+    kind === 'private_unit' ? copy.unitNamePlaceholder : copy.areaNamePlaceholder;
+  const submitLabel = kind === 'private_unit' ? copy.unitSubmit : copy.areaSubmit;
 
   return (
     <form action={formAction} className="space-y-2 border-t border-border pt-3">
@@ -122,7 +141,7 @@ export function CreateSpaceForm({ propertyId, locations, kind }: CreateSpaceForm
         defaultValue=""
         className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
       >
-        <option value="">Sin ubicación</option>
+        <option value="">{copy.noLocation}</option>
         {locations.map((loc) => (
           <option key={loc.id} value={loc.id}>
             {loc.name} ({loc.code})
@@ -134,7 +153,7 @@ export function CreateSpaceForm({ propertyId, locations, kind }: CreateSpaceForm
         disabled={isPending}
         className="w-full rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background disabled:opacity-60"
       >
-        {isPending ? 'Guardando...' : submitLabel}
+        {isPending ? savingLabel : submitLabel}
       </button>
       {state.status !== 'idle' ? (
         <p className="text-xs text-muted-foreground">{state.message}</p>
@@ -148,11 +167,13 @@ interface ToggleStructureButtonProps {
   table: 'location' | 'private_unit' | 'common_area';
   recordId: string;
   isActive: boolean;
+  activateLabel: string;
+  deactivateLabel: string;
 }
 
 /**
  * Button to soft-toggle is_active on a structure record (BR-12).
- * @param props - Property id, table name, record id, and current active state.
+ * @param props - Property id, table name, record id, active state, and labels.
  * @returns Rendered toggle button.
  */
 export function ToggleStructureButton({
@@ -160,6 +181,8 @@ export function ToggleStructureButton({
   table,
   recordId,
   isActive,
+  activateLabel,
+  deactivateLabel,
 }: ToggleStructureButtonProps) {
   const [isPending, startTransition] = useTransition();
 
@@ -174,7 +197,7 @@ export function ToggleStructureButton({
       }}
       className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
     >
-      {isPending ? '...' : isActive ? 'Desactivar' : 'Activar'}
+      {isPending ? '...' : isActive ? deactivateLabel : activateLabel}
     </button>
   );
 }
