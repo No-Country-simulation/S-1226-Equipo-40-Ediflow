@@ -9,7 +9,6 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { PropertyNav } from "@/components/ui/property-nav";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -49,15 +48,12 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
   if (propertyRes.error || configRes.error || optionsRes.error) {
     const err = propertyRes.error ?? configRes.error ?? optionsRes.error;
     return (
-      <>
-        <PropertyNav propertyId={id} active="settings" />
-        <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">{t.settings.loadError}</p>
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-            {err?.message}
-          </p>
-        </Card>
-      </>
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.settings.loadError}</p>
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+          {err?.message}
+        </p>
+      </Card>
     );
   }
 
@@ -67,8 +63,6 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
 
   return (
     <>
-      <PropertyNav propertyId={id} active="settings" />
-
       <PageHeader
         title={property ? `${t.settings.title} · ${property.name}` : t.settings.title}
         description={property?.address ?? t.settings.subtitle}

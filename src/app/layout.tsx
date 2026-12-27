@@ -6,13 +6,16 @@
 
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import { Fragment_Mono, Manrope } from 'next/font/google';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/ui/logo';
+import { UserMenu } from '@/components/ui/user-menu';
 import { DEFAULT_LOCALE, getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
+import { createClient } from '@/lib/supabase/server';
 import './globals.css';
 
 const manrope = Manrope({
@@ -42,19 +45,31 @@ const THEME_INIT_SCRIPT = `(function(){try{var k='ediflow-theme';var v=localStor
  * @returns The rendered HTML root document.
  */
 async function HeaderNav() {
-  const locale = await getServerLocale();
+  await connection();
+  const [locale, supabase] = await Promise.all([getServerLocale(), createClient()]);
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
   const dict = getDictionary(locale);
 
   return (
     <nav className="flex items-center gap-3">
       <LanguageSwitcher currentLocale={locale} label={dict.common.languageLabel} />
       <ThemeSwitcher />
-      <Link
-        href="/login"
-        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-      >
-        {dict.common.signIn}
-      </Link>
+      {user?.email ? (
+        <UserMenu
+          email={user.email}
+          selectPropertyLabel={dict.nav.selectProperty}
+          signOutLabel={dict.common.signOut}
+          signingOutLabel={dict.common.signingOut}
+        />
+      ) : (
+        <Link
+          href="/login"
+          className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+        >
+          {dict.common.signIn}
+        </Link>
+      )}
     </nav>
   );
 }

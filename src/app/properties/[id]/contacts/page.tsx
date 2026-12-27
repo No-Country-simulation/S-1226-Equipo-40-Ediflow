@@ -9,7 +9,6 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { PropertyNav } from "@/components/ui/property-nav";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -55,15 +54,12 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
     const err =
       propertyRes.error ?? contactsRes.error ?? relationsRes.error ?? unitsRes.error;
     return (
-      <>
-        <PropertyNav propertyId={id} active="contacts" />
-        <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-            {err?.message}
-          </p>
-        </Card>
-      </>
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+          {err?.message}
+        </p>
+      </Card>
     );
   }
 
@@ -90,8 +86,6 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
 
   return (
     <>
-      <PropertyNav propertyId={id} active="contacts" />
-
       <PageHeader
         title={property ? `${t.contacts.title} · ${property.name}` : t.contacts.title}
         description={t.contacts.subtitle}
