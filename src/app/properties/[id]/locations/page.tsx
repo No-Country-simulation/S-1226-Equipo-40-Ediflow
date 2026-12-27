@@ -1,0 +1,158 @@
+/**
+ * Purpose: Render SCR-03 physical structure screen connected to Supabase (read-only).
+ * Inputs: Dynamic route parameter id (property id).
+ * Outputs: Lists of locations, private units, and common areas for the property.
+ */
+
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { PropertyNav } from "@/components/ui/property-nav";
+import { createClient } from "@/lib/supabase/server";
+
+interface PropertyLocationsPageProps {
+  params: Promise<{ id: string }>;
+}
+
+async function LocationsContent({ params }: PropertyLocationsPageProps) {
+  await connection();
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const [propertyRes, locationsRes, unitsRes, areasRes] = await Promise.all([
+    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+    supabase
+      .from("location")
+      .select("id, code, name, is_active")
+      .eq("property_id", id)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("private_unit")
+      .select("id, code, name, is_active")
+      .eq("property_id", id)
+      .order("code", { ascending: true }),
+    supabase
+      .from("common_area")
+      .select("id, code, name, is_active")
+      .eq("property_id", id)
+      .order("code", { ascending: true }),
+  ]);
+
+  if (propertyRes.error || locationsRes.error || unitsRes.error || areasRes.error) {
+    const err = propertyRes.error ?? locationsRes.error ?? unitsRes.error ?? areasRes.error;
+    return (
+      <>
+        <PropertyNav propertyId={id} active="locations" />
+        <Card className="space-y-2 p-6">
+          <p className="text-sm font-medium text-foreground">No se pudo cargar la estructura física.</p>
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {err?.message}
+          </p>
+        </Card>
+      </>
+    );
+  }
+
+  const property = propertyRes.data;
+  const locations = locationsRes.data ?? [];
+  const units = unitsRes.data ?? [];
+  const areas = areasRes.data ?? [];
+
+  return (
+    <>
+      <PropertyNav propertyId={id} active="locations" />
+
+      <PageHeader
+        title={property ? `Estructura física · ${property.name}` : "Estructura física"}
+        description="Ubicaciones, unidades privadas y áreas comunes registradas en la propiedad."
+        action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
+      />
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Card className="space-y-3 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-foreground">Ubicaciones</h2>
+            <Badge variant="neutral">{locations.length}</Badge>
+          </div>
+          {locations.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Sin ubicaciones.</p>
+          ) : (
+            <ul className="space-y-2">
+              {locations.map((loc) => (
+                <li
+                  key={loc.id}
+                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                >
+                  <span className="text-foreground">{loc.name}</span>
+                  <code className="text-xs text-muted-foreground">{loc.code}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="space-y-3 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-foreground">Unidades privadas</h2>
+            <Badge variant="neutral">{units.length}</Badge>
+          </div>
+          {units.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Sin unidades.</p>
+          ) : (
+            <ul className="space-y-2">
+              {units.map((unit) => (
+                <li
+                  key={unit.id}
+                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                >
+                  <span className="text-foreground">{unit.name}</span>
+                  <code className="text-xs text-muted-foreground">{unit.code}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="space-y-3 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-foreground">Áreas comunes</h2>
+            <Badge variant="neutral">{areas.length}</Badge>
+          </div>
+          {areas.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Sin áreas comunes.</p>
+          ) : (
+            <ul className="space-y-2">
+              {areas.map((area) => (
+                <li
+                  key={area.id}
+                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                >
+                  <span className="text-foreground">{area.name}</span>
+                  <code className="text-xs text-muted-foreground">{area.code}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </section>
+    </>
+  );
+}
+
+/**
+ * Physical structure page (SCR-03).
+ *
+ * @param props - Route params containing property id.
+ * @returns Rendered physical structure screen.
+ */
+export default function PropertyLocationsPage({ params }: PropertyLocationsPageProps) {
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <Suspense fallback={<Card className="p-6 text-sm text-muted-foreground">Cargando estructura...</Card>}>
+        <LocationsContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
