@@ -1,7 +1,7 @@
 /**
- * Purpose: Render SCR-02 property settings screen connected to Supabase (read-only).
+ * Purpose: Render SCR-02 property settings screen connected to Supabase with mutations.
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: Property details, property_config values, and config_option catalogs.
+ * Outputs: Editable property details, property_config values, and config_option catalogs.
  */
 
 import { Suspense } from "react";
@@ -12,6 +12,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
 import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import {
+  CreateConfigOptionForm,
+  PropertyConfigForm,
+  PropertyInfoForm,
+  ToggleOptionButton,
+} from "./settings-forms";
 
 interface PropertySettingsPageProps {
   params: Promise<{ id: string }>;
@@ -67,6 +73,13 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
+      {property ? (
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-foreground">Datos de la propiedad</h2>
+          <PropertyInfoForm property={property} />
+        </section>
+      ) : null}
+
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">Parámetros de la propiedad</h2>
         {configs.length === 0 ? (
@@ -74,15 +87,7 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {configs.map((cfg) => (
-              <Card key={cfg.cfg_key} className="space-y-1.5 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <code className="text-sm font-semibold text-foreground">{cfg.cfg_key}</code>
-                  <Badge variant="neutral">{cfg.cfg_val}</Badge>
-                </div>
-                {cfg.description ? (
-                  <p className="text-xs text-muted-foreground">{cfg.description}</p>
-                ) : null}
-              </Card>
+              <PropertyConfigForm key={cfg.cfg_key} propertyId={id} config={cfg} />
             ))}
           </div>
         )}
@@ -90,6 +95,7 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">Catálogos (config_option)</h2>
+        <CreateConfigOptionForm propertyId={id} />
         {options.length === 0 ? (
           <Card className="p-5 text-sm text-muted-foreground">Sin opciones registradas.</Card>
         ) : (
@@ -101,6 +107,7 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
                   <th className="px-4 py-2.5 font-medium">Código</th>
                   <th className="px-4 py-2.5 font-medium">Nombre</th>
                   <th className="px-4 py-2.5 font-medium">Estado</th>
+                  <th className="px-4 py-2.5 font-medium">Acción</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -113,6 +120,13 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
                     <td className="px-4 py-2.5 text-foreground">{opt.name}</td>
                     <td className="px-4 py-2.5">
                       <Badge variant="neutral">{opt.is_active ? "Activo" : "Inactivo"}</Badge>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <ToggleOptionButton
+                        propertyId={id}
+                        optionId={opt.id}
+                        isActive={opt.is_active}
+                      />
                     </td>
                   </tr>
                 ))}
