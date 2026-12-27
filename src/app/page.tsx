@@ -4,6 +4,7 @@
  * Outputs: Corporate home screen with hero section, feature cards, and footer.
  */
 
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
@@ -60,7 +61,7 @@ function FeatureIcon({ id }: { id: FeatureId }) {
  *
  * @returns The rendered landing page.
  */
-export default async function HomePage() {
+async function HomeContent() {
   const locale = await getServerLocale();
   const t = getDictionary(locale);
 
@@ -154,5 +155,18 @@ export default async function HomePage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/**
+ * Ediflow home page serving as a clean entry point to the application.
+ *
+ * @returns The rendered landing page wrapped in Suspense for cacheComponents.
+ */
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-[calc(100vh-4rem)]" />}>
+      <HomeContent />
+    </Suspense>
   );
 }

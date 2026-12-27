@@ -109,12 +109,12 @@ async function PropertyList() {
  *
  * @returns The rendered selection page.
  */
-export default async function SelectPropertyPage() {
+async function SelectPropertyContent() {
   const locale = await getServerLocale();
   const t = getDictionary(locale);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+    <>
       <PageHeader
         title={t.selectProperty.title}
         description={t.selectProperty.subtitle}
@@ -129,6 +129,27 @@ export default async function SelectPropertyPage() {
         }
       >
         <PropertyList />
+      </Suspense>
+    </>
+  );
+}
+
+/**
+ * Property selection screen (SCR-01) backed by Supabase RLS.
+ *
+ * @returns The rendered selection page wrapped in Suspense for cacheComponents.
+ */
+export default function SelectPropertyPage() {
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <Suspense
+        fallback={
+          <Card className="p-6">
+            <p className="text-sm text-muted-foreground">...</p>
+          </Card>
+        }
+      >
+        <SelectPropertyContent />
       </Suspense>
     </main>
   );
