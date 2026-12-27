@@ -8,8 +8,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Fragment_Mono, Manrope } from 'next/font/google';
 import { ThemeSwitcher } from '@/components/theme-switcher';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo } from '@/components/ui/logo';
 import { DEFAULT_LOCALE, getDictionary } from '@/lib/i18n';
+import { getServerLocale } from '@/lib/i18n/server';
 import './globals.css';
 
 const manrope = Manrope({
@@ -38,10 +40,13 @@ const THEME_INIT_SCRIPT = `(function(){try{var k='ediflow-theme';var v=localStor
  * @param props - Next.js layout children.
  * @returns The rendered HTML root document.
  */
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  const locale = await getServerLocale();
+  const dict = getDictionary(locale);
+
   return (
     <html
-      lang={DEFAULT_LOCALE}
+      lang={locale}
       data-theme="petroleo"
       suppressHydrationWarning
       className={`${manrope.variable} ${fragmentMono.variable} h-full antialiased`}
@@ -53,15 +58,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <header className="sticky top-0 z-40 border-b border-border bg-surface-card/95 backdrop-blur-sm">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
             <Link href="/" className="transition-opacity hover:opacity-90">
-              <Logo label={t.common.appName} />
+              <Logo label={dict.common.appName} />
             </Link>
             <nav className="flex items-center gap-3">
+              <LanguageSwitcher currentLocale={locale} label={dict.common.languageLabel} />
               <ThemeSwitcher />
               <Link
                 href="/login"
                 className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
-                Iniciar sesión
+                {dict.common.signIn}
               </Link>
             </nav>
           </div>

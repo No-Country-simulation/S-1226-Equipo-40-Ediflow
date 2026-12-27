@@ -8,47 +8,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Logo } from '@/components/ui/logo';
-import { DEFAULT_LOCALE, getDictionary } from '@/lib/i18n';
+import { getDictionary } from '@/lib/i18n';
+import { getServerLocale } from '@/lib/i18n/server';
 
-interface FeatureItem {
-  id: 'centralized' | 'traceability' | 'access' | 'reservations';
-  title: string;
-  description: string;
-  tone: 'primary' | 'accent';
-}
+type FeatureId = 'centralized' | 'traceability' | 'access' | 'reservations';
 
-const FEATURES: FeatureItem[] = [
-  {
-    id: 'centralized',
-    title: 'Información centralizada',
-    description:
-      'Consulta residentes, contactos, accesos e incidentes de cada unidad en una sola ficha ordenada.',
-    tone: 'primary',
-  },
-  {
-    id: 'traceability',
-    title: 'Trazabilidad',
-    description:
-      'Historial cronológico de cada ingreso, entrega, reserva, mudanza o solicitud con fecha y responsable.',
-    tone: 'primary',
-  },
-  {
-    id: 'access',
-    title: 'Control de ingresos',
-    description:
-      'Autorización ágil de visitantes, códigos QR temporales, deliveries y correspondencia desde portería.',
-    tone: 'primary',
-  },
-  {
-    id: 'reservations',
-    title: 'Reservas sin cruces',
-    description:
-      'Agenda clara de espacios comunes y ventanas de mudanza con validación automática de disponibilidad.',
-    tone: 'accent',
-  },
+const FEATURE_LIST: { id: FeatureId; tone: 'primary' | 'accent' }[] = [
+  { id: 'centralized', tone: 'primary' },
+  { id: 'traceability', tone: 'primary' },
+  { id: 'access', tone: 'primary' },
+  { id: 'reservations', tone: 'accent' },
 ];
 
-function FeatureIcon({ id }: { id: FeatureItem['id'] }) {
+function FeatureIcon({ id }: { id: FeatureId }) {
   switch (id) {
     case 'centralized':
       return (
@@ -88,8 +60,9 @@ function FeatureIcon({ id }: { id: FeatureItem['id'] }) {
  *
  * @returns The rendered landing page.
  */
-export default function HomePage() {
-  const t = getDictionary(DEFAULT_LOCALE);
+export default async function HomePage() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col">
@@ -107,7 +80,7 @@ export default function HomePage() {
                 href="/login"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
-                <span>Iniciar sesión</span>
+                <span>{t.common.signIn}</span>
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14" />
                   <path d="M13 6l6 6-6 6" />
@@ -117,7 +90,7 @@ export default function HomePage() {
                 href="#beneficios"
                 className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-surface-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface-subtle"
               >
-                Ver beneficios
+                {t.home.seeBenefits}
               </a>
             </div>
           </div>
@@ -126,7 +99,7 @@ export default function HomePage() {
             <div className="overflow-hidden rounded-2xl shadow-md">
               <Image
                 src="/images/landing-hero.webp"
-                alt="Lobby moderno de edificio residencial"
+                alt={t.home.heroAlt}
                 width={960}
                 height={720}
                 priority
@@ -139,31 +112,34 @@ export default function HomePage() {
         <section id="beneficios" className="mt-20 scroll-mt-20 space-y-6">
           <div className="space-y-1.5">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              Diseñado para la operación diaria
+              {t.home.featuresTitle}
             </h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Cada acción queda registrada por unidad y edificio para que administración, portería y
-              residentes trabajen con la misma información.
+              {t.home.featuresSubtitle}
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((feature) => (
-              <Card key={feature.title} className="space-y-3 p-5 hover:border-border-strong">
-                <div
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${feature.tone === 'accent'
-                      ? 'bg-accent-soft text-accent-soft-foreground'
-                      : 'bg-primary-soft text-primary-soft-foreground'
+            {FEATURE_LIST.map((feature) => {
+              const copy = t.home.features[feature.id];
+              return (
+                <Card key={feature.id} className="space-y-3 p-5 hover:border-border-strong">
+                  <div
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${
+                      feature.tone === 'accent'
+                        ? 'bg-accent-soft text-accent-soft-foreground'
+                        : 'bg-primary-soft text-primary-soft-foreground'
                     }`}
-                >
-                  <FeatureIcon id={feature.id} />
-                </div>
-                <h3 className="text-base font-semibold text-foreground">{feature.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {feature.description}
-                </p>
-              </Card>
-            ))}
+                  >
+                    <FeatureIcon id={feature.id} />
+                  </div>
+                  <h3 className="text-base font-semibold text-foreground">{copy.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {copy.description}
+                  </p>
+                </Card>
+              );
+            })}
           </div>
         </section>
       </main>

@@ -10,8 +10,19 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+export interface LoginFormCopy {
+  emailLabel: string;
+  emailPlaceholder: string;
+  passwordLabel: string;
+  submit: string;
+  submitting: string;
+  invalidCredentials: string;
+  genericError: string;
+}
+
 interface LoginFormProps {
   nextPath?: string;
+  copy: LoginFormCopy;
 }
 
 const DEFAULT_REDIRECT = "/select-property";
@@ -26,10 +37,10 @@ function getSafeRedirect(nextPath?: string): string {
 /**
  * Renders the email/password login form backed by Supabase Auth.
  *
- * @param props - Component props including optional post-login redirect path.
+ * @param props - Component props including optional post-login redirect path and localized copy.
  * @returns The rendered login form.
  */
-export function LoginForm({ nextPath }: LoginFormProps) {
+export function LoginForm({ nextPath, copy }: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,14 +60,14 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       });
 
       if (error) {
-        setErrorMessage("Correo o contraseña incorrectos.");
+        setErrorMessage(copy.invalidCredentials);
         return;
       }
 
       router.replace(getSafeRedirect(nextPath));
       router.refresh();
     } catch {
-      setErrorMessage("No se pudo iniciar sesión. Intenta nuevamente.");
+      setErrorMessage(copy.genericError);
     } finally {
       setIsSubmitting(false);
     }
@@ -66,7 +77,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
         <label htmlFor="email" className="block text-sm font-medium text-foreground">
-          Correo electrónico
+          {copy.emailLabel}
         </label>
         <input
           id="email"
@@ -76,14 +87,14 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="usuario@ediflow.com"
+          placeholder={copy.emailPlaceholder}
           className="h-10 w-full rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none transition-colors focus:border-primary"
         />
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="password" className="block text-sm font-medium text-foreground">
-          Contraseña
+          {copy.passwordLabel}
         </label>
         <input
           id="password"
@@ -109,7 +120,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         disabled={isSubmitting}
         className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isSubmitting ? "Ingresando..." : "Iniciar sesión"}
+        {isSubmitting ? copy.submitting : copy.submit}
       </button>
     </form>
   );

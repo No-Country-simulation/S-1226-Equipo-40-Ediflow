@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { SignOutButton } from "@/components/ui/sign-out-button";
-import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 interface PropertyRow {
@@ -23,7 +24,8 @@ interface PropertyRow {
 
 async function PropertyList() {
   await connection();
-  const t = getDictionary(DEFAULT_LOCALE);
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -36,10 +38,10 @@ async function PropertyList() {
     return (
       <Card className="space-y-2">
         <h2 className="text-base font-medium text-foreground">
-          No se pudieron cargar las propiedades
+          {t.selectProperty.errorTitle}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Verifica tu conexión con Supabase y las políticas RLS de tu usuario.
+          {t.selectProperty.errorDescription}
         </p>
         <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
           {error.code ? `[${error.code}] ` : ""}
@@ -56,7 +58,7 @@ async function PropertyList() {
       <Card className="space-y-2">
         <h2 className="text-base font-medium text-foreground">{t.selectProperty.emptyTitle}</h2>
         <p className="text-sm text-muted-foreground">
-          Tu usuario aún no tiene propiedades activas asignadas en <code>user_role</code>.
+          {t.selectProperty.emptyDescription}
         </p>
       </Card>
     );
@@ -107,8 +109,9 @@ async function PropertyList() {
  *
  * @returns The rendered selection page.
  */
-export default function SelectPropertyPage() {
-  const t = getDictionary(DEFAULT_LOCALE);
+export default async function SelectPropertyPage() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
@@ -121,7 +124,7 @@ export default function SelectPropertyPage() {
       <Suspense
         fallback={
           <Card className="p-6">
-            <p className="text-sm text-muted-foreground">Cargando propiedades...</p>
+            <p className="text-sm text-muted-foreground">{t.selectProperty.loading}</p>
           </Card>
         }
       >
