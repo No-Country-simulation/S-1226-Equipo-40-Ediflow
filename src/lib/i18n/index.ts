@@ -151,6 +151,31 @@ export interface Dictionary {
       revoke: string;
     };
   };
+  sidebar: {
+    dashboard: string;
+    switchProperty: string;
+    expand: string;
+    collapse: string;
+    openMenu: string;
+    closeMenu: string;
+    groups: {
+      structure: string;
+      people: string;
+    };
+  };
+  dashboard: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    unitsLabel: string;
+    contactsLabel: string;
+    activeUsersLabel: string;
+    pendingRequestsLabel: string;
+    recentActivityTitle: string;
+    recentActivityEmpty: string;
+    quickLinksTitle: string;
+  };
   home: {
     title: string;
     subtitle: string;
@@ -349,6 +374,31 @@ const es: Dictionary = {
       restore: 'Restaurar',
       revoke: 'Revocar',
     },
+  },
+  sidebar: {
+    dashboard: 'Inicio',
+    switchProperty: 'Cambiar propiedad',
+    expand: 'Expandir menú',
+    collapse: 'Contraer menú',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    groups: {
+      structure: 'Estructura',
+      people: 'Personas',
+    },
+  },
+  dashboard: {
+    title: 'Resumen',
+    subtitle: 'Vista general de la propiedad y actividad reciente.',
+    loading: 'Cargando resumen...',
+    loadError: 'No se pudo cargar el resumen de la propiedad.',
+    unitsLabel: 'Unidades activas',
+    contactsLabel: 'Contactos activos',
+    activeUsersLabel: 'Accesos activos',
+    pendingRequestsLabel: 'Solicitudes pendientes',
+    recentActivityTitle: 'Actividad reciente',
+    recentActivityEmpty: 'Sin eventos registrados aún.',
+    quickLinksTitle: 'Secciones',
   },
   home: {
     title: 'Administra tu edificio en un solo lugar',
@@ -588,6 +638,31 @@ const en: Dictionary = {
       restore: 'Restore',
       revoke: 'Revoke',
     },
+  },
+  sidebar: {
+    dashboard: 'Overview',
+    switchProperty: 'Switch property',
+    expand: 'Expand menu',
+    collapse: 'Collapse menu',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    groups: {
+      structure: 'Structure',
+      people: 'People',
+    },
+  },
+  dashboard: {
+    title: 'Overview',
+    subtitle: 'Property summary and recent activity.',
+    loading: 'Loading overview...',
+    loadError: 'Could not load the property overview.',
+    unitsLabel: 'Active units',
+    contactsLabel: 'Active contacts',
+    activeUsersLabel: 'Active grants',
+    pendingRequestsLabel: 'Pending requests',
+    recentActivityTitle: 'Recent activity',
+    recentActivityEmpty: 'No events recorded yet.',
+    quickLinksTitle: 'Sections',
   },
   home: {
     title: 'Manage your building in one place',

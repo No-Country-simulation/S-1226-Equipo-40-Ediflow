@@ -13,17 +13,19 @@ import { createClient } from "@/lib/supabase/client";
 interface SignOutButtonProps {
   label?: string;
   pendingLabel?: string;
+  className?: string;
 }
 
 /**
  * Renders a button that signs out the authenticated user via Supabase Auth.
  *
- * @param props - Optional button and pending labels.
+ * @param props - Optional button label, pending label, and className overrides.
  * @returns The sign-out button element.
  */
 export function SignOutButton({
   label = "Cerrar sesión",
   pendingLabel = "Saliendo...",
+  className = "",
 }: SignOutButtonProps) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
@@ -45,7 +47,7 @@ export function SignOutButton({
       type="button"
       onClick={handleSignOut}
       disabled={isPending}
-      className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface-card px-3.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60"
+      className={`inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface-card px-3.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {isPending ? pendingLabel : label}
     </button>

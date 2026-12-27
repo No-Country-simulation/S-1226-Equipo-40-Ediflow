@@ -9,7 +9,6 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { PropertyNav } from "@/components/ui/property-nav";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -52,15 +51,12 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
   if (propertyRes.error || locationsRes.error || unitsRes.error || areasRes.error) {
     const err = propertyRes.error ?? locationsRes.error ?? unitsRes.error ?? areasRes.error;
     return (
-      <>
-        <PropertyNav propertyId={id} active="locations" />
-        <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">{t.locations.loadError}</p>
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-            {err?.message}
-          </p>
-        </Card>
-      </>
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.locations.loadError}</p>
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+          {err?.message}
+        </p>
+      </Card>
     );
   }
 
@@ -71,8 +67,6 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
 
   return (
     <>
-      <PropertyNav propertyId={id} active="locations" />
-
       <PageHeader
         title={property ? `${t.locations.title} · ${property.name}` : t.locations.title}
         description={t.locations.subtitle}

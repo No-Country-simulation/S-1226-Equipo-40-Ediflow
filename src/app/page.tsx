@@ -5,12 +5,14 @@
  */
 
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Logo } from '@/components/ui/logo';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
+import { createClient } from '@/lib/supabase/server';
 
 type FeatureId = 'centralized' | 'traceability' | 'access' | 'reservations';
 
@@ -62,7 +64,10 @@ function FeatureIcon({ id }: { id: FeatureId }) {
  * @returns The rendered landing page.
  */
 async function HomeContent() {
-  const locale = await getServerLocale();
+  await connection();
+  const [locale, supabase] = await Promise.all([getServerLocale(), createClient()]);
+  const { data } = await supabase.auth.getUser();
+  const isAuthenticated = Boolean(data.user);
   const t = getDictionary(locale);
 
   return (
@@ -78,10 +83,10 @@ async function HomeContent() {
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href="/login"
+                href={isAuthenticated ? '/select-property' : '/login'}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
-                <span>{t.common.signIn}</span>
+                <span>{isAuthenticated ? t.home.openApp : t.common.signIn}</span>
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14" />
                   <path d="M13 6l6 6-6 6" />

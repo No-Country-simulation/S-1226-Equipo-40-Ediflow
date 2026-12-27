@@ -9,7 +9,6 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { PropertyNav } from "@/components/ui/property-nav";
 import type { UserRoleStatus } from "@/lib/constants/statuses";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -43,15 +42,12 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
   if (propertyRes.error || rolesRes.error || contactsRes.error || unitsRes.error) {
     const err = propertyRes.error ?? rolesRes.error ?? contactsRes.error ?? unitsRes.error;
     return (
-      <>
-        <PropertyNav propertyId={id} active="user-roles" />
-        <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-            {err?.message}
-          </p>
-        </Card>
-      </>
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+          {err?.message}
+        </p>
+      </Card>
     );
   }
 
@@ -69,8 +65,6 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
 
   return (
     <>
-      <PropertyNav propertyId={id} active="user-roles" />
-
       <PageHeader
         title={property ? `${t.userRoles.title} · ${property.name}` : t.userRoles.title}
         description={t.userRoles.subtitle}
