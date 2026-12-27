@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
-import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import {
   CreateConfigOptionForm,
@@ -26,6 +27,8 @@ interface PropertySettingsPageProps {
 async function SettingsContent({ params }: PropertySettingsPageProps) {
   await connection();
   const { id } = await params;
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
   const [propertyRes, configRes, optionsRes] = await Promise.all([
@@ -49,7 +52,7 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
       <>
         <PropertyNav propertyId={id} active="settings" />
         <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">No se pudo cargar la configuración.</p>
+          <p className="text-sm font-medium text-foreground">{t.settings.loadError}</p>
           <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
             {err?.message}
           </p>
@@ -61,53 +64,61 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
   const property = propertyRes.data;
   const configs = configRes.data ?? [];
   const options = optionsRes.data ?? [];
-  const t = getDictionary(DEFAULT_LOCALE);
 
   return (
     <>
       <PropertyNav propertyId={id} active="settings" />
 
       <PageHeader
-        title={property ? `Configuración · ${property.name}` : "Configuración"}
-        description={property?.address ?? "Parámetros generales y catálogos editables de la propiedad."}
+        title={property ? `${t.settings.title} · ${property.name}` : t.settings.title}
+        description={property?.address ?? t.settings.subtitle}
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
       {property ? (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-foreground">Datos de la propiedad</h2>
-          <PropertyInfoForm property={property} />
+          <h2 className="text-base font-semibold text-foreground">{t.settings.propertyDataTitle}</h2>
+          <PropertyInfoForm
+            property={property}
+            copy={t.forms.property}
+            savingLabel={t.common.saving}
+          />
         </section>
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-foreground">Parámetros de la propiedad</h2>
+        <h2 className="text-base font-semibold text-foreground">{t.settings.parametersTitle}</h2>
         {configs.length === 0 ? (
-          <Card className="p-5 text-sm text-muted-foreground">Sin parámetros configurados.</Card>
+          <Card className="p-5 text-sm text-muted-foreground">{t.settings.parametersEmpty}</Card>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {configs.map((cfg) => (
-              <PropertyConfigForm key={cfg.cfg_key} propertyId={id} config={cfg} />
+              <PropertyConfigForm
+                key={cfg.cfg_key}
+                propertyId={id}
+                config={cfg}
+                saveLabel={t.forms.config.save}
+              />
             ))}
           </div>
         )}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-foreground">Catálogos (config_option)</h2>
-        <CreateConfigOptionForm propertyId={id} />
+        <h2 className="text-base font-semibold text-foreground">{t.settings.catalogsTitle}</h2>
+        <CreateConfigOptionForm propertyId={id} copy={t.forms.configOption} />
         {options.length === 0 ? (
-          <Card className="p-5 text-sm text-muted-foreground">Sin opciones registradas.</Card>
+          <Card className="p-5 text-sm text-muted-foreground">{t.settings.catalogsEmpty}</Card>
         ) : (
           <Card className="overflow-x-auto p-0">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Categoría</th>
-                  <th className="px-4 py-2.5 font-medium">Código</th>
-                  <th className="px-4 py-2.5 font-medium">Nombre</th>
-                  <th className="px-4 py-2.5 font-medium">Estado</th>
-                  <th className="px-4 py-2.5 font-medium">Acción</th>
+                  <th className="px-4 py-2.5 font-medium">{t.settings.category}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.settings.code}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.settings.name}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.settings.status}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.common.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -119,13 +130,17 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
                     <td className="px-4 py-2.5 font-mono text-xs">{opt.code}</td>
                     <td className="px-4 py-2.5 text-foreground">{opt.name}</td>
                     <td className="px-4 py-2.5">
-                      <Badge variant="neutral">{opt.is_active ? "Activo" : "Inactivo"}</Badge>
+                      <Badge variant="neutral">
+                        {opt.is_active ? t.common.active : t.common.inactive}
+                      </Badge>
                     </td>
                     <td className="px-4 py-2.5">
                       <ToggleOptionButton
                         propertyId={id}
                         optionId={opt.id}
                         isActive={opt.is_active}
+                        activateLabel={t.common.activate}
+                        deactivateLabel={t.common.deactivate}
                       />
                     </td>
                   </tr>

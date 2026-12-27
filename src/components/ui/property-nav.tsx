@@ -6,6 +6,8 @@
 
 import Link from "next/link";
 import { SignOutButton } from "@/components/ui/sign-out-button";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 
 type PropertySection = "settings" | "locations" | "contacts" | "user-roles";
 
@@ -14,20 +16,23 @@ interface PropertyNavProps {
   active: PropertySection;
 }
 
-const NAV_ITEMS: { key: PropertySection; label: string }[] = [
-  { key: "settings", label: "Configuración" },
-  { key: "locations", label: "Estructura física" },
-  { key: "contacts", label: "Contactos" },
-  { key: "user-roles", label: "Roles y accesos" },
-];
-
 /**
  * Renders top navigation links for a property's trunk pages.
  *
  * @param props - Property ID and active tab key.
  * @returns The navigation bar element.
  */
-export function PropertyNav({ propertyId, active }: PropertyNavProps) {
+export async function PropertyNav({ propertyId, active }: PropertyNavProps) {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
+
+  const navItems: { key: PropertySection; label: string }[] = [
+    { key: "settings", label: t.nav.settings },
+    { key: "locations", label: t.nav.locations },
+    { key: "contacts", label: t.nav.contacts },
+    { key: "user-roles", label: t.nav.userRoles },
+  ];
+
   return (
     <nav className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -35,10 +40,10 @@ export function PropertyNav({ propertyId, active }: PropertyNavProps) {
           href="/select-property"
           className="rounded-lg border border-border bg-surface-card px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
         >
-          ← Propiedades
+          {t.nav.propertiesBack}
         </Link>
 
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive = item.key === active;
           return (
             <Link
@@ -56,7 +61,7 @@ export function PropertyNav({ propertyId, active }: PropertyNavProps) {
         })}
       </div>
 
-      <SignOutButton />
+      <SignOutButton label={t.common.signOut} pendingLabel={t.common.signingOut} />
     </nav>
   );
 }

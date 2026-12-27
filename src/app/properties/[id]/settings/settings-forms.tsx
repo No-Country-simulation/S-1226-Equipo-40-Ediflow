@@ -17,6 +17,8 @@ import {
   type SettingsActionState,
 } from '@/features/properties/settings-actions';
 
+import type { Dictionary } from '@/lib/i18n';
+
 const INITIAL_STATE: SettingsActionState = { status: 'idle', message: '' };
 
 interface PropertyInfoFormProps {
@@ -26,14 +28,16 @@ interface PropertyInfoFormProps {
     name: string;
     address: string | null;
   };
+  copy: Dictionary['forms']['property'];
+  savingLabel: string;
 }
 
 /**
  * Form to edit property code, name, and address.
- * @param props - Current property fields.
+ * @param props - Current property fields and localized copy.
  * @returns Rendered property edit form.
  */
-export function PropertyInfoForm({ property }: PropertyInfoFormProps) {
+export function PropertyInfoForm({ property, copy, savingLabel }: PropertyInfoFormProps) {
   const boundAction = updatePropertyAction.bind(null, property.id);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
 
@@ -42,7 +46,7 @@ export function PropertyInfoForm({ property }: PropertyInfoFormProps) {
       <form action={formAction} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
-            <span className="font-medium text-foreground">Código</span>
+            <span className="font-medium text-foreground">{copy.code}</span>
             <input
               name="code"
               defaultValue={property.code}
@@ -51,7 +55,7 @@ export function PropertyInfoForm({ property }: PropertyInfoFormProps) {
             />
           </label>
           <label className="space-y-1 text-sm">
-            <span className="font-medium text-foreground">Nombre</span>
+            <span className="font-medium text-foreground">{copy.name}</span>
             <input
               name="name"
               defaultValue={property.name}
@@ -61,7 +65,7 @@ export function PropertyInfoForm({ property }: PropertyInfoFormProps) {
           </label>
         </div>
         <label className="block space-y-1 text-sm">
-          <span className="font-medium text-foreground">Dirección</span>
+          <span className="font-medium text-foreground">{copy.address}</span>
           <input
             name="address"
             defaultValue={property.address ?? ''}
@@ -77,7 +81,7 @@ export function PropertyInfoForm({ property }: PropertyInfoFormProps) {
             disabled={isPending}
             className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-60"
           >
-            {isPending ? 'Guardando...' : 'Guardar propiedad'}
+            {isPending ? savingLabel : copy.submit}
           </button>
         </div>
       </form>
@@ -93,14 +97,15 @@ interface PropertyConfigFormProps {
     cfg_type: string;
     description: string | null;
   };
+  saveLabel: string;
 }
 
 /**
  * Form to update a single property_config entry and log config_changed.
- * @param props - Property id and current config row.
+ * @param props - Property id, current config row, and save label.
  * @returns Rendered config edit card.
  */
-export function PropertyConfigForm({ propertyId, config }: PropertyConfigFormProps) {
+export function PropertyConfigForm({ propertyId, config, saveLabel }: PropertyConfigFormProps) {
   const boundAction = updatePropertyConfigAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
 
@@ -145,7 +150,7 @@ export function PropertyConfigForm({ propertyId, config }: PropertyConfigFormPro
             disabled={isPending}
             className="rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-sm font-medium text-foreground disabled:opacity-60"
           >
-            {isPending ? '...' : 'Guardar'}
+            {isPending ? '...' : saveLabel}
           </button>
         </div>
 
@@ -159,14 +164,15 @@ export function PropertyConfigForm({ propertyId, config }: PropertyConfigFormPro
 
 interface CreateConfigOptionFormProps {
   propertyId: string;
+  copy: Dictionary['forms']['configOption'];
 }
 
 /**
  * Form to add a new option to config_option.
- * @param props - Property id.
+ * @param props - Property id and localized copy.
  * @returns Rendered creation form.
  */
-export function CreateConfigOptionForm({ propertyId }: CreateConfigOptionFormProps) {
+export function CreateConfigOptionForm({ propertyId, copy }: CreateConfigOptionFormProps) {
   const boundAction = createConfigOptionAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
 
@@ -174,7 +180,7 @@ export function CreateConfigOptionForm({ propertyId }: CreateConfigOptionFormPro
     <Card className="p-4">
       <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
         <label className="space-y-1 text-sm">
-          <span className="font-medium text-foreground">Categoría</span>
+          <span className="font-medium text-foreground">{copy.category}</span>
           <input
             name="category"
             placeholder="request_type"
@@ -205,7 +211,7 @@ export function CreateConfigOptionForm({ propertyId }: CreateConfigOptionFormPro
           disabled={isPending}
           className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-medium text-background disabled:opacity-60"
         >
-          {isPending ? 'Agregando...' : 'Agregar opción'}
+          {isPending ? copy.adding : copy.submit}
         </button>
         {state.status !== 'idle' ? (
           <p className="text-xs text-muted-foreground sm:col-span-4">{state.message}</p>
@@ -219,17 +225,21 @@ interface ToggleOptionButtonProps {
   propertyId: string;
   optionId: string;
   isActive: boolean;
+  activateLabel: string;
+  deactivateLabel: string;
 }
 
 /**
  * Button to soft-toggle is_active on a config_option row.
- * @param props - Property id, option id, and current active state.
+ * @param props - Property id, option id, active state, and labels.
  * @returns Rendered toggle button.
  */
 export function ToggleOptionButton({
   propertyId,
   optionId,
   isActive,
+  activateLabel,
+  deactivateLabel,
 }: ToggleOptionButtonProps) {
   const [isPending, startTransition] = useTransition();
 
@@ -244,7 +254,7 @@ export function ToggleOptionButton({
       }}
       className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground disabled:opacity-60"
     >
-      {isPending ? '...' : isActive ? 'Desactivar' : 'Activar'}
+      {isPending ? '...' : isActive ? deactivateLabel : activateLabel}
     </button>
   );
 }

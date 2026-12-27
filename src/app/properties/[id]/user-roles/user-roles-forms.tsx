@@ -13,6 +13,7 @@ import {
   transitionUserRoleStatusAction,
   type UserRoleActionState,
 } from '@/features/user-roles/user-role-actions';
+import type { Dictionary } from '@/lib/i18n';
 import type { UserRoleStatus } from '@/lib/constants/statuses';
 
 const INITIAL_STATE: UserRoleActionState = { status: 'idle', message: '' };
@@ -26,14 +27,24 @@ interface GrantAccessFormProps {
   propertyId: string;
   contacts: OptionItem[];
   units: OptionItem[];
+  copy: Dictionary['forms']['grantAccess'];
+  roleLabels: Record<string, string>;
+  savingLabel: string;
 }
 
 /**
  * Form to grant a new pending user_role.
- * @param props - Property id, available contacts, and private units.
+ * @param props - Property id, available contacts, private units, and localized copy.
  * @returns Rendered grant access form.
  */
-export function GrantAccessForm({ propertyId, contacts, units }: GrantAccessFormProps) {
+export function GrantAccessForm({
+  propertyId,
+  contacts,
+  units,
+  copy,
+  roleLabels,
+  savingLabel,
+}: GrantAccessFormProps) {
   const boundAction = grantAccessAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
   const [role, setRole] = useState('resident');
@@ -42,14 +53,14 @@ export function GrantAccessForm({ propertyId, contacts, units }: GrantAccessForm
   return (
     <Card className="p-4">
       <form action={formAction} className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">Otorgar acceso (user_role)</h3>
+        <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
         <div className="grid gap-2.5 sm:grid-cols-3">
           <select
             name="contact_id"
             required
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           >
-            <option value="">Contacto...</option>
+            <option value="">{copy.contactPlaceholder}</option>
             {contacts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
@@ -62,11 +73,11 @@ export function GrantAccessForm({ propertyId, contacts, units }: GrantAccessForm
             onChange={(e) => setRole(e.target.value)}
             className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
           >
-            <option value="resident">Residente (resident)</option>
-            <option value="owner">Propietario (owner)</option>
-            <option value="tenant">Inquilino (tenant)</option>
-            <option value="staff">Personal (staff)</option>
-            <option value="manager">Administrador (manager)</option>
+            {(['resident', 'owner', 'tenant', 'staff', 'manager'] as const).map((r) => (
+              <option key={r} value={r}>
+                {roleLabels[r] ?? r}
+              </option>
+            ))}
           </select>
           {needsUnit ? (
             <select
@@ -74,7 +85,7 @@ export function GrantAccessForm({ propertyId, contacts, units }: GrantAccessForm
               required
               className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
             >
-              <option value="">Unidad...</option>
+              <option value="">{copy.unitPlaceholder}</option>
               {units.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.label}
@@ -83,7 +94,7 @@ export function GrantAccessForm({ propertyId, contacts, units }: GrantAccessForm
             </select>
           ) : (
             <div className="flex items-center rounded-lg border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground">
-              Toda la propiedad
+              {copy.entireProperty}
             </div>
           )}
         </div>
@@ -96,7 +107,7 @@ export function GrantAccessForm({ propertyId, contacts, units }: GrantAccessForm
             disabled={isPending}
             className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-medium text-background disabled:opacity-60"
           >
-            {isPending ? 'Guardando...' : 'Otorgar acceso'}
+            {isPending ? savingLabel : copy.submit}
           </button>
         </div>
       </form>
@@ -108,19 +119,20 @@ interface UserRoleActionsProps {
   propertyId: string;
   userRoleId: string;
   status: UserRoleStatus;
+  copy: Dictionary['forms']['userRoleActions'];
 }
 
 /**
  * Action buttons to transition a user_role status according to the state machine.
- * @param props - Property id, user_role id, and current status.
+ * @param props - Property id, user_role id, current status, and localized copy.
  * @returns Rendered transition buttons or empty indicator for revoked rows.
  */
-export function UserRoleActions({ propertyId, userRoleId, status }: UserRoleActionsProps) {
+export function UserRoleActions({ propertyId, userRoleId, status, copy }: UserRoleActionsProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   if (status === 'revoked') {
-    return <span className="text-xs text-muted-foreground">Final</span>;
+    return <span className="text-xs text-muted-foreground">{copy.final}</span>;
   }
 
   const runTransition = (nextStatus: UserRoleStatus) => {
@@ -143,7 +155,7 @@ export function UserRoleActions({ propertyId, userRoleId, status }: UserRoleActi
             onClick={() => runTransition('active')}
             className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
           >
-            Activar
+            {copy.activate}
           </button>
         ) : null}
         {status === 'active' ? (
@@ -153,7 +165,7 @@ export function UserRoleActions({ propertyId, userRoleId, status }: UserRoleActi
             onClick={() => runTransition('suspended')}
             className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
           >
-            Suspender
+            {copy.suspend}
           </button>
         ) : null}
         {status === 'suspended' ? (
@@ -163,7 +175,7 @@ export function UserRoleActions({ propertyId, userRoleId, status }: UserRoleActi
             onClick={() => runTransition('active')}
             className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
           >
-            Restaurar
+            {copy.restore}
           </button>
         ) : null}
         <button
@@ -172,7 +184,7 @@ export function UserRoleActions({ propertyId, userRoleId, status }: UserRoleActi
           onClick={() => runTransition('revoked')}
           className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
         >
-          Revocar
+          {copy.revoke}
         </button>
       </div>
       {error ? <span className="text-[11px] text-muted-foreground">{error}</span> : null}

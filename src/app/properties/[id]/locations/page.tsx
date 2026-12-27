@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import {
   CreateLocationForm,
@@ -24,6 +26,8 @@ interface PropertyLocationsPageProps {
 async function LocationsContent({ params }: PropertyLocationsPageProps) {
   await connection();
   const { id } = await params;
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
   const [propertyRes, locationsRes, unitsRes, areasRes] = await Promise.all([
@@ -51,7 +55,7 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
       <>
         <PropertyNav propertyId={id} active="locations" />
         <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">No se pudo cargar la estructura física.</p>
+          <p className="text-sm font-medium text-foreground">{t.locations.loadError}</p>
           <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
             {err?.message}
           </p>
@@ -70,19 +74,19 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
       <PropertyNav propertyId={id} active="locations" />
 
       <PageHeader
-        title={property ? `Estructura física · ${property.name}` : "Estructura física"}
-        description="Ubicaciones, unidades privadas y áreas comunes registradas en la propiedad."
+        title={property ? `${t.locations.title} · ${property.name}` : t.locations.title}
+        description={t.locations.subtitle}
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
       <section className="grid gap-4 lg:grid-cols-3">
         <Card className="space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">Ubicaciones</h2>
+            <h2 className="text-base font-semibold text-foreground">{t.locations.locationsTitle}</h2>
             <Badge variant="neutral">{locations.length}</Badge>
           </div>
           {locations.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Sin ubicaciones.</p>
+            <p className="text-sm text-muted-foreground">{t.locations.locationsEmpty}</p>
           ) : (
             <ul className="space-y-2">
               {locations.map((loc) => (
@@ -101,21 +105,28 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     table="location"
                     recordId={loc.id}
                     isActive={loc.is_active}
+                    activateLabel={t.common.activate}
+                    deactivateLabel={t.common.deactivate}
                   />
                 </li>
               ))}
             </ul>
           )}
-          <CreateLocationForm propertyId={id} locations={locations} />
+          <CreateLocationForm
+            propertyId={id}
+            locations={locations}
+            copy={t.forms.location}
+            savingLabel={t.common.saving}
+          />
         </Card>
 
         <Card className="space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">Unidades privadas</h2>
+            <h2 className="text-base font-semibold text-foreground">{t.locations.unitsTitle}</h2>
             <Badge variant="neutral">{units.length}</Badge>
           </div>
           {units.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Sin unidades.</p>
+            <p className="text-sm text-muted-foreground">{t.locations.unitsEmpty}</p>
           ) : (
             <ul className="space-y-2">
               {units.map((unit) => (
@@ -134,21 +145,29 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     table="private_unit"
                     recordId={unit.id}
                     isActive={unit.is_active}
+                    activateLabel={t.common.activate}
+                    deactivateLabel={t.common.deactivate}
                   />
                 </li>
               ))}
             </ul>
           )}
-          <CreateSpaceForm propertyId={id} locations={locations} kind="private_unit" />
+          <CreateSpaceForm
+            propertyId={id}
+            locations={locations}
+            kind="private_unit"
+            copy={t.forms.space}
+            savingLabel={t.common.saving}
+          />
         </Card>
 
         <Card className="space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">Áreas comunes</h2>
+            <h2 className="text-base font-semibold text-foreground">{t.locations.areasTitle}</h2>
             <Badge variant="neutral">{areas.length}</Badge>
           </div>
           {areas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Sin áreas comunes.</p>
+            <p className="text-sm text-muted-foreground">{t.locations.areasEmpty}</p>
           ) : (
             <ul className="space-y-2">
               {areas.map((area) => (
@@ -167,12 +186,20 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     table="common_area"
                     recordId={area.id}
                     isActive={area.is_active}
+                    activateLabel={t.common.activate}
+                    deactivateLabel={t.common.deactivate}
                   />
                 </li>
               ))}
             </ul>
           )}
-          <CreateSpaceForm propertyId={id} locations={locations} kind="common_area" />
+          <CreateSpaceForm
+            propertyId={id}
+            locations={locations}
+            kind="common_area"
+            copy={t.forms.space}
+            savingLabel={t.common.saving}
+          />
         </Card>
       </section>
     </>
