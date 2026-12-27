@@ -50,6 +50,7 @@ Instructions for AI agents working in this repository. Humans should follow them
 * TypeScript in `strict` mode. No `any`.
 * One responsibility per function. Keep functions short.
 * Fixed values (roles, statuses, service codes) are constants in `src/lib/constants/`. No loose strings.
+* **All user-facing UI text must come from `src/lib/i18n/`** (`es` and `en` dictionaries). Do not hardcode visible strings in pages or components.
 * A module in `src/features/` never imports the internals of another module. Shared code goes in `src/components/` or `src/lib/`.
 * Validate input at the boundaries (forms, external responses) and handle errors explicitly.
 * Never rely on the client for permissions. Security is enforced by Row Level Security policies.

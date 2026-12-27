@@ -1,55 +1,69 @@
 /**
  * Purpose: Landing page presenting Ediflow with the Stitch design system layout and theme tokens.
- * Inputs: Default locale dictionary and /images/landing-hero.png asset.
+ * Inputs: Default locale dictionary and /images/landing-hero.webp asset.
  * Outputs: Corporate home screen with hero section, feature cards, and footer.
  */
 
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Logo } from '@/components/ui/logo';
-import { DEFAULT_LOCALE, getDictionary } from '@/lib/i18n';
+import { getDictionary } from '@/lib/i18n';
+import { getServerLocale } from '@/lib/i18n/server';
 
-interface FeatureItem {
-  title: string;
-  description: string;
-  tone: 'primary' | 'accent';
-}
+type FeatureId = 'centralized' | 'traceability' | 'access' | 'reservations';
 
-const FEATURES: FeatureItem[] = [
-  {
-    title: 'Información centralizada',
-    description:
-      'Consulta residentes, contactos, accesos e incidentes de cada unidad en una sola ficha ordenada.',
-    tone: 'primary',
-  },
-  {
-    title: 'Trazabilidad',
-    description:
-      'Historial cronológico de cada ingreso, entrega, reserva, mudanza o solicitud con fecha y responsable.',
-    tone: 'primary',
-  },
-  {
-    title: 'Control de ingresos',
-    description:
-      'Autorización ágil de visitantes, códigos QR temporales, deliveries y correspondencia desde portería.',
-    tone: 'primary',
-  },
-  {
-    title: 'Reservas sin cruces',
-    description:
-      'Agenda clara de espacios comunes y ventanas de mudanza con validación automática de disponibilidad.',
-    tone: 'accent',
-  },
+const FEATURE_LIST: { id: FeatureId; tone: 'primary' | 'accent' }[] = [
+  { id: 'centralized', tone: 'primary' },
+  { id: 'traceability', tone: 'primary' },
+  { id: 'access', tone: 'primary' },
+  { id: 'reservations', tone: 'accent' },
 ];
+
+function FeatureIcon({ id }: { id: FeatureId }) {
+  switch (id) {
+    case 'centralized':
+      return (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case 'traceability':
+      return (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      );
+    case 'access':
+      return (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" />
+          <path d="M9.5 12l1.8 1.8 3.7-3.8" />
+        </svg>
+      );
+    case 'reservations':
+      return (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </svg>
+      );
+  }
+}
 
 /**
  * Ediflow home page serving as a clean entry point to the application.
  *
  * @returns The rendered landing page.
  */
-export default function HomePage() {
-  const t = getDictionary(DEFAULT_LOCALE);
+async function HomeContent() {
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col">
@@ -64,64 +78,69 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                href="/select-property"
+                href="/login"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
-                <span>{t.home.openApp}</span>
-                <span aria-hidden="true">-&gt;</span>
+                <span>{t.common.signIn}</span>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="M13 6l6 6-6 6" />
+                </svg>
               </Link>
               <a
                 href="#beneficios"
                 className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-surface-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface-subtle"
               >
-                Ver beneficios
+                {t.home.seeBenefits}
               </a>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-border bg-surface-card p-2">
+            <div className="overflow-hidden rounded-2xl shadow-md">
               <Image
-                src="/images/landing-hero.png"
-                alt="Lobby moderno de edificio residencial"
+                src="/images/landing-hero.webp"
+                alt={t.home.heroAlt}
                 width={960}
                 height={720}
                 priority
-                className="aspect-[4/3] w-full rounded-xl object-cover"
+                className="aspect-[4/3] w-full object-cover"
               />
             </div>
           </div>
         </section>
 
-        <section id="beneficios" className="mt-20 space-y-6">
+        <section id="beneficios" className="mt-20 scroll-mt-20 space-y-6">
           <div className="space-y-1.5">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              Diseñado para la operación diaria
+              {t.home.featuresTitle}
             </h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Cada acción queda registrada por unidad y edificio para que administración, portería y
-              residentes trabajen con la misma información.
+              {t.home.featuresSubtitle}
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((feature) => (
-              <Card key={feature.title} className="space-y-3 p-5 hover:border-border-strong">
-                <div
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${
-                    feature.tone === 'accent'
-                      ? 'bg-accent-soft text-accent-soft-foreground'
-                      : 'bg-primary-soft text-primary-soft-foreground'
-                  }`}
-                >
-                  <span className="h-2.5 w-2.5 rounded-full bg-current" aria-hidden="true" />
-                </div>
-                <h3 className="text-base font-semibold text-foreground">{feature.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {feature.description}
-                </p>
-              </Card>
-            ))}
+            {FEATURE_LIST.map((feature) => {
+              const copy = t.home.features[feature.id];
+              return (
+                <Card key={feature.id} className="space-y-3 p-5 hover:border-border-strong">
+                  <div
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${
+                      feature.tone === 'accent'
+                        ? 'bg-accent-soft text-accent-soft-foreground'
+                        : 'bg-primary-soft text-primary-soft-foreground'
+                    }`}
+                  >
+                    <FeatureIcon id={feature.id} />
+                  </div>
+                  <h3 className="text-base font-semibold text-foreground">{copy.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {copy.description}
+                  </p>
+                </Card>
+              );
+            })}
           </div>
         </section>
       </main>
@@ -136,5 +155,18 @@ export default function HomePage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+/**
+ * Ediflow home page serving as a clean entry point to the application.
+ *
+ * @returns The rendered landing page wrapped in Suspense for cacheComponents.
+ */
+export default function HomePage() {
+  return (
+    <Suspense fallback={<div className="min-h-[calc(100vh-4rem)]" />}>
+      <HomeContent />
+    </Suspense>
   );
 }

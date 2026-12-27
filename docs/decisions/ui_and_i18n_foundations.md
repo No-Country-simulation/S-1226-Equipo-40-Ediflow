@@ -24,6 +24,10 @@ Las primeras pantallas del módulo **Trunk** se crearon como esqueletos técnico
 - **Enfoque:** Componentes propios livianos en `src/components/ui/` construidos con Tailwind CSS.
 - **Regla de nomenclatura en UI:** Prohibido mostrar referencias internas (`SCR-01`, nombres de tablas como `user_role` o `property_config`, ni mensajes técnicos de migraciones) en la interfaz visible al usuario. Esas referencias solo viven en comentarios de código, documentación e issues.
 
+### 4. Convención Next.js 16 (`cacheComponents: true`)
+- Con `cacheComponents: true` en `next.config.ts`, toda lectura dinámica de la petición (`cookies()`, `headers()`, `params`, `searchParams`, incluyendo `getServerLocale()`) **debe ejecutarse dentro de un componente envuelto en `<Suspense>`**.
+- Antes de hacer merge, validar con `npm run build` / `pnpm build`, ya que `tsc --noEmit` no detecta errores o warnings de renderizado de Next.js.
+
 ## Próximos pasos tras aprobación
 1. Adoptar los componentes de `src/components/ui/` y el diccionario `src/lib/i18n/` en todas las pantallas nuevas.
 2. Migrar las pantallas existentes de Trunk usando `/select-property` como referencia.
