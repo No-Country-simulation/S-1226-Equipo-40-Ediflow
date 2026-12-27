@@ -1,50 +1,144 @@
 /**
- * Purpose: Render SCR-04 contacts directory and relationship management screen.
+ * Purpose: Render SCR-04 contacts directory connected to Supabase (read-only).
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: React UI shell for doc_num search, contact registration, and relationship history.
+ * Outputs: Directory table of contacts and their relationship roles without exposing personal fields.
  */
 
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { PropertyNav } from "@/components/ui/property-nav";
+import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 
 interface PropertyContactsPageProps {
   params: Promise<{ id: string }>;
 }
 
-async function PropertyIdLabel({ params }: PropertyContactsPageProps) {
+async function ContactsContent({ params }: PropertyContactsPageProps) {
+  await connection();
   const { id } = await params;
-  return <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>;
+  const supabase = await createClient();
+
+  const [propertyRes, contactsRes, relationsRes] = await Promise.all([
+    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+    supabase
+      .from("contact")
+      .select("id, code, display_name, type, is_active")
+      .eq("property_id", id)
+      .order("display_name", { ascending: true }),
+    supabase
+      .from("contact_relationship")
+      .select("contact_id, role, ref_type, valid_to")
+      .eq("property_id", id),
+  ]);
+
+  if (propertyRes.error || contactsRes.error || relationsRes.error) {
+    const err = propertyRes.error ?? contactsRes.error ?? relationsRes.error;
+    return (
+      <>
+        <PropertyNav propertyId={id} active="contacts" />
+        <Card className="space-y-2 p-6">
+          <p className="text-sm font-medium text-foreground">No se pudieron cargar los contactos.</p>
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {err?.message}
+          </p>
+        </Card>
+      </>
+    );
+  }
+
+  const property = propertyRes.data;
+  const contacts = contactsRes.data ?? [];
+  const relations = relationsRes.data ?? [];
+  const t = getDictionary(DEFAULT_LOCALE);
+
+  const rolesByContact = new Map<string, string[]>();
+  for (const rel of relations) {
+    const current = rolesByContact.get(rel.contact_id) ?? [];
+    if (!current.includes(rel.role)) {
+      current.push(rel.role);
+    }
+    rolesByContact.set(rel.contact_id, current);
+  }
+
+  return (
+    <>
+      <PropertyNav propertyId={id} active="contacts" />
+
+      <PageHeader
+        title={property ? `Contactos · ${property.name}` : "Contactos"}
+        description="Directorio de personas y empresas vinculadas a la propiedad."
+        action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
+      />
+
+      {contacts.length === 0 ? (
+        <Card className="p-6 text-sm text-muted-foreground">Sin contactos registrados.</Card>
+      ) : (
+        <Card className="overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Código</th>
+                <th className="px-4 py-2.5 font-medium">Nombre</th>
+                <th className="px-4 py-2.5 font-medium">Tipo</th>
+                <th className="px-4 py-2.5 font-medium">Roles</th>
+                <th className="px-4 py-2.5 font-medium">Estado</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {contacts.map((contact) => {
+                const roles = rolesByContact.get(contact.id) ?? [];
+                return (
+                  <tr key={contact.id}>
+                    <td className="px-4 py-2.5 font-mono text-xs">{contact.code}</td>
+                    <td className="px-4 py-2.5 font-medium text-foreground">
+                      {contact.display_name}
+                    </td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      {t.labels.contactTypes[contact.type] ?? contact.type}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        {roles.length > 0 ? (
+                          roles.map((role) => (
+                            <Badge key={role} variant="neutral">
+                              {t.labels.roles[role] ?? role}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Badge variant="neutral">{contact.is_active ? "Activo" : "Inactivo"}</Badge>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+      )}
+    </>
+  );
 }
 
 /**
  * Contacts directory page (SCR-04).
- * Searches by doc_num before creating a contact to prevent duplicates (BR-11),
- * blocks deactivation when active relationships exist (BR-13), and hides
- * doc_num, email, and phone from staff users in the directory (DEC-03).
+ *
+ * @param props - Route params containing property id.
+ * @returns Rendered contacts screen.
  */
 export default function PropertyContactsPage({ params }: PropertyContactsPageProps) {
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Contacts directory</h1>
-        <p className="text-sm text-neutral-600">
-          Property ID:{' '}
-          <Suspense fallback={<code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">...</code>}>
-            <PropertyIdLabel params={params} />
-          </Suspense>
-        </p>
-      </header>
-
-      <section className="space-y-3 rounded-lg border border-neutral-200 p-6">
-        <p className="text-sm text-neutral-700">
-          Lookup by <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">doc_num</code>{' '}
-          reuses existing contacts instead of duplicating them. Active relationships govern
-          deactivation and derived rental status.
-        </p>
-        <p className="text-xs text-neutral-500">
-          Staff users will see only name, unit, and relationship role (no doc_num, email, or phone)
-          once connected to Supabase views/RPCs.
-        </p>
-      </section>
+    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <Suspense fallback={<Card className="p-6 text-sm text-muted-foreground">Cargando contactos...</Card>}>
+        <ContactsContent params={params} />
+      </Suspense>
     </main>
   );
 }

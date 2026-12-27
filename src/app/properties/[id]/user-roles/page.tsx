@@ -1,52 +1,143 @@
 /**
- * Purpose: Render SCR-05 user roles and access requests screen.
+ * Purpose: Render SCR-05 user roles and access requests screen connected to Supabase (read-only).
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: React UI shell for granting, requesting, approving, suspending, and revoking access.
+ * Outputs: Status counters and table of user_role grants for the property.
  */
 
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { PropertyNav } from "@/components/ui/property-nav";
+import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 
 interface PropertyUserRolesPageProps {
   params: Promise<{ id: string }>;
 }
 
-async function PropertyIdLabel({ params }: PropertyUserRolesPageProps) {
+const STATUS_ORDER = ["pending", "active", "suspended", "revoked"] as const;
+
+async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
+  await connection();
   const { id } = await params;
-  return <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>;
+  const supabase = await createClient();
+
+  const [propertyRes, rolesRes, contactsRes, unitsRes] = await Promise.all([
+    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+    supabase
+      .from("user_role")
+      .select("id, user_id, contact_id, unit_id, role, status")
+      .eq("property_id", id)
+      .order("role", { ascending: true }),
+    supabase.from("contact").select("id, display_name").eq("property_id", id),
+    supabase.from("private_unit").select("id, name").eq("property_id", id),
+  ]);
+
+  if (propertyRes.error || rolesRes.error || contactsRes.error || unitsRes.error) {
+    const err = propertyRes.error ?? rolesRes.error ?? contactsRes.error ?? unitsRes.error;
+    return (
+      <>
+        <PropertyNav propertyId={id} active="user-roles" />
+        <Card className="space-y-2 p-6">
+          <p className="text-sm font-medium text-foreground">No se pudieron cargar los roles.</p>
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {err?.message}
+          </p>
+        </Card>
+      </>
+    );
+  }
+
+  const property = propertyRes.data;
+  const roles = rolesRes.data ?? [];
+  const t = getDictionary(DEFAULT_LOCALE);
+  const contactNames = new Map((contactsRes.data ?? []).map((c) => [c.id, c.display_name]));
+  const unitNames = new Map((unitsRes.data ?? []).map((u) => [u.id, u.name]));
+
+  const counts = new Map<string, number>();
+  for (const row of roles) {
+    counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
+  }
+
+  return (
+    <>
+      <PropertyNav propertyId={id} active="user-roles" />
+
+      <PageHeader
+        title={property ? `Roles y accesos · ${property.name}` : "Roles y accesos"}
+        description="Permisos de acceso al sistema vinculados a contactos y unidades."
+        action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
+      />
+
+      <section className="grid gap-3 sm:grid-cols-4">
+        {STATUS_ORDER.map((status) => (
+          <Card key={status} className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t.labels.userRoleStatuses[status] ?? status}
+            </p>
+            <p className="mt-1 text-2xl font-semibold text-foreground">{counts.get(status) ?? 0}</p>
+          </Card>
+        ))}
+      </section>
+
+      {roles.length === 0 ? (
+        <Card className="p-6 text-sm text-muted-foreground">Sin roles registrados.</Card>
+      ) : (
+        <Card className="overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Contacto</th>
+                <th className="px-4 py-2.5 font-medium">Rol</th>
+                <th className="px-4 py-2.5 font-medium">Unidad</th>
+                <th className="px-4 py-2.5 font-medium">Estado</th>
+                <th className="px-4 py-2.5 font-medium">Auth</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {roles.map((row) => (
+                <tr key={row.id}>
+                  <td className="px-4 py-2.5 font-medium text-foreground">
+                    {contactNames.get(row.contact_id) ?? row.contact_id}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <Badge variant="neutral">{t.labels.roles[row.role] ?? row.role}</Badge>
+                  </td>
+                  <td className="px-4 py-2.5 text-muted-foreground">
+                    {row.unit_id ? unitNames.get(row.unit_id) ?? row.unit_id : "Toda la propiedad"}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <Badge variant="neutral">
+                      {t.labels.userRoleStatuses[row.status] ?? row.status}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                    {row.user_id ? "Vinculado" : "Pendiente"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+    </>
+  );
 }
 
 /**
  * User roles and access requests page (SCR-05).
- * Displays pending, active, suspended, and revoked user_role grants,
- * supports resident access requests (FL-03), invitation resend after 7 days (DEC-05),
- * and unit_user_cap feedback (AC-06).
+ *
+ * @param props - Route params containing property id.
+ * @returns Rendered user roles screen.
  */
 export default function PropertyUserRolesPage({ params }: PropertyUserRolesPageProps) {
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">User roles and access requests</h1>
-        <p className="text-sm text-neutral-600">
-          Property ID:{' '}
-          <Suspense fallback={<code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">...</code>}>
-            <PropertyIdLabel params={params} />
-          </Suspense>
-        </p>
-      </header>
-
-      <section className="grid gap-3 sm:grid-cols-4">
-        {(['pending', 'active', 'suspended', 'revoked'] as const).map((status) => (
-          <div key={status} className="rounded-lg border border-neutral-200 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{status}</p>
-            <p className="mt-1 text-lg font-semibold">0</p>
-          </div>
-        ))}
-      </section>
-
-      <p className="text-xs text-neutral-500">
-        Grant, request, approve, reject, suspend, restore, and revoke actions will connect to
-        Supabase once Trunk migrations and RLS policies are applied.
-      </p>
+    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <Suspense fallback={<Card className="p-6 text-sm text-muted-foreground">Cargando roles...</Card>}>
+        <UserRolesContent params={params} />
+      </Suspense>
     </main>
   );
 }
