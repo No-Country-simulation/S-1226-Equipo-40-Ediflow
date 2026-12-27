@@ -11,7 +11,8 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
 import type { UserRoleStatus } from "@/lib/constants/statuses";
-import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { GrantAccessForm, UserRoleActions } from "./user-roles-forms";
 
@@ -24,6 +25,8 @@ const STATUS_ORDER = ["pending", "active", "suspended", "revoked"] as const;
 async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
   await connection();
   const { id } = await params;
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
   const [propertyRes, rolesRes, contactsRes, unitsRes] = await Promise.all([
@@ -43,7 +46,7 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
       <>
         <PropertyNav propertyId={id} active="user-roles" />
         <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">No se pudieron cargar los roles.</p>
+          <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
           <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
             {err?.message}
           </p>
@@ -54,7 +57,6 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
 
   const property = propertyRes.data;
   const roles = rolesRes.data ?? [];
-  const t = getDictionary(DEFAULT_LOCALE);
   const contactNames = new Map((contactsRes.data ?? []).map((c) => [c.id, c.display_name]));
   const unitNames = new Map((unitsRes.data ?? []).map((u) => [u.id, u.name]));
   const contactOptions = (contactsRes.data ?? []).map((c) => ({ id: c.id, label: c.display_name }));
@@ -70,8 +72,8 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
       <PropertyNav propertyId={id} active="user-roles" />
 
       <PageHeader
-        title={property ? `Roles y accesos · ${property.name}` : "Roles y accesos"}
-        description="Permisos de acceso al sistema vinculados a contactos y unidades."
+        title={property ? `${t.userRoles.title} · ${property.name}` : t.userRoles.title}
+        description={t.userRoles.subtitle}
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
@@ -89,18 +91,18 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
       <GrantAccessForm propertyId={id} contacts={contactOptions} units={unitOptions} />
 
       {roles.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground">Sin roles registrados.</Card>
+        <Card className="p-6 text-sm text-muted-foreground">{t.userRoles.empty}</Card>
       ) : (
         <Card className="overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2.5 font-medium">Contacto</th>
-                <th className="px-4 py-2.5 font-medium">Rol</th>
-                <th className="px-4 py-2.5 font-medium">Unidad</th>
-                <th className="px-4 py-2.5 font-medium">Estado</th>
-                <th className="px-4 py-2.5 font-medium">Auth</th>
-                <th className="px-4 py-2.5 text-right font-medium">Acciones</th>
+                <th className="px-4 py-2.5 font-medium">{t.userRoles.contact}</th>
+                <th className="px-4 py-2.5 font-medium">{t.userRoles.role}</th>
+                <th className="px-4 py-2.5 font-medium">{t.userRoles.unit}</th>
+                <th className="px-4 py-2.5 font-medium">{t.userRoles.status}</th>
+                <th className="px-4 py-2.5 font-medium">{t.userRoles.auth}</th>
+                <th className="px-4 py-2.5 text-right font-medium">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -113,7 +115,9 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
                     <Badge variant="neutral">{t.labels.roles[row.role] ?? row.role}</Badge>
                   </td>
                   <td className="px-4 py-2.5 text-muted-foreground">
-                    {row.unit_id ? unitNames.get(row.unit_id) ?? row.unit_id : "Toda la propiedad"}
+                    {row.unit_id
+                      ? unitNames.get(row.unit_id) ?? row.unit_id
+                      : t.userRoles.entireProperty}
                   </td>
                   <td className="px-4 py-2.5">
                     <Badge variant="neutral">
@@ -121,7 +125,7 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
                     </Badge>
                   </td>
                   <td className="px-4 py-2.5 text-xs text-muted-foreground">
-                    {row.user_id ? "Vinculado" : "Pendiente"}
+                    {row.user_id ? t.userRoles.linked : t.userRoles.pending}
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     <UserRoleActions

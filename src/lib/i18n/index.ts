@@ -19,13 +19,87 @@ export interface Dictionary {
     languageLabel: string;
     comingSoon: string;
     signIn: string;
+    signOut: string;
+    signingOut: string;
+    active: string;
+    inactive: string;
+    saving: string;
+    saveShort: string;
+    activate: string;
+    deactivate: string;
+    actions: string;
   };
   nav: {
+    propertiesBack: string;
     selectProperty: string;
     settings: string;
     locations: string;
     contacts: string;
     userRoles: string;
+  };
+  settings: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    propertyDataTitle: string;
+    parametersTitle: string;
+    parametersEmpty: string;
+    catalogsTitle: string;
+    catalogsEmpty: string;
+    category: string;
+    code: string;
+    name: string;
+    status: string;
+  };
+  locations: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    locationsTitle: string;
+    locationsEmpty: string;
+    unitsTitle: string;
+    unitsEmpty: string;
+    areasTitle: string;
+    areasEmpty: string;
+  };
+  contacts: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    directoryTitle: string;
+    directoryEmpty: string;
+    relationshipsTitle: string;
+    relationshipsEmpty: string;
+    code: string;
+    name: string;
+    type: string;
+    roles: string;
+    status: string;
+    contact: string;
+    role: string;
+    scope: string;
+    propertyScope: string;
+    validity: string;
+    inEffect: string;
+    closed: string;
+  };
+  userRoles: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    empty: string;
+    contact: string;
+    role: string;
+    unit: string;
+    entireProperty: string;
+    status: string;
+    auth: string;
+    linked: string;
+    pending: string;
   };
   home: {
     title: string;
@@ -83,13 +157,87 @@ const es: Dictionary = {
     languageLabel: 'Idioma',
     comingSoon: 'Próximamente',
     signIn: 'Iniciar sesión',
+    signOut: 'Cerrar sesión',
+    signingOut: 'Saliendo...',
+    active: 'Activo',
+    inactive: 'Inactivo',
+    saving: 'Guardando...',
+    saveShort: 'Guardar',
+    activate: 'Activar',
+    deactivate: 'Desactivar',
+    actions: 'Acción',
   },
   nav: {
+    propertiesBack: '← Propiedades',
     selectProperty: 'Seleccionar propiedad',
     settings: 'Configuración',
     locations: 'Unidades y áreas',
     contacts: 'Contactos',
     userRoles: 'Accesos y roles',
+  },
+  settings: {
+    title: 'Configuración',
+    subtitle: 'Parámetros generales y catálogos editables de la propiedad.',
+    loading: 'Cargando configuración...',
+    loadError: 'No se pudo cargar la configuración.',
+    propertyDataTitle: 'Datos de la propiedad',
+    parametersTitle: 'Parámetros de la propiedad',
+    parametersEmpty: 'Sin parámetros configurados.',
+    catalogsTitle: 'Catálogos',
+    catalogsEmpty: 'Sin opciones registradas.',
+    category: 'Categoría',
+    code: 'Código',
+    name: 'Nombre',
+    status: 'Estado',
+  },
+  locations: {
+    title: 'Estructura física',
+    subtitle: 'Ubicaciones, unidades privadas y áreas comunes registradas en la propiedad.',
+    loading: 'Cargando estructura...',
+    loadError: 'No se pudo cargar la estructura física.',
+    locationsTitle: 'Ubicaciones',
+    locationsEmpty: 'Sin ubicaciones.',
+    unitsTitle: 'Unidades privadas',
+    unitsEmpty: 'Sin unidades.',
+    areasTitle: 'Áreas comunes',
+    areasEmpty: 'Sin áreas comunes.',
+  },
+  contacts: {
+    title: 'Contactos',
+    subtitle: 'Directorio de personas y empresas vinculadas a la propiedad.',
+    loading: 'Cargando contactos...',
+    loadError: 'No se pudieron cargar los contactos.',
+    directoryTitle: 'Directorio',
+    directoryEmpty: 'Sin contactos registrados.',
+    relationshipsTitle: 'Vínculos',
+    relationshipsEmpty: 'Sin vínculos registrados.',
+    code: 'Código',
+    name: 'Nombre',
+    type: 'Tipo',
+    roles: 'Roles',
+    status: 'Estado',
+    contact: 'Contacto',
+    role: 'Rol',
+    scope: 'Ámbito',
+    propertyScope: 'Propiedad',
+    validity: 'Vigencia',
+    inEffect: 'vigente',
+    closed: 'Cerrado',
+  },
+  userRoles: {
+    title: 'Roles y accesos',
+    subtitle: 'Permisos de acceso al sistema vinculados a contactos y unidades.',
+    loading: 'Cargando roles...',
+    loadError: 'No se pudieron cargar los roles.',
+    empty: 'Sin roles registrados.',
+    contact: 'Contacto',
+    role: 'Rol',
+    unit: 'Unidad',
+    entireProperty: 'Toda la propiedad',
+    status: 'Estado',
+    auth: 'Auth',
+    linked: 'Vinculado',
+    pending: 'Pendiente',
   },
   home: {
     title: 'Administra tu edificio en un solo lugar',
@@ -187,13 +335,87 @@ const en: Dictionary = {
     languageLabel: 'Language',
     comingSoon: 'Coming soon',
     signIn: 'Sign in',
+    signOut: 'Sign out',
+    signingOut: 'Signing out...',
+    active: 'Active',
+    inactive: 'Inactive',
+    saving: 'Saving...',
+    saveShort: 'Save',
+    activate: 'Activate',
+    deactivate: 'Deactivate',
+    actions: 'Action',
   },
   nav: {
+    propertiesBack: '← Properties',
     selectProperty: 'Select property',
     settings: 'Settings',
     locations: 'Units & areas',
     contacts: 'Contacts',
     userRoles: 'Access & roles',
+  },
+  settings: {
+    title: 'Settings',
+    subtitle: 'General parameters and editable catalogs for this property.',
+    loading: 'Loading settings...',
+    loadError: 'Could not load settings.',
+    propertyDataTitle: 'Property details',
+    parametersTitle: 'Property parameters',
+    parametersEmpty: 'No parameters configured.',
+    catalogsTitle: 'Catalogs',
+    catalogsEmpty: 'No options registered.',
+    category: 'Category',
+    code: 'Code',
+    name: 'Name',
+    status: 'Status',
+  },
+  locations: {
+    title: 'Physical structure',
+    subtitle: 'Locations, private units, and common areas registered in this property.',
+    loading: 'Loading structure...',
+    loadError: 'Could not load physical structure.',
+    locationsTitle: 'Locations',
+    locationsEmpty: 'No locations.',
+    unitsTitle: 'Private units',
+    unitsEmpty: 'No private units.',
+    areasTitle: 'Common areas',
+    areasEmpty: 'No common areas.',
+  },
+  contacts: {
+    title: 'Contacts',
+    subtitle: 'Directory of people and companies linked to this property.',
+    loading: 'Loading contacts...',
+    loadError: 'Could not load contacts.',
+    directoryTitle: 'Directory',
+    directoryEmpty: 'No contacts registered.',
+    relationshipsTitle: 'Relationships',
+    relationshipsEmpty: 'No relationships registered.',
+    code: 'Code',
+    name: 'Name',
+    type: 'Type',
+    roles: 'Roles',
+    status: 'Status',
+    contact: 'Contact',
+    role: 'Role',
+    scope: 'Scope',
+    propertyScope: 'Property',
+    validity: 'Validity',
+    inEffect: 'active',
+    closed: 'Closed',
+  },
+  userRoles: {
+    title: 'Access & roles',
+    subtitle: 'System grants linked to contacts and units.',
+    loading: 'Loading roles...',
+    loadError: 'Could not load roles.',
+    empty: 'No roles registered.',
+    contact: 'Contact',
+    role: 'Role',
+    unit: 'Unit',
+    entireProperty: 'Entire property',
+    status: 'Status',
+    auth: 'Auth',
+    linked: 'Linked',
+    pending: 'Pending',
   },
   home: {
     title: 'Manage your building in one place',

@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
-import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import {
   CreateContactForm,
@@ -26,6 +27,8 @@ interface PropertyContactsPageProps {
 async function ContactsContent({ params }: PropertyContactsPageProps) {
   await connection();
   const { id } = await params;
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
   const [propertyRes, contactsRes, relationsRes, unitsRes] = await Promise.all([
@@ -55,7 +58,7 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       <>
         <PropertyNav propertyId={id} active="contacts" />
         <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">No se pudieron cargar los contactos.</p>
+          <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
           <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
             {err?.message}
           </p>
@@ -68,7 +71,6 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
   const contacts = contactsRes.data ?? [];
   const relations = relationsRes.data ?? [];
   const units = unitsRes.data ?? [];
-  const t = getDictionary(DEFAULT_LOCALE);
 
   const contactNameById = new Map(contacts.map((c) => [c.id, c.display_name]));
   const unitLabelById = new Map(units.map((u) => [u.id, u.name]));
@@ -91,8 +93,8 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       <PropertyNav propertyId={id} active="contacts" />
 
       <PageHeader
-        title={property ? `Contactos · ${property.name}` : "Contactos"}
-        description="Directorio de personas y empresas vinculadas a la propiedad."
+        title={property ? `${t.contacts.title} · ${property.name}` : t.contacts.title}
+        description={t.contacts.subtitle}
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
@@ -100,20 +102,20 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       <StartRelationshipForm propertyId={id} contacts={contactOptions} units={unitOptions} />
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-foreground">Directorio</h2>
+        <h2 className="text-base font-semibold text-foreground">{t.contacts.directoryTitle}</h2>
         {contacts.length === 0 ? (
-          <Card className="p-6 text-sm text-muted-foreground">Sin contactos registrados.</Card>
+          <Card className="p-6 text-sm text-muted-foreground">{t.contacts.directoryEmpty}</Card>
         ) : (
           <Card className="overflow-x-auto p-0">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Código</th>
-                  <th className="px-4 py-2.5 font-medium">Nombre</th>
-                  <th className="px-4 py-2.5 font-medium">Tipo</th>
-                  <th className="px-4 py-2.5 font-medium">Roles</th>
-                  <th className="px-4 py-2.5 font-medium">Estado</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Acción</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.code}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.name}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.type}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.roles}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.status}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t.common.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -142,7 +144,9 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
                         </div>
                       </td>
                       <td className="px-4 py-2.5">
-                        <Badge variant="neutral">{contact.is_active ? "Activo" : "Inactivo"}</Badge>
+                        <Badge variant="neutral">
+                          {contact.is_active ? t.common.active : t.common.inactive}
+                        </Badge>
                       </td>
                       <td className="px-4 py-2.5 text-right">
                         {contact.is_active ? (
@@ -161,19 +165,19 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-foreground">Vínculos</h2>
+        <h2 className="text-base font-semibold text-foreground">{t.contacts.relationshipsTitle}</h2>
         {relations.length === 0 ? (
-          <Card className="p-6 text-sm text-muted-foreground">Sin vínculos registrados.</Card>
+          <Card className="p-6 text-sm text-muted-foreground">{t.contacts.relationshipsEmpty}</Card>
         ) : (
           <Card className="overflow-x-auto p-0">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Contacto</th>
-                  <th className="px-4 py-2.5 font-medium">Rol</th>
-                  <th className="px-4 py-2.5 font-medium">Ámbito</th>
-                  <th className="px-4 py-2.5 font-medium">Vigencia</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Acción</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.contact}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.role}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.scope}</th>
+                  <th className="px-4 py-2.5 font-medium">{t.contacts.validity}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t.common.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -188,16 +192,16 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
                     <td className="px-4 py-2.5 text-muted-foreground">
                       {rel.ref_type === "private_unit"
                         ? unitLabelById.get(rel.ref_id) ?? rel.ref_id
-                        : "Propiedad"}
+                        : t.contacts.propertyScope}
                     </td>
                     <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">
-                      {rel.valid_from} → {rel.valid_to ?? "vigente"}
+                      {rel.valid_from} → {rel.valid_to ?? t.contacts.inEffect}
                     </td>
                     <td className="px-4 py-2.5 text-right">
                       {rel.is_active && rel.valid_to === null ? (
                         <EndRelationshipButton propertyId={id} relationshipId={rel.id} />
                       ) : (
-                        <span className="text-xs text-muted-foreground">Cerrado</span>
+                        <span className="text-xs text-muted-foreground">{t.contacts.closed}</span>
                       )}
                     </td>
                   </tr>
