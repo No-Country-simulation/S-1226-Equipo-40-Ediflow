@@ -5,6 +5,7 @@
  */
 
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { Fragment_Mono, Manrope } from 'next/font/google';
 import { ThemeSwitcher } from '@/components/theme-switcher';
@@ -40,13 +41,34 @@ const THEME_INIT_SCRIPT = `(function(){try{var k='ediflow-theme';var v=localStor
  * @param props - Next.js layout children.
  * @returns The rendered HTML root document.
  */
-export default async function RootLayout({ children }: LayoutProps<'/'>) {
+async function HeaderNav() {
   const locale = await getServerLocale();
   const dict = getDictionary(locale);
 
   return (
+    <nav className="flex items-center gap-3">
+      <LanguageSwitcher currentLocale={locale} label={dict.common.languageLabel} />
+      <ThemeSwitcher />
+      <Link
+        href="/login"
+        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+      >
+        {dict.common.signIn}
+      </Link>
+    </nav>
+  );
+}
+
+/**
+ * Root application layout wrapping every route in the Ediflow shell.
+ *
+ * @param props - Next.js layout children.
+ * @returns The rendered HTML root document.
+ */
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
     <html
-      lang={locale}
+      lang={DEFAULT_LOCALE}
       data-theme="petroleo"
       suppressHydrationWarning
       className={`${manrope.variable} ${fragmentMono.variable} h-full antialiased`}
@@ -58,18 +80,23 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         <header className="sticky top-0 z-40 border-b border-border bg-surface-card/95 backdrop-blur-sm">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
             <Link href="/" className="transition-opacity hover:opacity-90">
-              <Logo label={dict.common.appName} />
+              <Logo label={t.common.appName} />
             </Link>
-            <nav className="flex items-center gap-3">
-              <LanguageSwitcher currentLocale={locale} label={dict.common.languageLabel} />
-              <ThemeSwitcher />
-              <Link
-                href="/login"
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-              >
-                {dict.common.signIn}
-              </Link>
-            </nav>
+            <Suspense
+              fallback={
+                <nav className="flex items-center gap-3">
+                  <ThemeSwitcher />
+                  <Link
+                    href="/login"
+                    className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                  >
+                    {t.common.signIn}
+                  </Link>
+                </nav>
+              }
+            >
+              <HeaderNav />
+            </Suspense>
           </div>
         </header>
         <div className="flex-1">{children}</div>
