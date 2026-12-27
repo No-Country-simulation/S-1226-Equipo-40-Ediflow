@@ -1,7 +1,7 @@
 /**
- * Purpose: Render SCR-05 user roles and access requests screen connected to Supabase (read-only).
+ * Purpose: Render SCR-05 user roles and access requests screen connected to Supabase with mutations.
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: Status counters and table of user_role grants for the property.
+ * Outputs: Status counters, grant access form, and interactive user_role table.
  */
 
 import { Suspense } from "react";
@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
+import type { UserRoleStatus } from "@/lib/constants/statuses";
 import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import { GrantAccessForm, UserRoleActions } from "./user-roles-forms";
 
 interface PropertyUserRolesPageProps {
   params: Promise<{ id: string }>;
@@ -55,6 +57,8 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
   const t = getDictionary(DEFAULT_LOCALE);
   const contactNames = new Map((contactsRes.data ?? []).map((c) => [c.id, c.display_name]));
   const unitNames = new Map((unitsRes.data ?? []).map((u) => [u.id, u.name]));
+  const contactOptions = (contactsRes.data ?? []).map((c) => ({ id: c.id, label: c.display_name }));
+  const unitOptions = (unitsRes.data ?? []).map((u) => ({ id: u.id, label: u.name }));
 
   const counts = new Map<string, number>();
   for (const row of roles) {
@@ -82,6 +86,8 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
         ))}
       </section>
 
+      <GrantAccessForm propertyId={id} contacts={contactOptions} units={unitOptions} />
+
       {roles.length === 0 ? (
         <Card className="p-6 text-sm text-muted-foreground">Sin roles registrados.</Card>
       ) : (
@@ -94,6 +100,7 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
                 <th className="px-4 py-2.5 font-medium">Unidad</th>
                 <th className="px-4 py-2.5 font-medium">Estado</th>
                 <th className="px-4 py-2.5 font-medium">Auth</th>
+                <th className="px-4 py-2.5 text-right font-medium">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -115,6 +122,13 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
                   </td>
                   <td className="px-4 py-2.5 text-xs text-muted-foreground">
                     {row.user_id ? "Vinculado" : "Pendiente"}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <UserRoleActions
+                      propertyId={id}
+                      userRoleId={row.id}
+                      status={row.status as UserRoleStatus}
+                    />
                   </td>
                 </tr>
               ))}
