@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { ModalTrigger } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -75,14 +76,28 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
 
       <section className="grid gap-4 lg:grid-cols-3">
         <Card className="space-y-3 p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">{t.locations.locationsTitle}</h2>
-            <Badge variant="neutral">{locations.length}</Badge>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground">{t.locations.locationsTitle}</h2>
+              <Badge variant="neutral">{locations.length}</Badge>
+            </div>
+            <ModalTrigger
+              triggerLabel="+"
+              title={t.forms.location.submit}
+              variant="secondary"
+            >
+              <CreateLocationForm
+                propertyId={id}
+                locations={locations}
+                copy={t.forms.location}
+                savingLabel={t.common.saving}
+              />
+            </ModalTrigger>
           </div>
           {locations.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.locations.locationsEmpty}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
               {locations.map((loc) => (
                 <li
                   key={loc.id}
@@ -106,23 +121,32 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
               ))}
             </ul>
           )}
-          <CreateLocationForm
-            propertyId={id}
-            locations={locations}
-            copy={t.forms.location}
-            savingLabel={t.common.saving}
-          />
         </Card>
 
         <Card className="space-y-3 p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">{t.locations.unitsTitle}</h2>
-            <Badge variant="neutral">{units.length}</Badge>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground">{t.locations.unitsTitle}</h2>
+              <Badge variant="neutral">{units.length}</Badge>
+            </div>
+            <ModalTrigger
+              triggerLabel="+"
+              title={t.forms.space.unitSubmit}
+              variant="secondary"
+            >
+              <CreateSpaceForm
+                propertyId={id}
+                locations={locations}
+                kind="private_unit"
+                copy={t.forms.space}
+                savingLabel={t.common.saving}
+              />
+            </ModalTrigger>
           </div>
           {units.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.locations.unitsEmpty}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
               {units.map((unit) => (
                 <li
                   key={unit.id}
@@ -146,24 +170,32 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
               ))}
             </ul>
           )}
-          <CreateSpaceForm
-            propertyId={id}
-            locations={locations}
-            kind="private_unit"
-            copy={t.forms.space}
-            savingLabel={t.common.saving}
-          />
         </Card>
 
         <Card className="space-y-3 p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">{t.locations.areasTitle}</h2>
-            <Badge variant="neutral">{areas.length}</Badge>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-foreground">{t.locations.areasTitle}</h2>
+              <Badge variant="neutral">{areas.length}</Badge>
+            </div>
+            <ModalTrigger
+              triggerLabel="+"
+              title={t.forms.space.areaSubmit}
+              variant="secondary"
+            >
+              <CreateSpaceForm
+                propertyId={id}
+                locations={locations}
+                kind="common_area"
+                copy={t.forms.space}
+                savingLabel={t.common.saving}
+              />
+            </ModalTrigger>
           </div>
           {areas.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.locations.areasEmpty}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
               {areas.map((area) => (
                 <li
                   key={area.id}
@@ -187,13 +219,6 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
               ))}
             </ul>
           )}
-          <CreateSpaceForm
-            propertyId={id}
-            locations={locations}
-            kind="common_area"
-            copy={t.forms.space}
-            savingLabel={t.common.saving}
-          />
         </Card>
       </section>
     </>
