@@ -1,7 +1,7 @@
 /**
- * Purpose: Render SCR-04 contacts directory connected to Supabase (read-only).
+ * Purpose: Render SCR-04 contacts directory connected to Supabase with mutations.
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: Directory table of contacts and their relationship roles without exposing personal fields.
+ * Outputs: Interactive directory of contacts and contact_relationship lifecycle controls.
  */
 
 import { Suspense } from "react";
@@ -12,6 +12,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
 import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import {
+  CreateContactForm,
+  DeactivateContactButton,
+  EndRelationshipButton,
+  StartRelationshipForm,
+} from "./contacts-forms";
 
 interface PropertyContactsPageProps {
   params: Promise<{ id: string }>;
@@ -22,7 +28,7 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  const [propertyRes, contactsRes, relationsRes] = await Promise.all([
+  const [propertyRes, contactsRes, relationsRes, unitsRes] = await Promise.all([
     supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
     supabase
       .from("contact")
@@ -31,12 +37,20 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       .order("display_name", { ascending: true }),
     supabase
       .from("contact_relationship")
-      .select("contact_id, role, ref_type, valid_to")
-      .eq("property_id", id),
+      .select("id, contact_id, role, ref_type, ref_id, valid_from, valid_to, is_active")
+      .eq("property_id", id)
+      .order("valid_from", { ascending: false }),
+    supabase
+      .from("private_unit")
+      .select("id, code, name")
+      .eq("property_id", id)
+      .eq("is_active", true)
+      .order("code", { ascending: true }),
   ]);
 
-  if (propertyRes.error || contactsRes.error || relationsRes.error) {
-    const err = propertyRes.error ?? contactsRes.error ?? relationsRes.error;
+  if (propertyRes.error || contactsRes.error || relationsRes.error || unitsRes.error) {
+    const err =
+      propertyRes.error ?? contactsRes.error ?? relationsRes.error ?? unitsRes.error;
     return (
       <>
         <PropertyNav propertyId={id} active="contacts" />
@@ -53,7 +67,15 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
   const property = propertyRes.data;
   const contacts = contactsRes.data ?? [];
   const relations = relationsRes.data ?? [];
+  const units = unitsRes.data ?? [];
   const t = getDictionary(DEFAULT_LOCALE);
+
+  const contactNameById = new Map(contacts.map((c) => [c.id, c.display_name]));
+  const unitLabelById = new Map(units.map((u) => [u.id, u.name]));
+  const contactOptions = contacts
+    .filter((c) => c.is_active)
+    .map((c) => ({ id: c.id, label: `${c.display_name} (${c.code})` }));
+  const unitOptions = units.map((u) => ({ id: u.id, label: `${u.name} (${u.code})` }));
 
   const rolesByContact = new Map<string, string[]>();
   for (const rel of relations) {
@@ -74,55 +96,117 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
-      {contacts.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground">Sin contactos registrados.</Card>
-      ) : (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Código</th>
-                <th className="px-4 py-2.5 font-medium">Nombre</th>
-                <th className="px-4 py-2.5 font-medium">Tipo</th>
-                <th className="px-4 py-2.5 font-medium">Roles</th>
-                <th className="px-4 py-2.5 font-medium">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {contacts.map((contact) => {
-                const roles = rolesByContact.get(contact.id) ?? [];
-                return (
-                  <tr key={contact.id}>
-                    <td className="px-4 py-2.5 font-mono text-xs">{contact.code}</td>
-                    <td className="px-4 py-2.5 font-medium text-foreground">
-                      {contact.display_name}
-                    </td>
-                    <td className="px-4 py-2.5 text-muted-foreground">
-                      {t.labels.contactTypes[contact.type] ?? contact.type}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex flex-wrap gap-1">
-                        {roles.length > 0 ? (
-                          roles.map((role) => (
-                            <Badge key={role} variant="neutral">
-                              {t.labels.roles[role] ?? role}
-                            </Badge>
-                          ))
+      <CreateContactForm propertyId={id} />
+      <StartRelationshipForm propertyId={id} contacts={contactOptions} units={unitOptions} />
+
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-foreground">Directorio</h2>
+        {contacts.length === 0 ? (
+          <Card className="p-6 text-sm text-muted-foreground">Sin contactos registrados.</Card>
+        ) : (
+          <Card className="overflow-x-auto p-0">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">Código</th>
+                  <th className="px-4 py-2.5 font-medium">Nombre</th>
+                  <th className="px-4 py-2.5 font-medium">Tipo</th>
+                  <th className="px-4 py-2.5 font-medium">Roles</th>
+                  <th className="px-4 py-2.5 font-medium">Estado</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Acción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {contacts.map((contact) => {
+                  const roles = rolesByContact.get(contact.id) ?? [];
+                  return (
+                    <tr key={contact.id}>
+                      <td className="px-4 py-2.5 font-mono text-xs">{contact.code}</td>
+                      <td className="px-4 py-2.5 font-medium text-foreground">
+                        {contact.display_name}
+                      </td>
+                      <td className="px-4 py-2.5 text-muted-foreground">
+                        {t.labels.contactTypes[contact.type] ?? contact.type}
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="flex flex-wrap gap-1">
+                          {roles.length > 0 ? (
+                            roles.map((role) => (
+                              <Badge key={role} variant="neutral">
+                                {t.labels.roles[role] ?? role}
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <Badge variant="neutral">{contact.is_active ? "Activo" : "Inactivo"}</Badge>
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        {contact.is_active ? (
+                          <DeactivateContactButton propertyId={id} contactId={contact.id} />
                         ) : (
                           <span className="text-xs text-muted-foreground">—</span>
                         )}
-                      </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </Card>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-foreground">Vínculos</h2>
+        {relations.length === 0 ? (
+          <Card className="p-6 text-sm text-muted-foreground">Sin vínculos registrados.</Card>
+        ) : (
+          <Card className="overflow-x-auto p-0">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">Contacto</th>
+                  <th className="px-4 py-2.5 font-medium">Rol</th>
+                  <th className="px-4 py-2.5 font-medium">Ámbito</th>
+                  <th className="px-4 py-2.5 font-medium">Vigencia</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Acción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {relations.map((rel) => (
+                  <tr key={rel.id}>
+                    <td className="px-4 py-2.5 font-medium text-foreground">
+                      {contactNameById.get(rel.contact_id) ?? rel.contact_id}
                     </td>
                     <td className="px-4 py-2.5">
-                      <Badge variant="neutral">{contact.is_active ? "Activo" : "Inactivo"}</Badge>
+                      <Badge variant="neutral">{t.labels.roles[rel.role] ?? rel.role}</Badge>
+                    </td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      {rel.ref_type === "private_unit"
+                        ? unitLabelById.get(rel.ref_id) ?? rel.ref_id
+                        : "Propiedad"}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                      {rel.valid_from} → {rel.valid_to ?? "vigente"}
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      {rel.is_active && rel.valid_to === null ? (
+                        <EndRelationshipButton propertyId={id} relationshipId={rel.id} />
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Cerrado</span>
+                      )}
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Card>
-      )}
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
+      </section>
     </>
   );
 }

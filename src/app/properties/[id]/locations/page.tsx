@@ -1,7 +1,7 @@
 /**
- * Purpose: Render SCR-03 physical structure screen connected to Supabase (read-only).
+ * Purpose: Render SCR-03 physical structure screen connected to Supabase with mutations.
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: Lists of locations, private units, and common areas for the property.
+ * Outputs: Interactive lists of locations, private units, and common areas for the property.
  */
 
 import { Suspense } from "react";
@@ -11,6 +11,11 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { PropertyNav } from "@/components/ui/property-nav";
 import { createClient } from "@/lib/supabase/server";
+import {
+  CreateLocationForm,
+  CreateSpaceForm,
+  ToggleStructureButton,
+} from "./locations-forms";
 
 interface PropertyLocationsPageProps {
   params: Promise<{ id: string }>;
@@ -83,14 +88,25 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
               {locations.map((loc) => (
                 <li
                   key={loc.id}
-                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
                 >
-                  <span className="text-foreground">{loc.name}</span>
-                  <code className="text-xs text-muted-foreground">{loc.code}</code>
+                  <div className="min-w-0">
+                    <span className={loc.is_active ? "text-foreground" : "text-muted-foreground line-through"}>
+                      {loc.name}
+                    </span>
+                    <code className="ml-2 text-xs text-muted-foreground">{loc.code}</code>
+                  </div>
+                  <ToggleStructureButton
+                    propertyId={id}
+                    table="location"
+                    recordId={loc.id}
+                    isActive={loc.is_active}
+                  />
                 </li>
               ))}
             </ul>
           )}
+          <CreateLocationForm propertyId={id} locations={locations} />
         </Card>
 
         <Card className="space-y-3 p-5">
@@ -105,14 +121,25 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
               {units.map((unit) => (
                 <li
                   key={unit.id}
-                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
                 >
-                  <span className="text-foreground">{unit.name}</span>
-                  <code className="text-xs text-muted-foreground">{unit.code}</code>
+                  <div className="min-w-0">
+                    <span className={unit.is_active ? "text-foreground" : "text-muted-foreground line-through"}>
+                      {unit.name}
+                    </span>
+                    <code className="ml-2 text-xs text-muted-foreground">{unit.code}</code>
+                  </div>
+                  <ToggleStructureButton
+                    propertyId={id}
+                    table="private_unit"
+                    recordId={unit.id}
+                    isActive={unit.is_active}
+                  />
                 </li>
               ))}
             </ul>
           )}
+          <CreateSpaceForm propertyId={id} locations={locations} kind="private_unit" />
         </Card>
 
         <Card className="space-y-3 p-5">
@@ -127,14 +154,25 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
               {areas.map((area) => (
                 <li
                   key={area.id}
-                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
                 >
-                  <span className="text-foreground">{area.name}</span>
-                  <code className="text-xs text-muted-foreground">{area.code}</code>
+                  <div className="min-w-0">
+                    <span className={area.is_active ? "text-foreground" : "text-muted-foreground line-through"}>
+                      {area.name}
+                    </span>
+                    <code className="ml-2 text-xs text-muted-foreground">{area.code}</code>
+                  </div>
+                  <ToggleStructureButton
+                    propertyId={id}
+                    table="common_area"
+                    recordId={area.id}
+                    isActive={area.is_active}
+                  />
                 </li>
               ))}
             </ul>
           )}
+          <CreateSpaceForm propertyId={id} locations={locations} kind="common_area" />
         </Card>
       </section>
     </>
