@@ -38,6 +38,12 @@ export interface Dictionary {
     emptyDescription: string;
     quickLinksTitle: string;
   };
+  labels: {
+    roles: Record<string, string>;
+    userRoleStatuses: Record<string, string>;
+    contactTypes: Record<string, string>;
+    optionCategories: Record<string, string>;
+  };
 }
 
 const es: Dictionary = {
@@ -73,6 +79,31 @@ const es: Dictionary = {
       'Cuando la base de datos esté disponible, aquí verás únicamente las propiedades y unidades autorizadas para tu cuenta.',
     quickLinksTitle: 'Explorar secciones de la propiedad',
   },
+  labels: {
+    roles: {
+      manager: 'Administrador',
+      staff: 'Personal',
+      owner: 'Propietario',
+      tenant: 'Inquilino',
+      resident: 'Residente',
+      guest: 'Invitado',
+      provider: 'Proveedor',
+    },
+    userRoleStatuses: {
+      pending: 'Pendiente',
+      active: 'Activo',
+      suspended: 'Suspendido',
+      revoked: 'Revocado',
+    },
+    contactTypes: {
+      person: 'Persona',
+      company: 'Empresa',
+    },
+    optionCategories: {
+      service: 'Servicio',
+      doc_type: 'Tipo de documento',
+    },
+  },
 };
 
 const en: Dictionary = {
@@ -107,6 +138,31 @@ const en: Dictionary = {
     emptyDescription:
       'Once the database is available, only the properties and units authorized for your account will appear here.',
     quickLinksTitle: 'Explore property sections',
+  },
+  labels: {
+    roles: {
+      manager: 'Manager',
+      staff: 'Staff',
+      owner: 'Owner',
+      tenant: 'Tenant',
+      resident: 'Resident',
+      guest: 'Guest',
+      provider: 'Provider',
+    },
+    userRoleStatuses: {
+      pending: 'Pending',
+      active: 'Active',
+      suspended: 'Suspended',
+      revoked: 'Revoked',
+    },
+    contactTypes: {
+      person: 'Person',
+      company: 'Company',
+    },
+    optionCategories: {
+      service: 'Service',
+      doc_type: 'Document type',
+    },
   },
 };
 

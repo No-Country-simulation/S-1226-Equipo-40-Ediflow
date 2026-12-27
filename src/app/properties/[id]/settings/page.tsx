@@ -1,58 +1,142 @@
 /**
- * Purpose: Render SCR-02 property settings screen for managers.
+ * Purpose: Render SCR-02 property settings screen connected to Supabase (read-only).
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: React UI for editing property metadata, property_config, and config_option.
+ * Outputs: Property details, property_config values, and config_option catalogs.
  */
 
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { PropertyNav } from "@/components/ui/property-nav";
+import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 
 interface PropertySettingsPageProps {
   params: Promise<{ id: string }>;
 }
 
-async function PropertyIdLabel({ params }: PropertySettingsPageProps) {
+async function SettingsContent({ params }: PropertySettingsPageProps) {
+  await connection();
   const { id } = await params;
-  return <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">{id}</code>;
+  const supabase = await createClient();
+
+  const [propertyRes, configRes, optionsRes] = await Promise.all([
+    supabase.from("property").select("id, code, name, address").eq("id", id).maybeSingle(),
+    supabase
+      .from("property_config")
+      .select("cfg_key, cfg_val, cfg_type, description")
+      .eq("property_id", id)
+      .order("cfg_key", { ascending: true }),
+    supabase
+      .from("config_option")
+      .select("id, category, code, name, is_active")
+      .eq("property_id", id)
+      .order("category", { ascending: true })
+      .order("sort_order", { ascending: true }),
+  ]);
+
+  if (propertyRes.error || configRes.error || optionsRes.error) {
+    const err = propertyRes.error ?? configRes.error ?? optionsRes.error;
+    return (
+      <>
+        <PropertyNav propertyId={id} active="settings" />
+        <Card className="space-y-2 p-6">
+          <p className="text-sm font-medium text-foreground">No se pudo cargar la configuración.</p>
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {err?.message}
+          </p>
+        </Card>
+      </>
+    );
+  }
+
+  const property = propertyRes.data;
+  const configs = configRes.data ?? [];
+  const options = optionsRes.data ?? [];
+  const t = getDictionary(DEFAULT_LOCALE);
+
+  return (
+    <>
+      <PropertyNav propertyId={id} active="settings" />
+
+      <PageHeader
+        title={property ? `Configuración · ${property.name}` : "Configuración"}
+        description={property?.address ?? "Parámetros generales y catálogos editables de la propiedad."}
+        action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
+      />
+
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-foreground">Parámetros de la propiedad</h2>
+        {configs.length === 0 ? (
+          <Card className="p-5 text-sm text-muted-foreground">Sin parámetros configurados.</Card>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {configs.map((cfg) => (
+              <Card key={cfg.cfg_key} className="space-y-1.5 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <code className="text-sm font-semibold text-foreground">{cfg.cfg_key}</code>
+                  <Badge variant="neutral">{cfg.cfg_val}</Badge>
+                </div>
+                {cfg.description ? (
+                  <p className="text-xs text-muted-foreground">{cfg.description}</p>
+                ) : null}
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-foreground">Catálogos (config_option)</h2>
+        {options.length === 0 ? (
+          <Card className="p-5 text-sm text-muted-foreground">Sin opciones registradas.</Card>
+        ) : (
+          <Card className="overflow-x-auto p-0">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">Categoría</th>
+                  <th className="px-4 py-2.5 font-medium">Código</th>
+                  <th className="px-4 py-2.5 font-medium">Nombre</th>
+                  <th className="px-4 py-2.5 font-medium">Estado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {options.map((opt) => (
+                  <tr key={opt.id}>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      {t.labels.optionCategories[opt.category] ?? opt.category}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono text-xs">{opt.code}</td>
+                    <td className="px-4 py-2.5 text-foreground">{opt.name}</td>
+                    <td className="px-4 py-2.5">
+                      <Badge variant="neutral">{opt.is_active ? "Activo" : "Inactivo"}</Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
+      </section>
+    </>
+  );
 }
 
 /**
  * Property settings page (SCR-02).
- * Restricted to managers; changes to unit_user_cap and owner_use_rented record
- * config_changed events in activity_event once connected to Supabase.
+ *
+ * @param props - Route params containing property id.
+ * @returns Rendered settings screen.
  */
 export default function PropertySettingsPage({ params }: PropertySettingsPageProps) {
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Property settings</h1>
-        <p className="text-sm text-neutral-600">
-          Property ID:{' '}
-          <Suspense fallback={<code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">...</code>}>
-            <PropertyIdLabel params={params} />
-          </Suspense>
-        </p>
-      </header>
-
-      <section className="space-y-4 rounded-lg border border-neutral-200 p-6">
-        <h2 className="text-base font-medium">Configuration keys</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-md border border-neutral-200 p-4">
-            <p className="text-sm font-medium">unit_user_cap</p>
-            <p className="text-xs text-neutral-600">
-              Maximum active system users per unit (default: 4).
-            </p>
-          </div>
-          <div className="rounded-md border border-neutral-200 p-4">
-            <p className="text-sm font-medium">owner_use_rented</p>
-            <p className="text-xs text-neutral-600">
-              Allow owners to use common areas and register guests while rented (default: false).
-            </p>
-          </div>
-        </div>
-        <p className="text-xs text-neutral-500">
-          Persistence and manager-only editing will activate after Trunk migrations are applied.
-        </p>
-      </section>
+    <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <Suspense fallback={<Card className="p-6 text-sm text-muted-foreground">Cargando configuración...</Card>}>
+        <SettingsContent params={params} />
+      </Suspense>
     </main>
   );
 }
