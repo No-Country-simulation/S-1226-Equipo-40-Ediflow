@@ -147,7 +147,7 @@ export async function grantAccessAction(
       };
     }
 
-    revalidatePath(`/properties/${propertyId}/user-roles`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Acceso otorgado (pendiente).' };
   } catch (err) {
     return {
@@ -236,7 +236,7 @@ export async function transitionUserRoleStatusAction(
       };
     }
 
-    revalidatePath(`/properties/${propertyId}/user-roles`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: `Estado actualizado a ${nextStatus}.` };
   } catch (err) {
     return {

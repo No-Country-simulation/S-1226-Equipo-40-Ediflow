@@ -9,6 +9,7 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { resolveProperty } from "@/features/properties/resolve-property";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -20,13 +21,29 @@ interface PropertyContactsPageProps {
 
 async function ContactsContent({ params }: PropertyContactsPageProps) {
   await connection();
-  const { id } = await params;
+  const { id: segment } = await params;
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const [propertyRes, contactsRes, relationsRes, unitsRes] = await Promise.all([
-    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return (
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
+        {propertyRes.error ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {propertyRes.error.message}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const property = propertyRes.data;
+  const id = property.id;
+
+  const [contactsRes, relationsRes, unitsRes] = await Promise.all([
     supabase
       .from("contact")
       .select("id, code, display_name, type, is_active")
@@ -45,9 +62,8 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       .order("code", { ascending: true }),
   ]);
 
-  if (propertyRes.error || contactsRes.error || relationsRes.error || unitsRes.error) {
-    const err =
-      propertyRes.error ?? contactsRes.error ?? relationsRes.error ?? unitsRes.error;
+  if (contactsRes.error || relationsRes.error || unitsRes.error) {
+    const err = contactsRes.error ?? relationsRes.error ?? unitsRes.error;
     return (
       <Card className="space-y-2 p-6">
         <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
@@ -58,7 +74,6 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
     );
   }
 
-  const property = propertyRes.data;
   const contacts = contactsRes.data ?? [];
   const relations = relationsRes.data ?? [];
   const units = unitsRes.data ?? [];

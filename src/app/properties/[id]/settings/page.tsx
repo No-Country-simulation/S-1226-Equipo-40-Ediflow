@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ModalTrigger } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
+import { resolveProperty } from "@/features/properties/resolve-property";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -26,13 +27,29 @@ interface PropertySettingsPageProps {
 
 async function SettingsContent({ params }: PropertySettingsPageProps) {
   await connection();
-  const { id } = await params;
+  const { id: segment } = await params;
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const [propertyRes, configRes, optionsRes] = await Promise.all([
-    supabase.from("property").select("id, code, name, address").eq("id", id).maybeSingle(),
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return (
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.settings.loadError}</p>
+        {propertyRes.error ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {propertyRes.error.message}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const property = propertyRes.data;
+  const id = property.id;
+
+  const [configRes, optionsRes] = await Promise.all([
     supabase
       .from("property_config")
       .select("cfg_key, cfg_val, cfg_type, description")
@@ -46,8 +63,8 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
       .order("sort_order", { ascending: true }),
   ]);
 
-  if (propertyRes.error || configRes.error || optionsRes.error) {
-    const err = propertyRes.error ?? configRes.error ?? optionsRes.error;
+  if (configRes.error || optionsRes.error) {
+    const err = configRes.error ?? optionsRes.error;
     return (
       <Card className="space-y-2 p-6">
         <p className="text-sm font-medium text-foreground">{t.settings.loadError}</p>
@@ -58,7 +75,6 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
     );
   }
 
-  const property = propertyRes.data;
   const configs = configRes.data ?? [];
   const options = optionsRes.data ?? [];
 
