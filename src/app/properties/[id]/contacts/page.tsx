@@ -1,7 +1,7 @@
 /**
- * Purpose: Render SCR-04 contacts directory connected to Supabase (read-only).
+ * Purpose: Render SCR-04 contacts directory connected to Supabase with mutations.
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: Directory table of contacts and their relationship roles without exposing personal fields.
+ * Outputs: Interactive directory of contacts and contact_relationship lifecycle controls.
  */
 
 import { Suspense } from "react";
@@ -9,9 +9,11 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { PropertyNav } from "@/components/ui/property-nav";
-import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { resolveProperty } from "@/features/properties/resolve-property";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { ContactsWorkspace } from "./contacts-workspace";
 
 interface PropertyContactsPageProps {
   params: Promise<{ id: string }>;
@@ -19,11 +21,29 @@ interface PropertyContactsPageProps {
 
 async function ContactsContent({ params }: PropertyContactsPageProps) {
   await connection();
-  const { id } = await params;
+  const { id: segment } = await params;
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const [propertyRes, contactsRes, relationsRes] = await Promise.all([
-    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return (
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
+        {propertyRes.error ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {propertyRes.error.message}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const property = propertyRes.data;
+  const id = property.id;
+
+  const [contactsRes, relationsRes, unitsRes] = await Promise.all([
     supabase
       .from("contact")
       .select("id, code, display_name, type, is_active")
@@ -31,29 +51,39 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       .order("display_name", { ascending: true }),
     supabase
       .from("contact_relationship")
-      .select("contact_id, role, ref_type, valid_to")
-      .eq("property_id", id),
+      .select("id, contact_id, role, ref_type, ref_id, valid_from, valid_to, is_active")
+      .eq("property_id", id)
+      .order("valid_from", { ascending: false }),
+    supabase
+      .from("private_unit")
+      .select("id, code, name")
+      .eq("property_id", id)
+      .eq("is_active", true)
+      .order("code", { ascending: true }),
   ]);
 
-  if (propertyRes.error || contactsRes.error || relationsRes.error) {
-    const err = propertyRes.error ?? contactsRes.error ?? relationsRes.error;
+  if (contactsRes.error || relationsRes.error || unitsRes.error) {
+    const err = contactsRes.error ?? relationsRes.error ?? unitsRes.error;
     return (
-      <>
-        <PropertyNav propertyId={id} active="contacts" />
-        <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">No se pudieron cargar los contactos.</p>
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-            {err?.message}
-          </p>
-        </Card>
-      </>
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.contacts.loadError}</p>
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+          {err?.message}
+        </p>
+      </Card>
     );
   }
 
-  const property = propertyRes.data;
   const contacts = contactsRes.data ?? [];
   const relations = relationsRes.data ?? [];
-  const t = getDictionary(DEFAULT_LOCALE);
+  const units = unitsRes.data ?? [];
+
+  const contactNameById = new Map(contacts.map((c) => [c.id, c.display_name]));
+  const unitLabelById = new Map(units.map((u) => [u.id, u.name]));
+  const contactOptions = contacts
+    .filter((c) => c.is_active)
+    .map((c) => ({ id: c.id, label: `${c.display_name} (${c.code})` }));
+  const unitOptions = units.map((u) => ({ id: u.id, label: `${u.name} (${u.code})` }));
 
   const rolesByContact = new Map<string, string[]>();
   for (const rel of relations) {
@@ -64,65 +94,50 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
     rolesByContact.set(rel.contact_id, current);
   }
 
+  const contactItems = contacts.map((c) => ({
+    id: c.id,
+    code: c.code,
+    display_name: c.display_name,
+    type: c.type,
+    is_active: c.is_active,
+    roles: rolesByContact.get(c.id) ?? [],
+  }));
+
+  const relationshipItems = relations.map((rel) => ({
+    id: rel.id,
+    contact_id: rel.contact_id,
+    contact_name: contactNameById.get(rel.contact_id) ?? rel.contact_id,
+    role: rel.role,
+    ref_type: rel.ref_type,
+    scope_label:
+      rel.ref_type === "private_unit"
+        ? unitLabelById.get(rel.ref_id) ?? rel.ref_id
+        : t.contacts.propertyScope,
+    valid_from: rel.valid_from,
+    valid_to: rel.valid_to,
+    is_active: rel.is_active,
+  }));
+
   return (
     <>
-      <PropertyNav propertyId={id} active="contacts" />
-
       <PageHeader
-        title={property ? `Contactos · ${property.name}` : "Contactos"}
-        description="Directorio de personas y empresas vinculadas a la propiedad."
+        title={property ? `${t.contacts.title} · ${property.name}` : t.contacts.title}
+        description={t.contacts.subtitle}
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
-      {contacts.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground">Sin contactos registrados.</Card>
-      ) : (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Código</th>
-                <th className="px-4 py-2.5 font-medium">Nombre</th>
-                <th className="px-4 py-2.5 font-medium">Tipo</th>
-                <th className="px-4 py-2.5 font-medium">Roles</th>
-                <th className="px-4 py-2.5 font-medium">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {contacts.map((contact) => {
-                const roles = rolesByContact.get(contact.id) ?? [];
-                return (
-                  <tr key={contact.id}>
-                    <td className="px-4 py-2.5 font-mono text-xs">{contact.code}</td>
-                    <td className="px-4 py-2.5 font-medium text-foreground">
-                      {contact.display_name}
-                    </td>
-                    <td className="px-4 py-2.5 text-muted-foreground">
-                      {t.labels.contactTypes[contact.type] ?? contact.type}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex flex-wrap gap-1">
-                        {roles.length > 0 ? (
-                          roles.map((role) => (
-                            <Badge key={role} variant="neutral">
-                              {t.labels.roles[role] ?? role}
-                            </Badge>
-                          ))
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <Badge variant="neutral">{contact.is_active ? "Activo" : "Inactivo"}</Badge>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Card>
-      )}
+      <ContactsWorkspace
+        propertyId={id}
+        contacts={contactItems}
+        relationships={relationshipItems}
+        contactOptions={contactOptions}
+        unitOptions={unitOptions}
+        copy={t.contacts}
+        commonCopy={t.common}
+        formsCopy={t.forms}
+        roleLabels={t.labels.roles}
+        contactTypeLabels={t.labels.contactTypes}
+      />
     </>
   );
 }

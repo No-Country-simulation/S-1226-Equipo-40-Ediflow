@@ -7,6 +7,7 @@
 export type Locale = 'es' | 'en';
 
 export const DEFAULT_LOCALE: Locale = 'es';
+export const LOCALE_COOKIE_NAME = 'ediflow-locale';
 
 export interface Dictionary {
   common: {
@@ -17,26 +18,210 @@ export interface Dictionary {
     cancel: string;
     languageLabel: string;
     comingSoon: string;
+    signIn: string;
+    signOut: string;
+    signingOut: string;
+    active: string;
+    inactive: string;
+    saving: string;
+    saveShort: string;
+    yes: string;
+    no: string;
+    activate: string;
+    deactivate: string;
+    actions: string;
+    searchPlaceholder: string;
   };
   nav: {
+    propertiesBack: string;
     selectProperty: string;
     settings: string;
     locations: string;
     contacts: string;
     userRoles: string;
   };
+  settings: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    propertyDataTitle: string;
+    parametersTitle: string;
+    parametersEmpty: string;
+    catalogsTitle: string;
+    catalogsCardTitle: string;
+    catalogsDescription: string;
+    catalogsEmpty: string;
+    manageButton: string;
+    category: string;
+    code: string;
+    name: string;
+    status: string;
+    editPropertyButton: string;
+    addOptionButton: string;
+    configLabels: Record<string, { label: string; description: string }>;
+  };
+  locations: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    locationsTitle: string;
+    locationsEmpty: string;
+    unitsTitle: string;
+    unitsEmpty: string;
+    areasTitle: string;
+    areasEmpty: string;
+  };
+  contacts: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    directoryTitle: string;
+    directoryEmpty: string;
+    relationshipsTitle: string;
+    relationshipsEmpty: string;
+    code: string;
+    name: string;
+    type: string;
+    roles: string;
+    status: string;
+    contact: string;
+    role: string;
+    scope: string;
+    propertyScope: string;
+    validity: string;
+    inEffect: string;
+    closed: string;
+  };
+  userRoles: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    empty: string;
+    contact: string;
+    role: string;
+    unit: string;
+    entireProperty: string;
+    status: string;
+    auth: string;
+    linked: string;
+    pending: string;
+  };
+  forms: {
+    property: { code: string; name: string; address: string; submit: string };
+    config: { save: string };
+    configOption: { category: string; code: string; name: string; submit: string; adding: string };
+    location: { codePlaceholder: string; namePlaceholder: string; noParent: string; submit: string };
+    space: {
+      unitCodePlaceholder: string;
+      unitNamePlaceholder: string;
+      unitSubmit: string;
+      areaCodePlaceholder: string;
+      areaNamePlaceholder: string;
+      areaSubmit: string;
+      noLocation: string;
+    };
+    contact: {
+      heading: string;
+      codePlaceholder: string;
+      firstNamePlaceholder: string;
+      displayNamePlaceholder: string;
+      lastNamePlaceholder: string;
+      docNumPlaceholder: string;
+      phonePlaceholder: string;
+      emailPlaceholder: string;
+      person: string;
+      company: string;
+      submit: string;
+    };
+    relationship: {
+      heading: string;
+      contactPlaceholder: string;
+      unitPlaceholder: string;
+      propertyLevel: string;
+      submit: string;
+      end: string;
+    };
+    grantAccess: {
+      heading: string;
+      contactPlaceholder: string;
+      unitPlaceholder: string;
+      entireProperty: string;
+      submit: string;
+    };
+    userRoleActions: {
+      final: string;
+      activate: string;
+      suspend: string;
+      restore: string;
+      revoke: string;
+    };
+  };
+  sidebar: {
+    dashboard: string;
+    switchProperty: string;
+    expand: string;
+    collapse: string;
+    openMenu: string;
+    closeMenu: string;
+    groups: {
+      structure: string;
+      people: string;
+    };
+  };
+  dashboard: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    unitsLabel: string;
+    contactsLabel: string;
+    activeUsersLabel: string;
+    pendingRequestsLabel: string;
+    recentActivityTitle: string;
+    recentActivityEmpty: string;
+    quickLinksTitle: string;
+  };
   home: {
     title: string;
     subtitle: string;
     openApp: string;
+    seeBenefits: string;
+    featuresTitle: string;
+    featuresSubtitle: string;
+    features: {
+      centralized: { title: string; description: string };
+      traceability: { title: string; description: string };
+      access: { title: string; description: string };
+      reservations: { title: string; description: string };
+    };
+    heroAlt: string;
     demoNote: string;
   };
   selectProperty: {
     title: string;
     subtitle: string;
+    loading: string;
+    errorTitle: string;
+    errorDescription: string;
     emptyTitle: string;
     emptyDescription: string;
     quickLinksTitle: string;
+  };
+  login: {
+    title: string;
+    subtitle: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    submit: string;
+    submitting: string;
+    invalidCredentials: string;
+    genericError: string;
+    backHome: string;
   };
   labels: {
     roles: Record<string, string>;
@@ -55,29 +240,251 @@ const es: Dictionary = {
     cancel: 'Cancelar',
     languageLabel: 'Idioma',
     comingSoon: 'Próximamente',
+    signIn: 'Iniciar sesión',
+    signOut: 'Cerrar sesión',
+    signingOut: 'Saliendo...',
+    active: 'Activo',
+    inactive: 'Inactivo',
+    saving: 'Guardando...',
+    saveShort: 'Guardar',
+    yes: 'Sí',
+    no: 'No',
+    activate: 'Activar',
+    deactivate: 'Desactivar',
+    actions: 'Acción',
+    searchPlaceholder: 'Buscar...',
   },
   nav: {
+    propertiesBack: '← Propiedades',
     selectProperty: 'Seleccionar propiedad',
     settings: 'Configuración',
     locations: 'Unidades y áreas',
     contacts: 'Contactos',
     userRoles: 'Accesos y roles',
   },
+  settings: {
+    title: 'Configuración',
+    subtitle: 'Parámetros generales y catálogos editables de la propiedad.',
+    loading: 'Cargando configuración...',
+    loadError: 'No se pudo cargar la configuración.',
+    propertyDataTitle: 'Datos de la propiedad',
+    parametersTitle: 'Parámetros de la propiedad',
+    parametersEmpty: 'Sin parámetros configurados.',
+    catalogsTitle: 'Catálogos',
+    catalogsCardTitle: 'Opciones editables',
+    catalogsDescription: 'Listas desplegables editables de la propiedad (tipos de documento, servicios, etc.).',
+    catalogsEmpty: 'Sin opciones registradas.',
+    manageButton: 'Administrar',
+    category: 'Categoría',
+    code: 'Código',
+    name: 'Nombre',
+    status: 'Estado',
+    editPropertyButton: 'Editar propiedad',
+    addOptionButton: '+ Nueva opción',
+    configLabels: {
+      unit_user_cap: {
+        label: 'Límite de usuarios por unidad',
+        description: 'Cantidad máxima de accesos activos permitidos en una misma unidad.',
+      },
+      owner_use_rented: {
+        label: 'Uso del propietario en unidad alquilada',
+        description: 'Permite al propietario usar áreas comunes e invitar mientras la unidad está alquilada.',
+      },
+    },
+  },
+  locations: {
+    title: 'Estructura física',
+    subtitle: 'Ubicaciones, unidades privadas y áreas comunes registradas en la propiedad.',
+    loading: 'Cargando estructura...',
+    loadError: 'No se pudo cargar la estructura física.',
+    locationsTitle: 'Ubicaciones',
+    locationsEmpty: 'Sin ubicaciones.',
+    unitsTitle: 'Unidades privadas',
+    unitsEmpty: 'Sin unidades.',
+    areasTitle: 'Áreas comunes',
+    areasEmpty: 'Sin áreas comunes.',
+  },
+  contacts: {
+    title: 'Contactos',
+    subtitle: 'Directorio de personas y empresas vinculadas a la propiedad.',
+    loading: 'Cargando contactos...',
+    loadError: 'No se pudieron cargar los contactos.',
+    directoryTitle: 'Directorio',
+    directoryEmpty: 'Sin contactos registrados.',
+    relationshipsTitle: 'Vínculos',
+    relationshipsEmpty: 'Sin vínculos registrados.',
+    code: 'Código',
+    name: 'Nombre',
+    type: 'Tipo',
+    roles: 'Roles',
+    status: 'Estado',
+    contact: 'Contacto',
+    role: 'Rol',
+    scope: 'Ámbito',
+    propertyScope: 'Propiedad',
+    validity: 'Vigencia',
+    inEffect: 'vigente',
+    closed: 'Cerrado',
+  },
+  userRoles: {
+    title: 'Roles y accesos',
+    subtitle: 'Permisos de acceso al sistema vinculados a contactos y unidades.',
+    loading: 'Cargando roles...',
+    loadError: 'No se pudieron cargar los roles.',
+    empty: 'Sin roles registrados.',
+    contact: 'Contacto',
+    role: 'Rol',
+    unit: 'Unidad',
+    entireProperty: 'Toda la propiedad',
+    status: 'Estado',
+    auth: 'Auth',
+    linked: 'Vinculado',
+    pending: 'Pendiente',
+  },
+  forms: {
+    property: { code: 'Código', name: 'Nombre', address: 'Dirección', submit: 'Guardar propiedad' },
+    config: { save: 'Guardar' },
+    configOption: {
+      category: 'Categoría',
+      code: 'Código',
+      name: 'Nombre',
+      submit: 'Agregar opción',
+      adding: 'Agregando...',
+    },
+    location: {
+      codePlaceholder: 'Código (T1)',
+      namePlaceholder: 'Nombre (Torre 1)',
+      noParent: 'Sin ubicación padre',
+      submit: 'Agregar ubicación',
+    },
+    space: {
+      unitCodePlaceholder: 'Código (502)',
+      unitNamePlaceholder: 'Nombre (Apt 502)',
+      unitSubmit: 'Agregar unidad',
+      areaCodePlaceholder: 'Código (BBQ)',
+      areaNamePlaceholder: 'Nombre (Quincho)',
+      areaSubmit: 'Agregar área común',
+      noLocation: 'Sin ubicación',
+    },
+    contact: {
+      heading: 'Registrar contacto',
+      codePlaceholder: 'Código (C-01)',
+      firstNamePlaceholder: 'Nombre',
+      displayNamePlaceholder: 'Nombre visible',
+      lastNamePlaceholder: 'Apellido (opcional)',
+      docNumPlaceholder: 'Documento (opcional)',
+      phonePlaceholder: 'Teléfono (opcional)',
+      emailPlaceholder: 'Email (opcional)',
+      person: 'Persona',
+      company: 'Empresa',
+      submit: 'Registrar',
+    },
+    relationship: {
+      heading: 'Crear vínculo',
+      contactPlaceholder: 'Contacto...',
+      unitPlaceholder: 'Unidad...',
+      propertyLevel: 'A nivel de propiedad',
+      submit: 'Iniciar vínculo',
+      end: 'Finalizar',
+    },
+    grantAccess: {
+      heading: 'Otorgar acceso',
+      contactPlaceholder: 'Contacto...',
+      unitPlaceholder: 'Unidad...',
+      entireProperty: 'Toda la propiedad',
+      submit: 'Otorgar acceso',
+    },
+    userRoleActions: {
+      final: 'Final',
+      activate: 'Activar',
+      suspend: 'Suspender',
+      restore: 'Restaurar',
+      revoke: 'Revocar',
+    },
+  },
+  sidebar: {
+    dashboard: 'Inicio',
+    switchProperty: 'Cambiar propiedad',
+    expand: 'Expandir menú',
+    collapse: 'Contraer menú',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    groups: {
+      structure: 'Estructura',
+      people: 'Personas',
+    },
+  },
+  dashboard: {
+    title: 'Resumen',
+    subtitle: 'Vista general de la propiedad y actividad reciente.',
+    loading: 'Cargando resumen...',
+    loadError: 'No se pudo cargar el resumen de la propiedad.',
+    unitsLabel: 'Unidades activas',
+    contactsLabel: 'Contactos activos',
+    activeUsersLabel: 'Accesos activos',
+    pendingRequestsLabel: 'Solicitudes pendientes',
+    recentActivityTitle: 'Actividad reciente',
+    recentActivityEmpty: 'Sin eventos registrados aún.',
+    quickLinksTitle: 'Secciones',
+  },
   home: {
     title: 'Administra tu edificio en un solo lugar',
     subtitle:
       'Centraliza residentes, accesos, entregas, reservas, mudanzas, incidencias y solicitudes con trazabilidad completa.',
     openApp: 'Ir a mis propiedades',
+    seeBenefits: 'Ver beneficios',
+    featuresTitle: 'Diseñado para la operación diaria',
+    featuresSubtitle:
+      'Cada acción queda registrada por unidad y edificio para que administración, portería y residentes trabajen con la misma información.',
+    features: {
+      centralized: {
+        title: 'Información centralizada',
+        description:
+          'Consulta residentes, contactos, accesos e incidentes de cada unidad en una sola ficha ordenada.',
+      },
+      traceability: {
+        title: 'Trazabilidad',
+        description:
+          'Historial cronológico de cada ingreso, entrega, reserva, mudanza o solicitud con fecha y responsable.',
+      },
+      access: {
+        title: 'Control de ingresos',
+        description:
+          'Autorización ágil de visitantes, códigos QR temporales, deliveries y correspondencia desde portería.',
+      },
+      reservations: {
+        title: 'Reservas sin cruces',
+        description:
+          'Agenda clara de espacios comunes y ventanas de mudanza con validación automática de disponibilidad.',
+      },
+    },
+    heroAlt: 'Lobby moderno de edificio residencial',
     demoNote: 'Vista previa de la base visual del proyecto.',
   },
   selectProperty: {
     title: 'Seleccionar propiedad y unidad',
     subtitle:
       'Elige el edificio o condominio y, si corresponde, la unidad privada para ver su información y actividad.',
+    loading: 'Cargando propiedades...',
+    errorTitle: 'No se pudieron cargar las propiedades',
+    errorDescription:
+      'Verifica tu conexión con Supabase y las políticas RLS de tu usuario.',
     emptyTitle: 'Sin propiedades conectadas aún',
     emptyDescription:
-      'Cuando la base de datos esté disponible, aquí verás únicamente las propiedades y unidades autorizadas para tu cuenta.',
+      'Tu usuario aún no tiene propiedades activas asignadas en user_role.',
     quickLinksTitle: 'Explorar secciones de la propiedad',
+  },
+  login: {
+    title: 'Iniciar sesión',
+    subtitle: 'Ingresa con tu correo y contraseña para acceder a tus propiedades.',
+    emailLabel: 'Correo electrónico',
+    emailPlaceholder: 'usuario@ediflow.com',
+    passwordLabel: 'Contraseña',
+    submit: 'Iniciar sesión',
+    submitting: 'Ingresando...',
+    invalidCredentials: 'Correo o contraseña incorrectos.',
+    genericError: 'No se pudo iniciar sesión. Intenta nuevamente.',
+    backHome: 'Volver al inicio',
   },
   labels: {
     roles: {
@@ -115,29 +522,251 @@ const en: Dictionary = {
     cancel: 'Cancel',
     languageLabel: 'Language',
     comingSoon: 'Coming soon',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    signingOut: 'Signing out...',
+    active: 'Active',
+    inactive: 'Inactive',
+    saving: 'Saving...',
+    saveShort: 'Save',
+    yes: 'Yes',
+    no: 'No',
+    activate: 'Activate',
+    deactivate: 'Deactivate',
+    actions: 'Action',
+    searchPlaceholder: 'Search...',
   },
   nav: {
+    propertiesBack: '← Properties',
     selectProperty: 'Select property',
     settings: 'Settings',
     locations: 'Units & areas',
     contacts: 'Contacts',
     userRoles: 'Access & roles',
   },
+  settings: {
+    title: 'Settings',
+    subtitle: 'General parameters and editable catalogs for this property.',
+    loading: 'Loading settings...',
+    loadError: 'Could not load settings.',
+    propertyDataTitle: 'Property details',
+    parametersTitle: 'Property parameters',
+    parametersEmpty: 'No parameters configured.',
+    catalogsTitle: 'Catalogs',
+    catalogsCardTitle: 'Editable options',
+    catalogsDescription: 'Editable dropdown lists for this property (document types, services, etc.).',
+    catalogsEmpty: 'No options registered.',
+    manageButton: 'Manage',
+    category: 'Category',
+    code: 'Code',
+    name: 'Name',
+    status: 'Status',
+    editPropertyButton: 'Edit property',
+    addOptionButton: '+ New option',
+    configLabels: {
+      unit_user_cap: {
+        label: 'Users per unit limit',
+        description: 'Maximum number of active grants allowed on a single unit.',
+      },
+      owner_use_rented: {
+        label: 'Owner use on rented unit',
+        description: 'Allows the owner to use common areas and invite guests while the unit is rented.',
+      },
+    },
+  },
+  locations: {
+    title: 'Physical structure',
+    subtitle: 'Locations, private units, and common areas registered in this property.',
+    loading: 'Loading structure...',
+    loadError: 'Could not load physical structure.',
+    locationsTitle: 'Locations',
+    locationsEmpty: 'No locations.',
+    unitsTitle: 'Private units',
+    unitsEmpty: 'No private units.',
+    areasTitle: 'Common areas',
+    areasEmpty: 'No common areas.',
+  },
+  contacts: {
+    title: 'Contacts',
+    subtitle: 'Directory of people and companies linked to this property.',
+    loading: 'Loading contacts...',
+    loadError: 'Could not load contacts.',
+    directoryTitle: 'Directory',
+    directoryEmpty: 'No contacts registered.',
+    relationshipsTitle: 'Relationships',
+    relationshipsEmpty: 'No relationships registered.',
+    code: 'Code',
+    name: 'Name',
+    type: 'Type',
+    roles: 'Roles',
+    status: 'Status',
+    contact: 'Contact',
+    role: 'Role',
+    scope: 'Scope',
+    propertyScope: 'Property',
+    validity: 'Validity',
+    inEffect: 'active',
+    closed: 'Closed',
+  },
+  userRoles: {
+    title: 'Access & roles',
+    subtitle: 'System grants linked to contacts and units.',
+    loading: 'Loading roles...',
+    loadError: 'Could not load roles.',
+    empty: 'No roles registered.',
+    contact: 'Contact',
+    role: 'Role',
+    unit: 'Unit',
+    entireProperty: 'Entire property',
+    status: 'Status',
+    auth: 'Auth',
+    linked: 'Linked',
+    pending: 'Pending',
+  },
+  forms: {
+    property: { code: 'Code', name: 'Name', address: 'Address', submit: 'Save property' },
+    config: { save: 'Save' },
+    configOption: {
+      category: 'Category',
+      code: 'Code',
+      name: 'Name',
+      submit: 'Add option',
+      adding: 'Adding...',
+    },
+    location: {
+      codePlaceholder: 'Code (T1)',
+      namePlaceholder: 'Name (Tower 1)',
+      noParent: 'No parent location',
+      submit: 'Add location',
+    },
+    space: {
+      unitCodePlaceholder: 'Code (502)',
+      unitNamePlaceholder: 'Name (Apt 502)',
+      unitSubmit: 'Add unit',
+      areaCodePlaceholder: 'Code (BBQ)',
+      areaNamePlaceholder: 'Name (Grill)',
+      areaSubmit: 'Add common area',
+      noLocation: 'No location',
+    },
+    contact: {
+      heading: 'Register contact',
+      codePlaceholder: 'Code (C-01)',
+      firstNamePlaceholder: 'First name',
+      displayNamePlaceholder: 'Display name',
+      lastNamePlaceholder: 'Last name (optional)',
+      docNumPlaceholder: 'Document (optional)',
+      phonePlaceholder: 'Phone (optional)',
+      emailPlaceholder: 'Email (optional)',
+      person: 'Person',
+      company: 'Company',
+      submit: 'Register',
+    },
+    relationship: {
+      heading: 'Create relationship',
+      contactPlaceholder: 'Contact...',
+      unitPlaceholder: 'Unit...',
+      propertyLevel: 'Property level',
+      submit: 'Start relationship',
+      end: 'End',
+    },
+    grantAccess: {
+      heading: 'Grant access',
+      contactPlaceholder: 'Contact...',
+      unitPlaceholder: 'Unit...',
+      entireProperty: 'Entire property',
+      submit: 'Grant access',
+    },
+    userRoleActions: {
+      final: 'Final',
+      activate: 'Activate',
+      suspend: 'Suspend',
+      restore: 'Restore',
+      revoke: 'Revoke',
+    },
+  },
+  sidebar: {
+    dashboard: 'Overview',
+    switchProperty: 'Switch property',
+    expand: 'Expand menu',
+    collapse: 'Collapse menu',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    groups: {
+      structure: 'Structure',
+      people: 'People',
+    },
+  },
+  dashboard: {
+    title: 'Overview',
+    subtitle: 'Property summary and recent activity.',
+    loading: 'Loading overview...',
+    loadError: 'Could not load the property overview.',
+    unitsLabel: 'Active units',
+    contactsLabel: 'Active contacts',
+    activeUsersLabel: 'Active grants',
+    pendingRequestsLabel: 'Pending requests',
+    recentActivityTitle: 'Recent activity',
+    recentActivityEmpty: 'No events recorded yet.',
+    quickLinksTitle: 'Sections',
+  },
   home: {
     title: 'Manage your building in one place',
     subtitle:
       'Centralize residents, entries, deliveries, reservations, moves, incidents, and requests with full traceability.',
     openApp: 'Go to my properties',
+    seeBenefits: 'See benefits',
+    featuresTitle: 'Built for daily operations',
+    featuresSubtitle:
+      'Every action is recorded by unit and building so management, front desk, and residents share the same information.',
+    features: {
+      centralized: {
+        title: 'Centralized information',
+        description:
+          'View residents, contacts, grants, and incidents for each unit in a single organized record.',
+      },
+      traceability: {
+        title: 'Traceability',
+        description:
+          'Chronological history of every entry, delivery, reservation, move, or request with date and actor.',
+      },
+      access: {
+        title: 'Entry control',
+        description:
+          'Streamlined visitor authorization, temporary QR codes, deliveries, and mail from the front desk.',
+      },
+      reservations: {
+        title: 'Conflict-free reservations',
+        description:
+          'Clear schedule for common areas and move windows with automatic availability checks.',
+      },
+    },
+    heroAlt: 'Modern residential building lobby',
     demoNote: 'Preview of the project visual foundation.',
   },
   selectProperty: {
     title: 'Select property and unit',
     subtitle:
       'Choose a building or condominium and, when applicable, a private unit to view its information and activity.',
+    loading: 'Loading properties...',
+    errorTitle: 'Could not load properties',
+    errorDescription:
+      'Check your Supabase connection and your user RLS policies.',
     emptyTitle: 'No properties connected yet',
     emptyDescription:
-      'Once the database is available, only the properties and units authorized for your account will appear here.',
+      'Your user does not have active properties assigned in user_role yet.',
     quickLinksTitle: 'Explore property sections',
+  },
+  login: {
+    title: 'Sign in',
+    subtitle: 'Enter your email and password to access your properties.',
+    emailLabel: 'Email',
+    emailPlaceholder: 'user@ediflow.com',
+    passwordLabel: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in...',
+    invalidCredentials: 'Incorrect email or password.',
+    genericError: 'Could not sign in. Please try again.',
+    backHome: 'Back to home',
   },
   labels: {
     roles: {

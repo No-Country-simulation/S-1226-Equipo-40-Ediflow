@@ -1,7 +1,7 @@
 /**
- * Purpose: Render SCR-05 user roles and access requests screen connected to Supabase (read-only).
+ * Purpose: Render SCR-05 user roles and access requests screen connected to Supabase with mutations.
  * Inputs: Dynamic route parameter id (property id).
- * Outputs: Status counters and table of user_role grants for the property.
+ * Outputs: Status counters, grant access form, and interactive user_role table.
  */
 
 import { Suspense } from "react";
@@ -9,9 +9,11 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { PropertyNav } from "@/components/ui/property-nav";
-import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
+import { resolveProperty } from "@/features/properties/resolve-property";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { UserRolesWorkspace } from "./user-roles-workspace";
 
 interface PropertyUserRolesPageProps {
   params: Promise<{ id: string }>;
@@ -21,11 +23,29 @@ const STATUS_ORDER = ["pending", "active", "suspended", "revoked"] as const;
 
 async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
   await connection();
-  const { id } = await params;
+  const { id: segment } = await params;
+  const locale = await getServerLocale();
+  const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const [propertyRes, rolesRes, contactsRes, unitsRes] = await Promise.all([
-    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return (
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
+        {propertyRes.error ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {propertyRes.error.message}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const property = propertyRes.data;
+  const id = property.id;
+
+  const [rolesRes, contactsRes, unitsRes] = await Promise.all([
     supabase
       .from("user_role")
       .select("id, user_id, contact_id, unit_id, role, status")
@@ -35,39 +55,45 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
     supabase.from("private_unit").select("id, name").eq("property_id", id),
   ]);
 
-  if (propertyRes.error || rolesRes.error || contactsRes.error || unitsRes.error) {
-    const err = propertyRes.error ?? rolesRes.error ?? contactsRes.error ?? unitsRes.error;
+  if (rolesRes.error || contactsRes.error || unitsRes.error) {
+    const err = rolesRes.error ?? contactsRes.error ?? unitsRes.error;
     return (
-      <>
-        <PropertyNav propertyId={id} active="user-roles" />
-        <Card className="space-y-2 p-6">
-          <p className="text-sm font-medium text-foreground">No se pudieron cargar los roles.</p>
-          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-            {err?.message}
-          </p>
-        </Card>
-      </>
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
+        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+          {err?.message}
+        </p>
+      </Card>
     );
   }
 
-  const property = propertyRes.data;
   const roles = rolesRes.data ?? [];
-  const t = getDictionary(DEFAULT_LOCALE);
   const contactNames = new Map((contactsRes.data ?? []).map((c) => [c.id, c.display_name]));
   const unitNames = new Map((unitsRes.data ?? []).map((u) => [u.id, u.name]));
+  const contactOptions = (contactsRes.data ?? []).map((c) => ({ id: c.id, label: c.display_name }));
+  const unitOptions = (unitsRes.data ?? []).map((u) => ({ id: u.id, label: u.name }));
 
   const counts = new Map<string, number>();
   for (const row of roles) {
     counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
   }
 
+  const roleItems = roles.map((row) => ({
+    id: row.id,
+    contact_name: contactNames.get(row.contact_id) ?? row.contact_id,
+    role: row.role,
+    unit_label: row.unit_id
+      ? unitNames.get(row.unit_id) ?? row.unit_id
+      : t.userRoles.entireProperty,
+    status: row.status,
+    is_linked: Boolean(row.user_id),
+  }));
+
   return (
     <>
-      <PropertyNav propertyId={id} active="user-roles" />
-
       <PageHeader
-        title={property ? `Roles y accesos · ${property.name}` : "Roles y accesos"}
-        description="Permisos de acceso al sistema vinculados a contactos y unidades."
+        title={property ? `${t.userRoles.title} · ${property.name}` : t.userRoles.title}
+        description={t.userRoles.subtitle}
         action={property ? <Badge variant="neutral">{property.code}</Badge> : undefined}
       />
 
@@ -82,46 +108,17 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
         ))}
       </section>
 
-      {roles.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground">Sin roles registrados.</Card>
-      ) : (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Contacto</th>
-                <th className="px-4 py-2.5 font-medium">Rol</th>
-                <th className="px-4 py-2.5 font-medium">Unidad</th>
-                <th className="px-4 py-2.5 font-medium">Estado</th>
-                <th className="px-4 py-2.5 font-medium">Auth</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {roles.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-2.5 font-medium text-foreground">
-                    {contactNames.get(row.contact_id) ?? row.contact_id}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <Badge variant="neutral">{t.labels.roles[row.role] ?? row.role}</Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
-                    {row.unit_id ? unitNames.get(row.unit_id) ?? row.unit_id : "Toda la propiedad"}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <Badge variant="neutral">
-                      {t.labels.userRoleStatuses[row.status] ?? row.status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-xs text-muted-foreground">
-                    {row.user_id ? "Vinculado" : "Pendiente"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
+      <UserRolesWorkspace
+        propertyId={id}
+        roles={roleItems}
+        contactOptions={contactOptions}
+        unitOptions={unitOptions}
+        copy={t.userRoles}
+        commonCopy={t.common}
+        formsCopy={t.forms}
+        roleLabels={t.labels.roles}
+        statusLabels={t.labels.userRoleStatuses}
+      />
     </>
   );
 }
