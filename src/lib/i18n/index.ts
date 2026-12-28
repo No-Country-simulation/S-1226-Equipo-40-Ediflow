@@ -229,6 +229,41 @@ export interface Dictionary {
     contactTypes: Record<string, string>;
     optionCategories: Record<string, string>;
   };
+  guests: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    empty: string;
+    newPassButton: string;
+    cancelPassButton: string;
+    cancelledSuccess: string;
+    guestColumn: string;
+    unitColumn: string;
+    typeColumn: string;
+    validityColumn: string;
+    statusColumn: string;
+    maxGuestsColumn: string;
+    detailTitle: string;
+    qrLabel: string;
+    registeredByLabel: string;
+    companionsLabel: string;
+    passTypes: Record<string, string>;
+    statuses: Record<string, string>;
+    form: {
+      heading: string;
+      unitLabel: string;
+      firstNameLabel: string;
+      docNumLabel: string;
+      passTypeLabel: string;
+      maxGuestsLabel: string;
+      companionsLabel: string;
+      validFromLabel: string;
+      validToLabel: string;
+      physicalDescHeading: string;
+      submit: string;
+    };
+  };
 }
 
 const es: Dictionary = {
@@ -511,6 +546,49 @@ const es: Dictionary = {
       doc_type: 'Tipo de documento',
     },
   },
+  guests: {
+    title: 'Invitados y pases',
+    subtitle: 'Registro de invitados y pases de visita con código QR por unidad.',
+    loading: 'Cargando invitados...',
+    loadError: 'No se pudieron cargar los invitados.',
+    empty: 'Sin pases de visita registrados.',
+    newPassButton: 'Nuevo pase',
+    cancelPassButton: 'Cancelar pase',
+    cancelledSuccess: 'Pase cancelado correctamente.',
+    guestColumn: 'Invitado',
+    unitColumn: 'Unidad',
+    typeColumn: 'Tipo',
+    validityColumn: 'Vigencia',
+    statusColumn: 'Estado',
+    maxGuestsColumn: 'Personas',
+    detailTitle: 'Detalle del pase',
+    qrLabel: 'Código QR',
+    registeredByLabel: 'Registrado por',
+    companionsLabel: 'Acompañantes',
+    passTypes: {
+      single_use: 'Uso único',
+      recurring: 'Recurrente',
+    },
+    statuses: {
+      active: 'Activo',
+      used: 'Usado',
+      expired: 'Vencido',
+      cancelled: 'Cancelado',
+    },
+    form: {
+      heading: 'Registrar invitado y emitir pase',
+      unitLabel: 'Unidad',
+      firstNameLabel: 'Nombre del invitado',
+      docNumLabel: 'Documento (opcional)',
+      passTypeLabel: 'Tipo de pase',
+      maxGuestsLabel: 'Máximo de personas',
+      companionsLabel: 'Acompañantes (opcional)',
+      validFromLabel: 'Válido desde',
+      validToLabel: 'Válido hasta',
+      physicalDescHeading: 'Descripción física (obligatoria si no hay documento)',
+      submit: 'Emitir pase',
+    },
+  },
 };
 
 const en: Dictionary = {
@@ -791,6 +869,49 @@ const en: Dictionary = {
     optionCategories: {
       service: 'Service',
       doc_type: 'Document type',
+    },
+  },
+  guests: {
+    title: 'Guests & passes',
+    subtitle: 'Guest registration and QR visit passes per unit.',
+    loading: 'Loading guests...',
+    loadError: 'Could not load guests.',
+    empty: 'No visit passes registered.',
+    newPassButton: 'New pass',
+    cancelPassButton: 'Cancel pass',
+    cancelledSuccess: 'Pass cancelled successfully.',
+    guestColumn: 'Guest',
+    unitColumn: 'Unit',
+    typeColumn: 'Type',
+    validityColumn: 'Validity',
+    statusColumn: 'Status',
+    maxGuestsColumn: 'Guests',
+    detailTitle: 'Pass details',
+    qrLabel: 'QR code',
+    registeredByLabel: 'Registered by',
+    companionsLabel: 'Companions',
+    passTypes: {
+      single_use: 'Single use',
+      recurring: 'Recurring',
+    },
+    statuses: {
+      active: 'Active',
+      used: 'Used',
+      expired: 'Expired',
+      cancelled: 'Cancelled',
+    },
+    form: {
+      heading: 'Register guest and issue pass',
+      unitLabel: 'Unit',
+      firstNameLabel: 'Guest first name',
+      docNumLabel: 'Document (optional)',
+      passTypeLabel: 'Pass type',
+      maxGuestsLabel: 'Max guests',
+      companionsLabel: 'Companions (optional)',
+      validFromLabel: 'Valid from',
+      validToLabel: 'Valid to',
+      physicalDescHeading: 'Physical description (required if document is absent)',
+      submit: 'Issue pass',
     },
   },
 };
