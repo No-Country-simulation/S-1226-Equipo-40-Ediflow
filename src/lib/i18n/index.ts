@@ -30,6 +30,7 @@ export interface Dictionary {
     activate: string;
     deactivate: string;
     actions: string;
+    searchPlaceholder: string;
   };
   nav: {
     propertiesBack: string;
@@ -251,6 +252,7 @@ const es: Dictionary = {
     activate: 'Activar',
     deactivate: 'Desactivar',
     actions: 'Acción',
+    searchPlaceholder: 'Buscar...',
   },
   nav: {
     propertiesBack: '← Propiedades',
@@ -532,6 +534,7 @@ const en: Dictionary = {
     activate: 'Activate',
     deactivate: 'Deactivate',
     actions: 'Action',
+    searchPlaceholder: 'Search...',
   },
   nav: {
     propertiesBack: '← Properties',

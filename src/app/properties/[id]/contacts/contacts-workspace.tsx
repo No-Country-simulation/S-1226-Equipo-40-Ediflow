@@ -217,14 +217,29 @@ export function ContactsWorkspace({
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="..."
-          aria-label={tab === 'directory' ? copy.directoryTitle : copy.relationshipsTitle}
-          className="h-9 w-full max-w-sm rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none transition-colors focus:border-primary"
-        />
+        <div className="relative w-full max-w-sm">
+          <svg
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={commonCopy.searchPlaceholder}
+            aria-label={commonCopy.searchPlaceholder}
+            className="h-9 w-full rounded-lg border border-border bg-surface-card pr-3 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
+          />
+        </div>
       </div>
 
       {tab === 'directory' ? (
