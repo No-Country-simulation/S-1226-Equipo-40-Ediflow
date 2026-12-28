@@ -52,6 +52,7 @@ El módulo **Guests** permite registrar invitados (`contact` con vínculo `guest
 * **BR-10:** `pass_type = 'single_use'` pasa a `used` tras el primer ingreso por QR. `pass_type = 'recurring'` permanece `active` para múltiples ingresos dentro de `valid_from`..`valid_to` hasta vencer o cancelarse.
 * **BR-11:** Si al registrar un invitado no se conoce su `doc_num`, se permite crearlo con `first_name` y una descripción física estructurada (género, rango de edad, estatura, complexión) que genera automáticamente un texto de referencia operativa.
 * **BR-12:** Cuando el invitado ingrese sin `doc_num` previo, el `staff` completa el documento en `entries`. Si el `doc_num` ya existe en otro `contact` de la `property`, se reasigna el `guest_pass` (y el vínculo `contact_relationship` si falta) al `contact` existente y se **desactiva** el contacto temporal (`is_active = false`), **sin hard delete**.
+* **BR-13:** Un `guest_pass` puede cubrir una visita individual o un grupo/familia mediante un único QR a nombre de un responsable (`guest_id`, mínimo 1 persona). Debe especificarse el número máximo de personas (`max_guests`, por defecto `1`) y, de forma opcional, el detalle de nombres de acompañantes.
 
 ### Entidades reutilizadas y propias
 
