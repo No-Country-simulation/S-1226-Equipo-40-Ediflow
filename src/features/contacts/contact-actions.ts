@@ -113,7 +113,7 @@ export async function createContactAction(
       };
     }
 
-    revalidatePath(`/properties/${propertyId}/contacts`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Contacto registrado.' };
   } catch (err) {
     return {
@@ -161,7 +161,7 @@ export async function deactivateContactAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/contacts`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Contacto desactivado.' };
   } catch (err) {
     return {
@@ -234,7 +234,7 @@ export async function startRelationshipAction(
       };
     }
 
-    revalidatePath(`/properties/${propertyId}/contacts`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Vínculo iniciado.' };
   } catch (err) {
     return {
@@ -311,7 +311,7 @@ export async function endRelationshipAction(
       };
     }
 
-    revalidatePath(`/properties/${propertyId}/contacts`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Vínculo finalizado.' };
   } catch (err) {
     return {

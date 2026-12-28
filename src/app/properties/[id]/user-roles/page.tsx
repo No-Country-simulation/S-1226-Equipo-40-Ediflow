@@ -9,6 +9,7 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { resolveProperty } from "@/features/properties/resolve-property";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -22,13 +23,29 @@ const STATUS_ORDER = ["pending", "active", "suspended", "revoked"] as const;
 
 async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
   await connection();
-  const { id } = await params;
+  const { id: segment } = await params;
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const [propertyRes, rolesRes, contactsRes, unitsRes] = await Promise.all([
-    supabase.from("property").select("id, code, name").eq("id", id).maybeSingle(),
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return (
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
+        {propertyRes.error ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {propertyRes.error.message}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const property = propertyRes.data;
+  const id = property.id;
+
+  const [rolesRes, contactsRes, unitsRes] = await Promise.all([
     supabase
       .from("user_role")
       .select("id, user_id, contact_id, unit_id, role, status")
@@ -38,8 +55,8 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
     supabase.from("private_unit").select("id, name").eq("property_id", id),
   ]);
 
-  if (propertyRes.error || rolesRes.error || contactsRes.error || unitsRes.error) {
-    const err = propertyRes.error ?? rolesRes.error ?? contactsRes.error ?? unitsRes.error;
+  if (rolesRes.error || contactsRes.error || unitsRes.error) {
+    const err = rolesRes.error ?? contactsRes.error ?? unitsRes.error;
     return (
       <Card className="space-y-2 p-6">
         <p className="text-sm font-medium text-foreground">{t.userRoles.loadError}</p>
@@ -50,7 +67,6 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
     );
   }
 
-  const property = propertyRes.data;
   const roles = rolesRes.data ?? [];
   const contactNames = new Map((contactsRes.data ?? []).map((c) => [c.id, c.display_name]));
   const unitNames = new Map((unitsRes.data ?? []).map((u) => [u.id, u.name]));

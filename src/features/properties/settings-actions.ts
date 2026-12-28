@@ -62,7 +62,7 @@ export async function updatePropertyAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/settings`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Propiedad actualizada.' };
   } catch (err) {
     return {
@@ -133,7 +133,7 @@ export async function updatePropertyConfigAction(
       };
     }
 
-    revalidatePath(`/properties/${propertyId}/settings`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: `Parámetro ${config.cfg_key} actualizado.` };
   } catch (err) {
     return {
@@ -188,7 +188,7 @@ export async function createConfigOptionAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/settings`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Opción agregada al catálogo.' };
   } catch (err) {
     return {
@@ -223,7 +223,7 @@ export async function toggleConfigOptionAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/settings`);
+    revalidatePath('/properties', 'layout');
     return {
       status: 'success',
       message: nextActive ? 'Opción activada.' : 'Opción desactivada.',

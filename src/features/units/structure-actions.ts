@@ -63,7 +63,7 @@ export async function createLocationAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/locations`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Ubicación creada.' };
   } catch (err) {
     return {
@@ -110,7 +110,7 @@ export async function createPrivateUnitAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/locations`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Unidad privada creada.' };
   } catch (err) {
     return {
@@ -157,7 +157,7 @@ export async function createCommonAreaAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/locations`);
+    revalidatePath('/properties', 'layout');
     return { status: 'success', message: 'Área común creada.' };
   } catch (err) {
     return {
@@ -194,7 +194,7 @@ export async function toggleStructureRecordAction(
       return { status: 'error', message: error.message };
     }
 
-    revalidatePath(`/properties/${propertyId}/locations`);
+    revalidatePath('/properties', 'layout');
     return {
       status: 'success',
       message: nextActive ? 'Registro activado.' : 'Registro desactivado.',

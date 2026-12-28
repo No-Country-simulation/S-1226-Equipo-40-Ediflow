@@ -10,6 +10,7 @@ import { connection } from 'next/server';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
+import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { createClient } from '@/lib/supabase/server';
@@ -20,14 +21,30 @@ interface PropertyDashboardPageProps {
 
 async function DashboardContent({ params }: PropertyDashboardPageProps) {
   await connection();
-  const { id } = await params;
+  const { id: segment } = await params;
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const [propertyRes, unitsRes, contactsRes, activeRolesRes, pendingRolesRes, eventsRes] =
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return (
+      <Card className="space-y-2 p-6">
+        <p className="text-sm font-medium text-foreground">{t.dashboard.loadError}</p>
+        {propertyRes.error ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
+            {propertyRes.error.message}
+          </p>
+        ) : null}
+      </Card>
+    );
+  }
+
+  const property = propertyRes.data;
+  const id = property.id;
+
+  const [unitsRes, contactsRes, activeRolesRes, pendingRolesRes, eventsRes] =
     await Promise.all([
-      supabase.from('property').select('id, code, name, address').eq('id', id).maybeSingle(),
       supabase
         .from('private_unit')
         .select('id', { count: 'exact', head: true })
@@ -56,18 +73,6 @@ async function DashboardContent({ params }: PropertyDashboardPageProps) {
         .limit(8),
     ]);
 
-  if (propertyRes.error) {
-    return (
-      <Card className="space-y-2 p-6">
-        <p className="text-sm font-medium text-foreground">{t.dashboard.loadError}</p>
-        <p className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-xs text-foreground">
-          {propertyRes.error.message}
-        </p>
-      </Card>
-    );
-  }
-
-  const property = propertyRes.data;
   const events = eventsRes.data ?? [];
 
   const kpis = [
@@ -78,10 +83,10 @@ async function DashboardContent({ params }: PropertyDashboardPageProps) {
   ];
 
   const quickLinks = [
-    { href: `/properties/${id}/locations`, label: t.nav.locations },
-    { href: `/properties/${id}/contacts`, label: t.nav.contacts },
-    { href: `/properties/${id}/user-roles`, label: t.nav.userRoles },
-    { href: `/properties/${id}/settings`, label: t.nav.settings },
+    { href: `/properties/${property.code}/locations`, label: t.nav.locations },
+    { href: `/properties/${property.code}/contacts`, label: t.nav.contacts },
+    { href: `/properties/${property.code}/user-roles`, label: t.nav.userRoles },
+    { href: `/properties/${property.code}/settings`, label: t.nav.settings },
   ];
 
   return (

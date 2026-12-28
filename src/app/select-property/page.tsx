@@ -68,10 +68,10 @@ async function PropertyList() {
     <div className="grid gap-4 sm:grid-cols-2">
       {properties.map((property) => {
         const sections = [
-          { href: `/properties/${property.id}/settings`, label: t.nav.settings },
-          { href: `/properties/${property.id}/locations`, label: t.nav.locations },
-          { href: `/properties/${property.id}/contacts`, label: t.nav.contacts },
-          { href: `/properties/${property.id}/user-roles`, label: t.nav.userRoles },
+          { href: `/properties/${property.code}/settings`, label: t.nav.settings },
+          { href: `/properties/${property.code}/locations`, label: t.nav.locations },
+          { href: `/properties/${property.code}/contacts`, label: t.nav.contacts },
+          { href: `/properties/${property.code}/user-roles`, label: t.nav.userRoles },
         ];
 
         return (

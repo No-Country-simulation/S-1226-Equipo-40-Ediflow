@@ -21,7 +21,7 @@ async function SidebarLoader({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <PropertySidebar
-      propertyId={id}
+      propertyId={encodeURIComponent(id)}
       navLabels={t.nav}
       sidebarLabels={t.sidebar}
       signOutLabel={t.common.signOut}
