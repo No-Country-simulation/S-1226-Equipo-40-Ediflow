@@ -15,11 +15,22 @@ export interface StructureActionState {
   message: string;
 }
 
+function slugifyCode(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
 /**
  * Creates a hierarchical location (tower, floor, zone) for a property.
+ * Auto-generates code from name when omitted.
  * @param propertyId - Target property id.
  * @param _prevState - Previous action state.
- * @param formData - Submitted form fields (code, name, parent_id).
+ * @param formData - Submitted form fields (name, optional code, parent_id).
  * @returns Updated action state.
  */
 export async function createLocationAction(
@@ -29,10 +40,14 @@ export async function createLocationAction(
 ): Promise<StructureActionState> {
   try {
     const rawParent = String(formData.get('parent_id') ?? '').trim();
+    const name = String(formData.get('name') ?? '');
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
+
     const validated = validateLocationInput({
       property_id: propertyId,
-      code: String(formData.get('code') ?? ''),
-      name: String(formData.get('name') ?? ''),
+      code,
+      name,
       parent_id: rawParent || null,
     });
 
@@ -72,10 +87,14 @@ export async function createPrivateUnitAction(
 ): Promise<StructureActionState> {
   try {
     const rawLocation = String(formData.get('location_id') ?? '').trim();
+    const name = String(formData.get('name') ?? '');
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
+
     const validated = validateSpaceInput({
       property_id: propertyId,
-      code: String(formData.get('code') ?? ''),
-      name: String(formData.get('name') ?? ''),
+      code,
+      name,
       location_id: rawLocation || null,
     });
 
@@ -115,10 +134,14 @@ export async function createCommonAreaAction(
 ): Promise<StructureActionState> {
   try {
     const rawLocation = String(formData.get('location_id') ?? '').trim();
+    const name = String(formData.get('name') ?? '');
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
+
     const validated = validateSpaceInput({
       property_id: propertyId,
-      code: String(formData.get('code') ?? ''),
-      name: String(formData.get('name') ?? ''),
+      code,
+      name,
       location_id: rawLocation || null,
     });
 

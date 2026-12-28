@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { ModalTrigger } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -72,11 +73,13 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
       {property ? (
         <section className="space-y-3">
           <h2 className="text-base font-semibold text-foreground">{t.settings.propertyDataTitle}</h2>
-          <PropertyInfoForm
-            property={property}
-            copy={t.forms.property}
-            savingLabel={t.common.saving}
-          />
+          <Card>
+            <PropertyInfoForm
+              property={property}
+              copy={t.forms.property}
+              savingLabel={t.common.saving}
+            />
+          </Card>
         </section>
       ) : null}
 
@@ -85,64 +88,88 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
         {configs.length === 0 ? (
           <Card className="p-5 text-sm text-muted-foreground">{t.settings.parametersEmpty}</Card>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {configs.map((cfg) => (
-              <PropertyConfigForm
-                key={cfg.cfg_key}
-                propertyId={id}
-                config={cfg}
-                saveLabel={t.forms.config.save}
-              />
-            ))}
-          </div>
+          <Card className="divide-y divide-border">
+            {configs.map((cfg) => {
+              const meta = t.settings.configLabels[cfg.cfg_key];
+              return (
+                <PropertyConfigForm
+                  key={cfg.cfg_key}
+                  propertyId={id}
+                  config={cfg}
+                  displayLabel={meta?.label ?? cfg.cfg_key}
+                  displayDescription={meta?.description}
+                  saveLabel={t.forms.config.save}
+                  yesLabel={t.common.yes}
+                  noLabel={t.common.no}
+                />
+              );
+            })}
+          </Card>
         )}
       </section>
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-foreground">{t.settings.catalogsTitle}</h2>
-        <CreateConfigOptionForm propertyId={id} copy={t.forms.configOption} />
-        {options.length === 0 ? (
-          <Card className="p-5 text-sm text-muted-foreground">{t.settings.catalogsEmpty}</Card>
-        ) : (
-          <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">{t.settings.category}</th>
-                  <th className="px-4 py-2.5 font-medium">{t.settings.code}</th>
-                  <th className="px-4 py-2.5 font-medium">{t.settings.name}</th>
-                  <th className="px-4 py-2.5 font-medium">{t.settings.status}</th>
-                  <th className="px-4 py-2.5 font-medium">{t.common.actions}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {options.map((opt) => (
-                  <tr key={opt.id}>
-                    <td className="px-4 py-2.5 text-muted-foreground">
-                      {t.labels.optionCategories[opt.category] ?? opt.category}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-xs">{opt.code}</td>
-                    <td className="px-4 py-2.5 text-foreground">{opt.name}</td>
-                    <td className="px-4 py-2.5">
-                      <Badge variant="neutral">
-                        {opt.is_active ? t.common.active : t.common.inactive}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <ToggleOptionButton
-                        propertyId={id}
-                        optionId={opt.id}
-                        isActive={opt.is_active}
-                        activateLabel={t.common.activate}
-                        deactivateLabel={t.common.deactivate}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        )}
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-sm font-semibold text-foreground">
+              {t.settings.catalogsCardTitle} ({options.length})
+            </p>
+            <p className="text-xs text-muted-foreground">{t.settings.catalogsDescription}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <ModalTrigger
+              triggerLabel={t.settings.manageButton}
+              title={t.settings.catalogsTitle}
+              variant="secondary"
+              maxWidthClass="max-w-2xl"
+            >
+              <div className="space-y-4">
+                <CreateConfigOptionForm
+                  propertyId={id}
+                  copy={t.forms.configOption}
+                  categoryLabels={t.labels.optionCategories}
+                />
+                {options.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t.settings.catalogsEmpty}</p>
+                ) : (
+                  <div className="max-h-64 overflow-y-auto rounded-lg border border-border">
+                    <table className="w-full text-left text-sm">
+                      <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2 font-medium">{t.settings.category}</th>
+                          <th className="px-3 py-2 font-medium">{t.settings.code}</th>
+                          <th className="px-3 py-2 font-medium">{t.settings.name}</th>
+                          <th className="px-3 py-2 font-medium">{t.common.actions}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {options.map((opt) => (
+                          <tr key={opt.id}>
+                            <td className="px-3 py-2 text-muted-foreground">
+                              {t.labels.optionCategories[opt.category] ?? opt.category}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">{opt.code}</td>
+                            <td className="px-3 py-2 text-foreground">{opt.name}</td>
+                            <td className="px-3 py-2">
+                              <ToggleOptionButton
+                                propertyId={id}
+                                optionId={opt.id}
+                                isActive={opt.is_active}
+                                activateLabel={t.common.activate}
+                                deactivateLabel={t.common.deactivate}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </ModalTrigger>
+          </div>
+        </Card>
       </section>
     </>
   );

@@ -143,11 +143,22 @@ export async function updatePropertyConfigAction(
   }
 }
 
+function slugifyCode(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
 /**
  * Creates a new editable config_option row for the property.
+ * Auto-generates code from name when omitted.
  * @param propertyId - Target property id.
  * @param _prevState - Previous action state.
- * @param formData - Submitted form fields (category, code, name).
+ * @param formData - Submitted form fields (category, name, optional code).
  * @returns Updated action state.
  */
 export async function createConfigOptionAction(
@@ -157,11 +168,12 @@ export async function createConfigOptionAction(
 ): Promise<SettingsActionState> {
   try {
     const category = String(formData.get('category') ?? '').trim();
-    const code = String(formData.get('code') ?? '').trim();
     const name = String(formData.get('name') ?? '').trim();
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
 
     if (!category || !code || !name) {
-      return { status: 'error', message: 'Categoría, código y nombre son obligatorios.' };
+      return { status: 'error', message: 'Categoría y nombre son obligatorios.' };
     }
 
     const supabase = await createClient();

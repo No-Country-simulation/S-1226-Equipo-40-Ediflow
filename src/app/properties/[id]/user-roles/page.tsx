@@ -9,11 +9,10 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import type { UserRoleStatus } from "@/lib/constants/statuses";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
-import { GrantAccessForm, UserRoleActions } from "./user-roles-forms";
+import { UserRolesWorkspace } from "./user-roles-workspace";
 
 interface PropertyUserRolesPageProps {
   params: Promise<{ id: string }>;
@@ -63,6 +62,17 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
     counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
   }
 
+  const roleItems = roles.map((row) => ({
+    id: row.id,
+    contact_name: contactNames.get(row.contact_id) ?? row.contact_id,
+    role: row.role,
+    unit_label: row.unit_id
+      ? unitNames.get(row.unit_id) ?? row.unit_id
+      : t.userRoles.entireProperty,
+    status: row.status,
+    is_linked: Boolean(row.user_id),
+  }));
+
   return (
     <>
       <PageHeader
@@ -82,66 +92,17 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
         ))}
       </section>
 
-      <GrantAccessForm
+      <UserRolesWorkspace
         propertyId={id}
-        contacts={contactOptions}
-        units={unitOptions}
-        copy={t.forms.grantAccess}
+        roles={roleItems}
+        contactOptions={contactOptions}
+        unitOptions={unitOptions}
+        copy={t.userRoles}
+        commonCopy={t.common}
+        formsCopy={t.forms}
         roleLabels={t.labels.roles}
-        savingLabel={t.common.saving}
+        statusLabels={t.labels.userRoleStatuses}
       />
-
-      {roles.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground">{t.userRoles.empty}</Card>
-      ) : (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-surface-subtle text-xs text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">{t.userRoles.contact}</th>
-                <th className="px-4 py-2.5 font-medium">{t.userRoles.role}</th>
-                <th className="px-4 py-2.5 font-medium">{t.userRoles.unit}</th>
-                <th className="px-4 py-2.5 font-medium">{t.userRoles.status}</th>
-                <th className="px-4 py-2.5 font-medium">{t.userRoles.auth}</th>
-                <th className="px-4 py-2.5 text-right font-medium">{t.common.actions}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {roles.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-2.5 font-medium text-foreground">
-                    {contactNames.get(row.contact_id) ?? row.contact_id}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <Badge variant="neutral">{t.labels.roles[row.role] ?? row.role}</Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
-                    {row.unit_id
-                      ? unitNames.get(row.unit_id) ?? row.unit_id
-                      : t.userRoles.entireProperty}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <Badge variant="neutral">
-                      {t.labels.userRoleStatuses[row.status] ?? row.status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-xs text-muted-foreground">
-                    {row.user_id ? t.userRoles.linked : t.userRoles.pending}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    <UserRoleActions
-                      propertyId={id}
-                      userRoleId={row.id}
-                      status={row.status as UserRoleStatus}
-                      copy={t.forms.userRoleActions}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
     </>
   );
 }

@@ -25,9 +25,12 @@ export interface Dictionary {
     inactive: string;
     saving: string;
     saveShort: string;
+    yes: string;
+    no: string;
     activate: string;
     deactivate: string;
     actions: string;
+    searchPlaceholder: string;
   };
   nav: {
     propertiesBack: string;
@@ -46,11 +49,17 @@ export interface Dictionary {
     parametersTitle: string;
     parametersEmpty: string;
     catalogsTitle: string;
+    catalogsCardTitle: string;
+    catalogsDescription: string;
     catalogsEmpty: string;
+    manageButton: string;
     category: string;
     code: string;
     name: string;
     status: string;
+    editPropertyButton: string;
+    addOptionButton: string;
+    configLabels: Record<string, { label: string; description: string }>;
   };
   locations: {
     title: string;
@@ -238,9 +247,12 @@ const es: Dictionary = {
     inactive: 'Inactivo',
     saving: 'Guardando...',
     saveShort: 'Guardar',
+    yes: 'Sí',
+    no: 'No',
     activate: 'Activar',
     deactivate: 'Desactivar',
     actions: 'Acción',
+    searchPlaceholder: 'Buscar...',
   },
   nav: {
     propertiesBack: '← Propiedades',
@@ -259,11 +271,26 @@ const es: Dictionary = {
     parametersTitle: 'Parámetros de la propiedad',
     parametersEmpty: 'Sin parámetros configurados.',
     catalogsTitle: 'Catálogos',
+    catalogsCardTitle: 'Opciones editables',
+    catalogsDescription: 'Listas desplegables editables de la propiedad (tipos de documento, servicios, etc.).',
     catalogsEmpty: 'Sin opciones registradas.',
+    manageButton: 'Administrar',
     category: 'Categoría',
     code: 'Código',
     name: 'Nombre',
     status: 'Estado',
+    editPropertyButton: 'Editar propiedad',
+    addOptionButton: '+ Nueva opción',
+    configLabels: {
+      unit_user_cap: {
+        label: 'Límite de usuarios por unidad',
+        description: 'Cantidad máxima de accesos activos permitidos en una misma unidad.',
+      },
+      owner_use_rented: {
+        label: 'Uso del propietario en unidad alquilada',
+        description: 'Permite al propietario usar áreas comunes e invitar mientras la unidad está alquilada.',
+      },
+    },
   },
   locations: {
     title: 'Estructura física',
@@ -502,9 +529,12 @@ const en: Dictionary = {
     inactive: 'Inactive',
     saving: 'Saving...',
     saveShort: 'Save',
+    yes: 'Yes',
+    no: 'No',
     activate: 'Activate',
     deactivate: 'Deactivate',
     actions: 'Action',
+    searchPlaceholder: 'Search...',
   },
   nav: {
     propertiesBack: '← Properties',
@@ -523,11 +553,26 @@ const en: Dictionary = {
     parametersTitle: 'Property parameters',
     parametersEmpty: 'No parameters configured.',
     catalogsTitle: 'Catalogs',
+    catalogsCardTitle: 'Editable options',
+    catalogsDescription: 'Editable dropdown lists for this property (document types, services, etc.).',
     catalogsEmpty: 'No options registered.',
+    manageButton: 'Manage',
     category: 'Category',
     code: 'Code',
     name: 'Name',
     status: 'Status',
+    editPropertyButton: 'Edit property',
+    addOptionButton: '+ New option',
+    configLabels: {
+      unit_user_cap: {
+        label: 'Users per unit limit',
+        description: 'Maximum number of active grants allowed on a single unit.',
+      },
+      owner_use_rented: {
+        label: 'Owner use on rented unit',
+        description: 'Allows the owner to use common areas and invite guests while the unit is rented.',
+      },
+    },
   },
   locations: {
     title: 'Physical structure',

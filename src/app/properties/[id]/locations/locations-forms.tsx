@@ -47,25 +47,16 @@ export function CreateLocationForm({
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
 
   return (
-    <form action={formAction} className="space-y-2 border-t border-border pt-3">
-      <div className="grid grid-cols-2 gap-2">
-        <input
-          name="code"
-          placeholder={copy.codePlaceholder}
-          required
-          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
-        />
-        <input
-          name="name"
-          placeholder={copy.namePlaceholder}
-          required
-          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
-        />
-      </div>
+    <form action={formAction} noValidate className="space-y-3">
+      <input
+        name="name"
+        placeholder={copy.namePlaceholder}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      />
       <select
         name="parent_id"
         defaultValue=""
-        className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
       >
         <option value="">{copy.noParent}</option>
         {locations.map((loc) => (
@@ -74,16 +65,18 @@ export function CreateLocationForm({
           </option>
         ))}
       </select>
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background disabled:opacity-60"
-      >
-        {isPending ? savingLabel : copy.submit}
-      </button>
-      {state.status !== 'idle' ? (
-        <p className="text-xs text-muted-foreground">{state.message}</p>
-      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <p className="text-xs text-muted-foreground">
+          {state.status !== 'idle' ? state.message : ''}
+        </p>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+        >
+          {isPending ? savingLabel : copy.submit}
+        </button>
+      </div>
     </form>
   );
 }
@@ -114,32 +107,21 @@ export function CreateSpaceForm({
       : createCommonAreaAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(action, INITIAL_STATE);
 
-  const codePlaceholder =
-    kind === 'private_unit' ? copy.unitCodePlaceholder : copy.areaCodePlaceholder;
   const namePlaceholder =
     kind === 'private_unit' ? copy.unitNamePlaceholder : copy.areaNamePlaceholder;
   const submitLabel = kind === 'private_unit' ? copy.unitSubmit : copy.areaSubmit;
 
   return (
-    <form action={formAction} className="space-y-2 border-t border-border pt-3">
-      <div className="grid grid-cols-2 gap-2">
-        <input
-          name="code"
-          placeholder={codePlaceholder}
-          required
-          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
-        />
-        <input
-          name="name"
-          placeholder={namePlaceholder}
-          required
-          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
-        />
-      </div>
+    <form action={formAction} noValidate className="space-y-3">
+      <input
+        name="name"
+        placeholder={namePlaceholder}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      />
       <select
         name="location_id"
         defaultValue=""
-        className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-foreground"
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
       >
         <option value="">{copy.noLocation}</option>
         {locations.map((loc) => (
@@ -148,16 +130,18 @@ export function CreateSpaceForm({
           </option>
         ))}
       </select>
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background disabled:opacity-60"
-      >
-        {isPending ? savingLabel : submitLabel}
-      </button>
-      {state.status !== 'idle' ? (
-        <p className="text-xs text-muted-foreground">{state.message}</p>
-      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <p className="text-xs text-muted-foreground">
+          {state.status !== 'idle' ? state.message : ''}
+        </p>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+        >
+          {isPending ? savingLabel : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }
