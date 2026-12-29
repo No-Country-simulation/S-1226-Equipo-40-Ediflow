@@ -310,6 +310,98 @@ export type Database = {
                     },
                 ]
             }
+            entry_log: {
+                Row: {
+                    appr_by: string
+                    created_at: string
+                    entry_type: string
+                    guest_id: string
+                    id: string
+                    in_at: string
+                    note: string | null
+                    out_at: string | null
+                    pass_id: string | null
+                    property_id: string
+                    rec_by: string
+                    unit_id: string
+                    updated_at: string
+                }
+                ComputedFields: never
+                Insert: {
+                    appr_by: string
+                    created_at?: string
+                    entry_type: string
+                    guest_id: string
+                    id?: string
+                    in_at?: string
+                    note?: string | null
+                    out_at?: string | null
+                    pass_id?: string | null
+                    property_id: string
+                    rec_by: string
+                    unit_id: string
+                    updated_at?: string
+                }
+                Update: {
+                    appr_by?: string
+                    created_at?: string
+                    entry_type?: string
+                    guest_id?: string
+                    id?: string
+                    in_at?: string
+                    note?: string | null
+                    out_at?: string | null
+                    pass_id?: string | null
+                    property_id?: string
+                    rec_by?: string
+                    unit_id?: string
+                    updated_at?: string
+                }
+                Relationships: [
+                    {
+                        foreignKeyName: "entry_log_appr_by_fkey"
+                        columns: ["appr_by"]
+                        isOneToOne: false
+                        referencedRelation: "contact"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "entry_log_guest_id_fkey"
+                        columns: ["guest_id"]
+                        isOneToOne: false
+                        referencedRelation: "contact"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "entry_log_pass_id_fkey"
+                        columns: ["pass_id"]
+                        isOneToOne: false
+                        referencedRelation: "guest_pass"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "entry_log_property_id_fkey"
+                        columns: ["property_id"]
+                        isOneToOne: false
+                        referencedRelation: "property"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "entry_log_rec_by_fkey"
+                        columns: ["rec_by"]
+                        isOneToOne: false
+                        referencedRelation: "contact"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "entry_log_unit_id_fkey"
+                        columns: ["unit_id"]
+                        isOneToOne: false
+                        referencedRelation: "private_unit"
+                        referencedColumns: ["id"]
+                    },
+                ]
+            }
             guest_pass: {
                 Row: {
                     companions_note: string | null
