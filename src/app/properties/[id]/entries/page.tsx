@@ -5,7 +5,7 @@
  */
 
 import Link from 'next/link';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createClient } from '@/lib/supabase/server';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { listEntryLogs } from '@/features/entries/queries';
 
@@ -21,7 +21,7 @@ interface EntriesPageProps {
 export default async function EntriesPage({ params }: EntriesPageProps) {
   const { id: propertyId } = await params;
   const dict = await getServerDictionary();
-  const supabase = await createSupabaseServerClient();
+  const supabase = await createClient();
 
   const { data: entries, error } = await listEntryLogs(supabase, propertyId);
 

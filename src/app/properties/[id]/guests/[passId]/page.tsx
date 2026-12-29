@@ -6,7 +6,7 @@
 
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createClient } from '@/lib/supabase/server';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { getGuestPassById } from '@/features/guests/queries';
 
@@ -22,7 +22,7 @@ interface GuestPassDetailPageProps {
 export default async function GuestPassDetailPage({ params }: GuestPassDetailPageProps) {
   const { id: propertyId, passId } = await params;
   const dict = await getServerDictionary();
-  const supabase = await createSupabaseServerClient();
+  const supabase = await createClient();
 
   const { data: pass } = await getGuestPassById(supabase, propertyId, passId);
   if (!pass) {
