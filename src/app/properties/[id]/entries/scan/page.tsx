@@ -7,8 +7,6 @@
 import Link from 'next/link';
 import { getServerDictionary } from '@/lib/i18n/server';
 
-export const dynamic = 'force-dynamic';
-
 interface EntriesScanPageProps {
   params: Promise<{ id: string }>;
 }

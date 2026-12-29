@@ -10,8 +10,6 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { getGuestPassById } from '@/features/guests/queries';
 
-export const dynamic = 'force-dynamic';
-
 interface GuestPassDetailPageProps {
   params: Promise<{ id: string; passId: string }>;
 }

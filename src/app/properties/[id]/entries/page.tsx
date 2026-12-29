@@ -9,8 +9,6 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { listEntryLogs } from '@/features/entries/queries';
 
-export const dynamic = 'force-dynamic';
-
 interface EntriesPageProps {
   params: Promise<{ id: string }>;
 }
