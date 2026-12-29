@@ -39,6 +39,8 @@ export interface Dictionary {
     locations: string;
     contacts: string;
     userRoles: string;
+    guests: string;
+    entries: string;
   };
   settings: {
     title: string;
@@ -316,6 +318,8 @@ const es: Dictionary = {
     locations: 'Unidades y áreas',
     contacts: 'Contactos',
     userRoles: 'Accesos y roles',
+    guests: 'Invitados',
+    entries: 'Ingresos',
   },
   settings: {
     title: 'Configuración',
@@ -664,6 +668,8 @@ const en: Dictionary = {
     locations: 'Units & areas',
     contacts: 'Contacts',
     userRoles: 'Access & roles',
+    guests: 'Guests',
+    entries: 'Entries',
   },
   settings: {
     title: 'Settings',
