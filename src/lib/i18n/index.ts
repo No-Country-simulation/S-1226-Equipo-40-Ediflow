@@ -39,6 +39,8 @@ export interface Dictionary {
     locations: string;
     contacts: string;
     userRoles: string;
+    guests: string;
+    entries: string;
   };
   settings: {
     title: string;
@@ -229,6 +231,61 @@ export interface Dictionary {
     contactTypes: Record<string, string>;
     optionCategories: Record<string, string>;
   };
+  guests: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    empty: string;
+    newPassButton: string;
+    cancelPassButton: string;
+    cancelledSuccess: string;
+    guestColumn: string;
+    unitColumn: string;
+    typeColumn: string;
+    validityColumn: string;
+    statusColumn: string;
+    maxGuestsColumn: string;
+    detailTitle: string;
+    qrLabel: string;
+    registeredByLabel: string;
+    companionsLabel: string;
+    passTypes: Record<string, string>;
+    statuses: Record<string, string>;
+    form: {
+      heading: string;
+      unitLabel: string;
+      firstNameLabel: string;
+      docNumLabel: string;
+      passTypeLabel: string;
+      maxGuestsLabel: string;
+      companionsLabel: string;
+      validFromLabel: string;
+      validToLabel: string;
+      physicalDescHeading: string;
+      submit: string;
+    };
+  };
+  entries: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    empty: string;
+    scanTitle: string;
+    scanSubtitle: string;
+    manualEntryButton: string;
+    guestColumn: string;
+    unitColumn: string;
+    typeColumn: string;
+    inAtColumn: string;
+    outAtColumn: string;
+    approverColumn: string;
+    recorderColumn: string;
+    noteColumn: string;
+    insideStatus: string;
+    entryTypes: Record<string, string>;
+  };
 }
 
 const es: Dictionary = {
@@ -261,6 +318,8 @@ const es: Dictionary = {
     locations: 'Unidades y áreas',
     contacts: 'Contactos',
     userRoles: 'Accesos y roles',
+    guests: 'Invitados',
+    entries: 'Ingresos',
   },
   settings: {
     title: 'Configuración',
@@ -511,6 +570,72 @@ const es: Dictionary = {
       doc_type: 'Tipo de documento',
     },
   },
+  guests: {
+    title: 'Invitados y pases',
+    subtitle: 'Registro de invitados y pases de visita con código QR por unidad.',
+    loading: 'Cargando invitados...',
+    loadError: 'No se pudieron cargar los invitados.',
+    empty: 'Sin pases de visita registrados.',
+    newPassButton: 'Nuevo pase',
+    cancelPassButton: 'Cancelar pase',
+    cancelledSuccess: 'Pase cancelado correctamente.',
+    guestColumn: 'Invitado',
+    unitColumn: 'Unidad',
+    typeColumn: 'Tipo',
+    validityColumn: 'Vigencia',
+    statusColumn: 'Estado',
+    maxGuestsColumn: 'Personas',
+    detailTitle: 'Detalle del pase',
+    qrLabel: 'Código QR',
+    registeredByLabel: 'Registrado por',
+    companionsLabel: 'Acompañantes',
+    passTypes: {
+      single_use: 'Uso único',
+      recurring: 'Recurrente',
+    },
+    statuses: {
+      active: 'Activo',
+      used: 'Usado',
+      expired: 'Vencido',
+      cancelled: 'Cancelado',
+    },
+    form: {
+      heading: 'Registrar invitado y emitir pase',
+      unitLabel: 'Unidad',
+      firstNameLabel: 'Nombre del invitado',
+      docNumLabel: 'Documento (opcional)',
+      passTypeLabel: 'Tipo de pase',
+      maxGuestsLabel: 'Máximo de personas',
+      companionsLabel: 'Acompañantes (opcional)',
+      validFromLabel: 'Válido desde',
+      validToLabel: 'Válido hasta',
+      physicalDescHeading: 'Descripción física (obligatoria si no hay documento)',
+      submit: 'Emitir pase',
+    },
+  },
+  entries: {
+    title: 'Bitácora de ingresos',
+    subtitle: 'Registro de entradas por QR e ingresos manuales de excepción.',
+    loading: 'Cargando ingresos...',
+    loadError: 'No se pudo cargar la bitácora de ingresos.',
+    empty: 'Sin ingresos registrados.',
+    scanTitle: 'Escáner QR de portería',
+    scanSubtitle: 'Valida un código QR o registra un ingreso manual de excepción.',
+    manualEntryButton: 'Ingreso manual',
+    guestColumn: 'Invitado',
+    unitColumn: 'Unidad',
+    typeColumn: 'Tipo',
+    inAtColumn: 'Entrada',
+    outAtColumn: 'Salida',
+    approverColumn: 'Aprobado por',
+    recorderColumn: 'Registrado por',
+    noteColumn: 'Nota',
+    insideStatus: 'En el edificio',
+    entryTypes: {
+      qr: 'QR',
+      manual: 'Manual',
+    },
+  },
 };
 
 const en: Dictionary = {
@@ -543,6 +668,8 @@ const en: Dictionary = {
     locations: 'Units & areas',
     contacts: 'Contacts',
     userRoles: 'Access & roles',
+    guests: 'Guests',
+    entries: 'Entries',
   },
   settings: {
     title: 'Settings',
@@ -791,6 +918,72 @@ const en: Dictionary = {
     optionCategories: {
       service: 'Service',
       doc_type: 'Document type',
+    },
+  },
+  guests: {
+    title: 'Guests & passes',
+    subtitle: 'Guest registration and QR visit passes per unit.',
+    loading: 'Loading guests...',
+    loadError: 'Could not load guests.',
+    empty: 'No visit passes registered.',
+    newPassButton: 'New pass',
+    cancelPassButton: 'Cancel pass',
+    cancelledSuccess: 'Pass cancelled successfully.',
+    guestColumn: 'Guest',
+    unitColumn: 'Unit',
+    typeColumn: 'Type',
+    validityColumn: 'Validity',
+    statusColumn: 'Status',
+    maxGuestsColumn: 'Guests',
+    detailTitle: 'Pass details',
+    qrLabel: 'QR code',
+    registeredByLabel: 'Registered by',
+    companionsLabel: 'Companions',
+    passTypes: {
+      single_use: 'Single use',
+      recurring: 'Recurring',
+    },
+    statuses: {
+      active: 'Active',
+      used: 'Used',
+      expired: 'Expired',
+      cancelled: 'Cancelled',
+    },
+    form: {
+      heading: 'Register guest and issue pass',
+      unitLabel: 'Unit',
+      firstNameLabel: 'Guest first name',
+      docNumLabel: 'Document (optional)',
+      passTypeLabel: 'Pass type',
+      maxGuestsLabel: 'Max guests',
+      companionsLabel: 'Companions (optional)',
+      validFromLabel: 'Valid from',
+      validToLabel: 'Valid to',
+      physicalDescHeading: 'Physical description (required if document is absent)',
+      submit: 'Issue pass',
+    },
+  },
+  entries: {
+    title: 'Entries log',
+    subtitle: 'Record of QR entries and manual exception check-ins.',
+    loading: 'Loading entries...',
+    loadError: 'Could not load entries log.',
+    empty: 'No entries recorded.',
+    scanTitle: 'Front desk QR scanner',
+    scanSubtitle: 'Validate a QR code or record a manual entry exception.',
+    manualEntryButton: 'Manual entry',
+    guestColumn: 'Guest',
+    unitColumn: 'Unit',
+    typeColumn: 'Type',
+    inAtColumn: 'Check-in',
+    outAtColumn: 'Check-out',
+    approverColumn: 'Approved by',
+    recorderColumn: 'Recorded by',
+    noteColumn: 'Note',
+    insideStatus: 'Inside',
+    entryTypes: {
+      qr: 'QR',
+      manual: 'Manual',
     },
   },
 };

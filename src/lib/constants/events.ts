@@ -22,6 +22,7 @@ export const ACTIVITY_EVENT_TYPES = [
   'srv_locked',
   'srv_unlocked',
   'guest_registered',
+  'guest_pass_cancelled',
   'entry_recorded',
 ] as const;
 
@@ -45,5 +46,6 @@ export const ACTIVITY_EVENT = {
   SRV_LOCKED: 'srv_locked',
   SRV_UNLOCKED: 'srv_unlocked',
   GUEST_REGISTERED: 'guest_registered',
+  GUEST_PASS_CANCELLED: 'guest_pass_cancelled',
   ENTRY_RECORDED: 'entry_recorded',
 } as const satisfies Record<string, ActivityEventType>;

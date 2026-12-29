@@ -80,3 +80,22 @@ INSERT INTO public.user_role (property_id, user_id, contact_id, unit_id, role, s
 -- Initial activity_event entry (no personal fields stored)
 INSERT INTO public.activity_event (property_id, unit_id, actor_id, event_type, ref_type, ref_id, detail) VALUES
   ('10000000-0000-4000-8000-000000000001', NULL, '50000000-0000-4000-8000-000000000001', 'config_changed', 'property_config', '10000000-0000-4000-8000-000000000001', '{"key":"unit_user_cap","value":"4"}'::jsonb);
+
+-- Guests module seed data (Refs #42, 100% fictitious)
+-- Guest without doc_num to test BR-11 / entries reconciliation
+INSERT INTO public.contact (id, property_id, code, type, first_name, last_name, display_name, doc_type, doc_num, phone, email) VALUES
+  ('50000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000001', 'C-GST-02', 'person', 'Robin', 'Demo', 'Robin Demo', NULL, NULL, NULL, NULL)
+ON CONFLICT (property_id, code) DO NOTHING;
+
+-- Reuse C-GST-01 on Apt 101 (already linked to Apt 201) and link C-GST-02 to Apt 201
+INSERT INTO public.contact_relationship (property_id, contact_id, ref_type, ref_id, role, valid_from, valid_to) VALUES
+  ('10000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000008', 'private_unit', '30000000-0000-4000-8000-000000000101', 'guest', '2026-09-01', NULL),
+  ('10000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000010', 'private_unit', '30000000-0000-4000-8000-000000000201', 'guest', '2026-10-01', NULL);
+
+-- Guest passes: active single_use, active recurring, cancelled, and expired (valid_to in the past)
+INSERT INTO public.guest_pass (id, property_id, unit_id, guest_id, reg_by, pass_type, max_guests, companions_note, valid_from, valid_to, qr_code, status) VALUES
+  ('60000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000201', '50000000-0000-4000-8000-000000000008', '50000000-0000-4000-8000-000000000006', 'single_use', 1, NULL, now() - interval '1 hour', now() + interval '2 days', 'QR-DEMO-SINGLE-001', 'active'),
+  ('60000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000101', '50000000-0000-4000-8000-000000000008', '50000000-0000-4000-8000-000000000004', 'recurring', 3, 'Acompanante Demo 1, Acompanante Demo 2', now() - interval '1 day', now() + interval '30 days', 'QR-DEMO-RECUR-002', 'active'),
+  ('60000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000201', '50000000-0000-4000-8000-000000000008', '50000000-0000-4000-8000-000000000007', 'single_use', 1, NULL, now() + interval '1 day', now() + interval '2 days', 'QR-DEMO-CANCEL-003', 'cancelled'),
+  ('60000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000201', '50000000-0000-4000-8000-000000000010', '50000000-0000-4000-8000-000000000006', 'single_use', 1, NULL, now() - interval '5 days', now() - interval '4 days', 'QR-DEMO-EXPIRED-004', 'active')
+ON CONFLICT (qr_code) DO NOTHING;
