@@ -264,6 +264,26 @@ export interface Dictionary {
       submit: string;
     };
   };
+  entries: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    empty: string;
+    scanTitle: string;
+    scanSubtitle: string;
+    manualEntryButton: string;
+    guestColumn: string;
+    unitColumn: string;
+    typeColumn: string;
+    inAtColumn: string;
+    outAtColumn: string;
+    approverColumn: string;
+    recorderColumn: string;
+    noteColumn: string;
+    insideStatus: string;
+    entryTypes: Record<string, string>;
+  };
 }
 
 const es: Dictionary = {
@@ -589,6 +609,29 @@ const es: Dictionary = {
       submit: 'Emitir pase',
     },
   },
+  entries: {
+    title: 'Bitácora de ingresos',
+    subtitle: 'Registro de entradas por QR e ingresos manuales de excepción.',
+    loading: 'Cargando ingresos...',
+    loadError: 'No se pudo cargar la bitácora de ingresos.',
+    empty: 'Sin ingresos registrados.',
+    scanTitle: 'Escáner QR de portería',
+    scanSubtitle: 'Valida un código QR o registra un ingreso manual de excepción.',
+    manualEntryButton: 'Ingreso manual',
+    guestColumn: 'Invitado',
+    unitColumn: 'Unidad',
+    typeColumn: 'Tipo',
+    inAtColumn: 'Entrada',
+    outAtColumn: 'Salida',
+    approverColumn: 'Aprobado por',
+    recorderColumn: 'Registrado por',
+    noteColumn: 'Nota',
+    insideStatus: 'En el edificio',
+    entryTypes: {
+      qr: 'QR',
+      manual: 'Manual',
+    },
+  },
 };
 
 const en: Dictionary = {
@@ -912,6 +955,29 @@ const en: Dictionary = {
       validToLabel: 'Valid to',
       physicalDescHeading: 'Physical description (required if document is absent)',
       submit: 'Issue pass',
+    },
+  },
+  entries: {
+    title: 'Entries log',
+    subtitle: 'Record of QR entries and manual exception check-ins.',
+    loading: 'Loading entries...',
+    loadError: 'Could not load entries log.',
+    empty: 'No entries recorded.',
+    scanTitle: 'Front desk QR scanner',
+    scanSubtitle: 'Validate a QR code or record a manual entry exception.',
+    manualEntryButton: 'Manual entry',
+    guestColumn: 'Guest',
+    unitColumn: 'Unit',
+    typeColumn: 'Type',
+    inAtColumn: 'Check-in',
+    outAtColumn: 'Check-out',
+    approverColumn: 'Approved by',
+    recorderColumn: 'Recorded by',
+    noteColumn: 'Note',
+    insideStatus: 'Inside',
+    entryTypes: {
+      qr: 'QR',
+      manual: 'Manual',
     },
   },
 };
