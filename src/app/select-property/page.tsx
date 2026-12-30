@@ -96,31 +96,38 @@ async function PropertyList() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {properties.map((property) => (
-        <Card key={property.id} className="overflow-hidden p-0">
-          {property.image_url ? (
-            <img
-              src={property.image_url}
-              alt={property.name}
-              className="h-36 w-full border-b border-border object-cover"
-            />
-          ) : (
-            <BuildingPlaceholder />
-          )}
-          <div className="space-y-4 p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="text-lg font-semibold text-foreground">{property.name}</h2>
-                {property.address ? (
-                  <p className="text-sm text-muted-foreground">{property.address}</p>
-                ) : null}
-              </div>
+        <Card key={property.id} className="flex flex-col overflow-hidden p-0">
+          <div className="relative">
+            {property.image_url ? (
+              <img
+                src={property.image_url}
+                alt={property.name}
+                className="h-40 w-full border-b border-border object-cover"
+              />
+            ) : (
+              <BuildingPlaceholder />
+            )}
+            <div className="absolute right-3 top-3">
               <Badge variant="neutral">{property.code}</Badge>
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+            <div className="space-y-1">
+              <h2 className="truncate text-lg font-semibold text-foreground" title={property.name}>
+                {property.name}
+              </h2>
+              {property.address ? (
+                <p className="truncate text-sm text-muted-foreground" title={property.address}>
+                  {property.address}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex items-center gap-2 whitespace-nowrap">
               <Link
                 href={`/properties/${property.code}`}
-                className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                className="inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
                 {t.selectProperty.overview}
               </Link>

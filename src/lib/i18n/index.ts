@@ -538,9 +538,9 @@ const es: Dictionary = {
     demoNote: 'Vista previa de la base visual del proyecto.',
   },
   selectProperty: {
-    title: 'Seleccionar propiedad y unidad',
+    title: 'Seleccionar propiedad',
     subtitle:
-      'Elige el edificio o condominio y, si corresponde, la unidad privada para ver su información y actividad.',
+      'Elige el edificio o condominio para ver su información y actividad.',
     loading: 'Cargando propiedades...',
     errorTitle: 'No se pudieron cargar las propiedades',
     errorDescription:
@@ -905,9 +905,9 @@ const en: Dictionary = {
     demoNote: 'Preview of the project visual foundation.',
   },
   selectProperty: {
-    title: 'Select property and unit',
+    title: 'Select property',
     subtitle:
-      'Choose a building or condominium and, when applicable, a private unit to view its information and activity.',
+      'Choose a building or condominium to view its information and activity.',
     loading: 'Loading properties...',
     errorTitle: 'Could not load properties',
     errorDescription:
