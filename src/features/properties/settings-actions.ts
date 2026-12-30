@@ -120,9 +120,17 @@ export async function updatePropertyConfigAction(
     const descriptionRaw = formData.get('description');
     const description = descriptionRaw ? String(descriptionRaw).trim() : null;
 
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const { config, event } = preparePropertyConfigChange({
       property_id: propertyId,
-      actor_id: userData.user.id,
+      actor_id: actorRole?.contact_id ?? '',
       cfg_key: rawKey as PropertyConfigKey,
       cfg_type: rawType as PropertyConfigType,
       previous_val: previousVal,

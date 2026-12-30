@@ -17,13 +17,15 @@ import { UserRolesWorkspace } from "./user-roles-workspace";
 
 interface PropertyUserRolesPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ contactId?: string }>;
 }
 
 const STATUS_ORDER = ["pending", "active", "suspended", "revoked"] as const;
 
-async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
+async function UserRolesContent({ params, searchParams }: PropertyUserRolesPageProps) {
   await connection();
   const { id: segment } = await params;
+  const { contactId: defaultContactId } = await searchParams;
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   const supabase = await createClient();
@@ -118,6 +120,7 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
         formsCopy={t.forms}
         roleLabels={t.labels.roles}
         statusLabels={t.labels.userRoleStatuses}
+        defaultContactId={defaultContactId}
       />
     </>
   );
@@ -129,11 +132,11 @@ async function UserRolesContent({ params }: PropertyUserRolesPageProps) {
  * @param props - Route params containing property id.
  * @returns Rendered user roles screen.
  */
-export default function PropertyUserRolesPage({ params }: PropertyUserRolesPageProps) {
+export default function PropertyUserRolesPage({ params, searchParams }: PropertyUserRolesPageProps) {
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
       <Suspense fallback={<Card className="p-6 text-sm text-muted-foreground">Cargando roles...</Card>}>
-        <UserRolesContent params={params} />
+        <UserRolesContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );

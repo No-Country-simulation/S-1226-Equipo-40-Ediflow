@@ -38,6 +38,7 @@ interface UserRolesWorkspaceProps {
   formsCopy: Dictionary['forms'];
   roleLabels: Record<string, string>;
   statusLabels: Record<string, string>;
+  defaultContactId?: string;
 }
 
 type SortKey = 'contact_name' | 'role' | 'unit_label' | 'status' | 'is_linked';
@@ -65,6 +66,7 @@ export function UserRolesWorkspace({
   formsCopy,
   roleLabels,
   statusLabels,
+  defaultContactId,
 }: UserRolesWorkspaceProps) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({
@@ -131,6 +133,7 @@ export function UserRolesWorkspace({
           triggerLabel={`+ ${formsCopy.grantAccess.heading}`}
           title={formsCopy.grantAccess.heading}
           maxWidthClass="max-w-xl"
+          defaultOpen={Boolean(defaultContactId)}
         >
           <GrantAccessForm
             propertyId={propertyId}
@@ -139,6 +142,7 @@ export function UserRolesWorkspace({
             copy={formsCopy.grantAccess}
             roleLabels={roleLabels}
             savingLabel={commonCopy.saving}
+            defaultContactId={defaultContactId}
           />
         </ModalTrigger>
       </div>

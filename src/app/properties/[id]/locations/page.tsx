@@ -17,6 +17,9 @@ import { createClient } from "@/lib/supabase/server";
 import {
   CreateLocationForm,
   CreateSpaceForm,
+  EditCommonAreaForm,
+  EditLocationForm,
+  EditUnitForm,
   ToggleStructureButton,
 } from "./locations-forms";
 
@@ -51,17 +54,17 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
   const [locationsRes, unitsRes, areasRes] = await Promise.all([
     supabase
       .from("location")
-      .select("id, code, name, is_active")
+      .select("id, code, name, parent_id, is_active")
       .eq("property_id", id)
       .order("sort_order", { ascending: true }),
     supabase
       .from("private_unit")
-      .select("id, code, name, is_active")
+      .select("id, code, name, location_id, is_active")
       .eq("property_id", id)
       .order("code", { ascending: true }),
     supabase
       .from("common_area")
-      .select("id, code, name, is_active")
+      .select("id, code, name, location_id, is_active")
       .eq("property_id", id)
       .order("code", { ascending: true }),
   ]);
@@ -125,14 +128,29 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     </span>
                     <code className="ml-2 text-xs text-muted-foreground">{loc.code}</code>
                   </div>
-                  <ToggleStructureButton
-                    propertyId={id}
-                    table="location"
-                    recordId={loc.id}
-                    isActive={loc.is_active}
-                    activateLabel={t.common.activate}
-                    deactivateLabel={t.common.deactivate}
-                  />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <ModalTrigger
+                      triggerLabel="✎"
+                      title={loc.name}
+                      variant="secondary"
+                    >
+                      <EditLocationForm
+                        propertyId={id}
+                        location={loc}
+                        locations={locations}
+                        copy={t.forms.location}
+                        savingLabel={t.common.saving}
+                      />
+                    </ModalTrigger>
+                    <ToggleStructureButton
+                      propertyId={id}
+                      table="location"
+                      recordId={loc.id}
+                      isActive={loc.is_active}
+                      activateLabel={t.common.activate}
+                      deactivateLabel={t.common.deactivate}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -174,14 +192,29 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     </span>
                     <code className="ml-2 text-xs text-muted-foreground">{unit.code}</code>
                   </div>
-                  <ToggleStructureButton
-                    propertyId={id}
-                    table="private_unit"
-                    recordId={unit.id}
-                    isActive={unit.is_active}
-                    activateLabel={t.common.activate}
-                    deactivateLabel={t.common.deactivate}
-                  />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <ModalTrigger
+                      triggerLabel="✎"
+                      title={unit.name}
+                      variant="secondary"
+                    >
+                      <EditUnitForm
+                        propertyId={id}
+                        unit={unit}
+                        locations={locations}
+                        copy={t.forms.space}
+                        savingLabel={t.common.saving}
+                      />
+                    </ModalTrigger>
+                    <ToggleStructureButton
+                      propertyId={id}
+                      table="private_unit"
+                      recordId={unit.id}
+                      isActive={unit.is_active}
+                      activateLabel={t.common.activate}
+                      deactivateLabel={t.common.deactivate}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -223,14 +256,29 @@ async function LocationsContent({ params }: PropertyLocationsPageProps) {
                     </span>
                     <code className="ml-2 text-xs text-muted-foreground">{area.code}</code>
                   </div>
-                  <ToggleStructureButton
-                    propertyId={id}
-                    table="common_area"
-                    recordId={area.id}
-                    isActive={area.is_active}
-                    activateLabel={t.common.activate}
-                    deactivateLabel={t.common.deactivate}
-                  />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <ModalTrigger
+                      triggerLabel="✎"
+                      title={area.name}
+                      variant="secondary"
+                    >
+                      <EditCommonAreaForm
+                        propertyId={id}
+                        area={area}
+                        locations={locations}
+                        copy={t.forms.space}
+                        savingLabel={t.common.saving}
+                      />
+                    </ModalTrigger>
+                    <ToggleStructureButton
+                      propertyId={id}
+                      table="common_area"
+                      recordId={area.id}
+                      isActive={area.is_active}
+                      activateLabel={t.common.activate}
+                      deactivateLabel={t.common.deactivate}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

@@ -12,6 +12,9 @@ import {
   createLocationAction,
   createPrivateUnitAction,
   toggleStructureRecordAction,
+  updateCommonAreaAction,
+  updateLocationAction,
+  updatePrivateUnitAction,
   type StructureActionState,
 } from '@/features/units/structure-actions';
 
@@ -75,6 +78,221 @@ export function CreateLocationForm({
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {isPending ? savingLabel : copy.submit}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+interface EditLocationFormProps {
+  propertyId: string;
+  location: {
+    id: string;
+    code: string;
+    name: string;
+    parent_id: string | null;
+  };
+  locations: LocationOption[];
+  copy: Dictionary['forms']['location'];
+  savingLabel: string;
+}
+
+/**
+ * Form to edit a hierarchical location (name, code, and optional parent).
+ * @param props - Property id, current location row, available parent locations, and localized copy.
+ * @returns Rendered location edit form.
+ */
+export function EditLocationForm({
+  propertyId,
+  location,
+  locations,
+  copy,
+  savingLabel,
+}: EditLocationFormProps) {
+  const boundAction = updateLocationAction.bind(null, propertyId, location.id);
+  const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
+
+  return (
+    <form action={formAction} noValidate className="space-y-3">
+      <input
+        name="name"
+        defaultValue={location.name}
+        placeholder={copy.namePlaceholder}
+        required
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      />
+      <input
+        name="code"
+        defaultValue={location.code}
+        placeholder={location.code}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 font-mono text-sm text-foreground outline-none focus:border-primary"
+      />
+      <select
+        name="parent_id"
+        defaultValue={location.parent_id ?? ''}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      >
+        <option value="">{copy.noParent}</option>
+        {locations
+          .filter((loc) => loc.id !== location.id)
+          .map((loc) => (
+            <option key={loc.id} value={loc.id}>
+              {loc.name} ({loc.code})
+            </option>
+          ))}
+      </select>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <p className="text-xs text-muted-foreground">
+          {state.status !== 'idle' ? state.message : ''}
+        </p>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+        >
+          {isPending ? savingLabel : copy.submit}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+interface EditCommonAreaFormProps {
+  propertyId: string;
+  area: {
+    id: string;
+    code: string;
+    name: string;
+    location_id: string | null;
+  };
+  locations: LocationOption[];
+  copy: Dictionary['forms']['space'];
+  savingLabel: string;
+}
+
+/**
+ * Form to edit a common area (name, code, and optional location).
+ * @param props - Property id, current area row, available locations, and localized copy.
+ * @returns Rendered common area edit form.
+ */
+export function EditCommonAreaForm({
+  propertyId,
+  area,
+  locations,
+  copy,
+  savingLabel,
+}: EditCommonAreaFormProps) {
+  const boundAction = updateCommonAreaAction.bind(null, propertyId, area.id);
+  const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
+
+  return (
+    <form action={formAction} noValidate className="space-y-3">
+      <input
+        name="name"
+        defaultValue={area.name}
+        placeholder={copy.areaNamePlaceholder}
+        required
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      />
+      <input
+        name="code"
+        defaultValue={area.code}
+        placeholder={area.code}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 font-mono text-sm text-foreground outline-none focus:border-primary"
+      />
+      <select
+        name="location_id"
+        defaultValue={area.location_id ?? ''}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      >
+        <option value="">—</option>
+        {locations.map((loc) => (
+          <option key={loc.id} value={loc.id}>
+            {loc.name} ({loc.code})
+          </option>
+        ))}
+      </select>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <p className="text-xs text-muted-foreground">
+          {state.status !== 'idle' ? state.message : ''}
+        </p>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+        >
+          {isPending ? savingLabel : copy.areaSubmit}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+interface EditUnitFormProps {
+  propertyId: string;
+  unit: {
+    id: string;
+    code: string;
+    name: string;
+    location_id: string | null;
+  };
+  locations: LocationOption[];
+  copy: Dictionary['forms']['space'];
+  savingLabel: string;
+}
+
+/**
+ * Form to edit a private unit (name, code, and optional location).
+ * @param props - Property id, current unit row, available locations, and localized copy.
+ * @returns Rendered unit edit form.
+ */
+export function EditUnitForm({
+  propertyId,
+  unit,
+  locations,
+  copy,
+  savingLabel,
+}: EditUnitFormProps) {
+  const boundAction = updatePrivateUnitAction.bind(null, propertyId, unit.id);
+  const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
+
+  return (
+    <form action={formAction} noValidate className="space-y-3">
+      <input
+        name="name"
+        defaultValue={unit.name}
+        placeholder={copy.unitNamePlaceholder}
+        required
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      />
+      <input
+        name="code"
+        defaultValue={unit.code}
+        placeholder={unit.code}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm font-mono text-foreground outline-none focus:border-primary"
+      />
+      <select
+        name="location_id"
+        defaultValue={unit.location_id ?? ''}
+        className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+      >
+        <option value="">—</option>
+        {locations.map((loc) => (
+          <option key={loc.id} value={loc.id}>
+            {loc.name} ({loc.code})
+          </option>
+        ))}
+      </select>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <p className="text-xs text-muted-foreground">
+          {state.status !== 'idle' ? state.message : ''}
+        </p>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+        >
+          {isPending ? savingLabel : copy.unitSubmit}
         </button>
       </div>
     </form>
