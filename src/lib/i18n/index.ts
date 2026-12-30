@@ -212,6 +212,28 @@ export interface Dictionary {
     emptyTitle: string;
     emptyDescription: string;
     quickLinksTitle: string;
+    overview: string;
+    edit: string;
+    createButton: string;
+    createTitle: string;
+    createSubmit: string;
+    createSuccess: string;
+    editTitle: string;
+    editSubmit: string;
+    editSuccess: string;
+    imageLabel: string;
+    imageHint: string;
+    assignButton: string;
+    assignTitle: string;
+    assignFullName: string;
+    assignEmail: string;
+    assignSubmit: string;
+    assignSuccess: string;
+    assignExistingMode: string;
+    assignNewMode: string;
+    assignSelectContact: string;
+    assignSelectPlaceholder: string;
+    assignNoContacts: string;
   };
   login: {
     title: string;
@@ -386,7 +408,7 @@ const es: Dictionary = {
     closed: 'Cerrado',
   },
   userRoles: {
-    title: 'Roles y accesos',
+    title: 'Roles y Accesos',
     subtitle: 'Permisos de acceso al sistema vinculados a contactos y unidades.',
     loading: 'Cargando roles...',
     loadError: 'No se pudieron cargar los roles.',
@@ -396,7 +418,7 @@ const es: Dictionary = {
     unit: 'Unidad',
     entireProperty: 'Toda la propiedad',
     status: 'Estado',
-    auth: 'Auth',
+    auth: 'Autorización',
     linked: 'Vinculado',
     pending: 'Pendiente',
   },
@@ -521,9 +543,9 @@ const es: Dictionary = {
     demoNote: 'Vista previa de la base visual del proyecto.',
   },
   selectProperty: {
-    title: 'Seleccionar propiedad y unidad',
+    title: 'Seleccionar propiedad',
     subtitle:
-      'Elige el edificio o condominio y, si corresponde, la unidad privada para ver su información y actividad.',
+      'Elige el edificio o condominio para ver su información y actividad.',
     loading: 'Cargando propiedades...',
     errorTitle: 'No se pudieron cargar las propiedades',
     errorDescription:
@@ -532,6 +554,28 @@ const es: Dictionary = {
     emptyDescription:
       'Tu usuario aún no tiene propiedades activas asignadas en user_role.',
     quickLinksTitle: 'Explorar secciones de la propiedad',
+    overview: 'Resumen',
+    edit: 'Editar',
+    createButton: 'Crear propiedad',
+    createTitle: 'Nueva propiedad',
+    createSubmit: 'Crear',
+    createSuccess: 'Propiedad creada.',
+    editTitle: 'Editar propiedad',
+    editSubmit: 'Guardar cambios',
+    editSuccess: 'Propiedad actualizada.',
+    imageLabel: 'Imagen del edificio (opcional)',
+    imageHint: 'PNG, JPG o WEBP. Si no subes una imagen se mostrará el placeholder.',
+    assignButton: 'Asignar',
+    assignTitle: 'Asignar manager',
+    assignFullName: 'Nombre completo',
+    assignEmail: 'Correo electrónico',
+    assignSubmit: 'Asignar manager',
+    assignSuccess: 'Manager asignado (pendiente de activación).',
+    assignExistingMode: 'Manager existente',
+    assignNewMode: 'Nuevo manager',
+    assignSelectContact: 'Seleccionar manager',
+    assignSelectPlaceholder: 'Elige un manager...',
+    assignNoContacts: 'Aún no hay managers registrados.',
   },
   login: {
     title: 'Iniciar sesión',
@@ -736,7 +780,7 @@ const en: Dictionary = {
     closed: 'Closed',
   },
   userRoles: {
-    title: 'Access & roles',
+    title: 'Roles & Access',
     subtitle: 'System grants linked to contacts and units.',
     loading: 'Loading roles...',
     loadError: 'Could not load roles.',
@@ -746,7 +790,7 @@ const en: Dictionary = {
     unit: 'Unit',
     entireProperty: 'Entire property',
     status: 'Status',
-    auth: 'Auth',
+    auth: 'Authorization',
     linked: 'Linked',
     pending: 'Pending',
   },
@@ -871,9 +915,9 @@ const en: Dictionary = {
     demoNote: 'Preview of the project visual foundation.',
   },
   selectProperty: {
-    title: 'Select property and unit',
+    title: 'Select property',
     subtitle:
-      'Choose a building or condominium and, when applicable, a private unit to view its information and activity.',
+      'Choose a building or condominium to view its information and activity.',
     loading: 'Loading properties...',
     errorTitle: 'Could not load properties',
     errorDescription:
@@ -882,6 +926,28 @@ const en: Dictionary = {
     emptyDescription:
       'Your user does not have active properties assigned in user_role yet.',
     quickLinksTitle: 'Explore property sections',
+    overview: 'Overview',
+    edit: 'Edit',
+    createButton: 'Create property',
+    createTitle: 'New property',
+    createSubmit: 'Create',
+    createSuccess: 'Property created.',
+    editTitle: 'Edit property',
+    editSubmit: 'Save changes',
+    editSuccess: 'Property updated.',
+    imageLabel: 'Building image (optional)',
+    imageHint: 'PNG, JPG, or WEBP. A placeholder is shown if omitted.',
+    assignButton: 'Assign',
+    assignTitle: 'Assign manager',
+    assignFullName: 'Full name',
+    assignEmail: 'Email',
+    assignSubmit: 'Assign manager',
+    assignSuccess: 'Manager assigned (pending activation).',
+    assignExistingMode: 'Existing manager',
+    assignNewMode: 'New manager',
+    assignSelectContact: 'Select manager',
+    assignSelectPlaceholder: 'Choose a manager...',
+    assignNoContacts: 'No managers registered yet.',
   },
   login: {
     title: 'Sign in',

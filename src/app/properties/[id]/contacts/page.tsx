@@ -43,10 +43,10 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
   const property = propertyRes.data;
   const id = property.id;
 
-  const [contactsRes, relationsRes, unitsRes] = await Promise.all([
+  const [contactsRes, relationsRes, unitsRes, userRolesRes] = await Promise.all([
     supabase
       .from("contact")
-      .select("id, code, display_name, type, is_active")
+      .select("id, code, first_name, last_name, display_name, type, doc_type, doc_num, phone, email, is_active")
       .eq("property_id", id)
       .order("display_name", { ascending: true }),
     supabase
@@ -60,6 +60,11 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
       .eq("property_id", id)
       .eq("is_active", true)
       .order("code", { ascending: true }),
+    supabase
+      .from("user_role")
+      .select("contact_id, role, status")
+      .eq("property_id", id)
+      .neq("status", "revoked"),
   ]);
 
   if (contactsRes.error || relationsRes.error || unitsRes.error) {
@@ -93,12 +98,25 @@ async function ContactsContent({ params }: PropertyContactsPageProps) {
     }
     rolesByContact.set(rel.contact_id, current);
   }
+  for (const ur of userRolesRes.data ?? []) {
+    const current = rolesByContact.get(ur.contact_id) ?? [];
+    if (!current.includes(ur.role)) {
+      current.push(ur.role);
+    }
+    rolesByContact.set(ur.contact_id, current);
+  }
 
   const contactItems = contacts.map((c) => ({
     id: c.id,
     code: c.code,
+    first_name: c.first_name,
+    last_name: c.last_name,
     display_name: c.display_name,
     type: c.type,
+    doc_type: c.doc_type,
+    doc_num: c.doc_num,
+    phone: c.phone,
+    email: c.email,
     is_active: c.is_active,
     roles: rolesByContact.get(c.id) ?? [],
   }));

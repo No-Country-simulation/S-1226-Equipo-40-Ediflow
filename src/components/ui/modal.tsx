@@ -14,6 +14,7 @@ interface ModalTriggerProps {
   children: ReactNode;
   variant?: 'primary' | 'secondary';
   maxWidthClass?: string;
+  defaultOpen?: boolean;
 }
 
 /**
@@ -28,8 +29,9 @@ export function ModalTrigger({
   children,
   variant = 'primary',
   maxWidthClass = 'max-w-lg',
+  defaultOpen = false,
 }: ModalTriggerProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   useEffect(() => {
     if (!open) {

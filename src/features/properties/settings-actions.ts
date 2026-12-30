@@ -48,14 +48,28 @@ export async function updatePropertyAction(
       address: String(formData.get('address') ?? ''),
     });
 
+    const rawImageUrl = formData.get('image_url');
+    const imageUrl = typeof rawImageUrl === 'string' && rawImageUrl.trim() ? rawImageUrl.trim() : null;
+
     const supabase = await createClient();
+    const updatePayload: {
+      code: string;
+      name: string;
+      address: string | null;
+      image_url?: string | null;
+    } = {
+      code: validated.code,
+      name: validated.name,
+      address: validated.address,
+    };
+
+    if (imageUrl !== null) {
+      updatePayload.image_url = imageUrl;
+    }
+
     const { error } = await supabase
       .from('property')
-      .update({
-        code: validated.code,
-        name: validated.name,
-        address: validated.address,
-      })
+      .update(updatePayload)
       .eq('id', propertyId);
 
     if (error) {
@@ -106,9 +120,17 @@ export async function updatePropertyConfigAction(
     const descriptionRaw = formData.get('description');
     const description = descriptionRaw ? String(descriptionRaw).trim() : null;
 
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const { config, event } = preparePropertyConfigChange({
       property_id: propertyId,
-      actor_id: userData.user.id,
+      actor_id: actorRole?.contact_id ?? '',
       cfg_key: rawKey as PropertyConfigKey,
       cfg_type: rawType as PropertyConfigType,
       previous_val: previousVal,
