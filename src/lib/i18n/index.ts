@@ -229,6 +229,11 @@ export interface Dictionary {
     assignEmail: string;
     assignSubmit: string;
     assignSuccess: string;
+    assignExistingMode: string;
+    assignNewMode: string;
+    assignSelectContact: string;
+    assignSelectPlaceholder: string;
+    assignNoContacts: string;
   };
   login: {
     title: string;
@@ -566,6 +571,11 @@ const es: Dictionary = {
     assignEmail: 'Correo electrónico',
     assignSubmit: 'Asignar manager',
     assignSuccess: 'Manager asignado (pendiente de activación).',
+    assignExistingMode: 'Manager existente',
+    assignNewMode: 'Nuevo manager',
+    assignSelectContact: 'Seleccionar manager',
+    assignSelectPlaceholder: 'Elige un manager...',
+    assignNoContacts: 'Aún no hay managers registrados.',
   },
   login: {
     title: 'Iniciar sesión',
@@ -933,6 +943,11 @@ const en: Dictionary = {
     assignEmail: 'Email',
     assignSubmit: 'Assign manager',
     assignSuccess: 'Manager assigned (pending activation).',
+    assignExistingMode: 'Existing manager',
+    assignNewMode: 'New manager',
+    assignSelectContact: 'Select manager',
+    assignSelectPlaceholder: 'Choose a manager...',
+    assignNoContacts: 'No managers registered yet.',
   },
   login: {
     title: 'Sign in',

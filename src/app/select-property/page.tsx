@@ -10,7 +10,7 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { AssignManagerModal } from "@/app/select-property/assign-manager-modal";
+import { AssignManagerModal, type AssignableManager } from "@/app/select-property/assign-manager-modal";
 import { CreatePropertyModal } from "@/app/select-property/create-property-modal";
 import { EditPropertyModal } from "@/app/select-property/edit-property-modal";
 import { getDictionary } from "@/lib/i18n";
@@ -81,6 +81,52 @@ async function PropertyList() {
   }
 
   const properties: PropertyRow[] = (data ?? []) as PropertyRow[];
+  const existingManagers: AssignableManager[] = [];
+
+  if (isPlatformAdmin) {
+    const { data: roleRows } = await supabase
+      .from("user_role")
+      .select("user_id, contact_id")
+      .eq("role", "manager")
+      .in("status", ["active", "pending"]);
+
+    const contactIds = Array.from(
+      new Set((roleRows ?? []).map((row) => row.contact_id).filter(Boolean))
+    );
+
+    if (contactIds.length > 0) {
+      const { data: contactRows } = await supabase
+        .from("contact")
+        .select("id, display_name, email")
+        .in("id", contactIds)
+        .eq("is_active", true);
+
+      const contactById = new Map(
+        (contactRows ?? []).map((contact) => [contact.id, contact])
+      );
+      const seenKeys = new Set<string>();
+
+      for (const row of roleRows ?? []) {
+        const contact = contactById.get(row.contact_id);
+        if (!contact) {
+          continue;
+        }
+        const key = row.user_id ?? contact.email?.toLowerCase() ?? contact.id;
+        if (seenKeys.has(key)) {
+          continue;
+        }
+        seenKeys.add(key);
+        existingManagers.push({
+          key,
+          userId: row.user_id,
+          displayName: contact.display_name,
+          email: contact.email,
+        });
+      }
+
+      existingManagers.sort((a, b) => a.displayName.localeCompare(b.displayName));
+    }
+  }
 
   if (properties.length === 0) {
     return (
@@ -112,14 +158,16 @@ async function PropertyList() {
             )}
           </div>
 
-          <div className="flex flex-1 flex-col justify-between gap-4 p-5 text-left">
+          <div className="flex flex-1 flex-col justify-between gap-5 px-6 pb-6 pt-3 text-left">
             <div className="space-y-1">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-foreground" title={property.name}>
-                  {property.name}
-                </h2>
-                <Badge variant="neutral" className="shrink-0">{property.code}</Badge>
+              <div className="flex justify-end">
+                <Badge variant="neutral" className="whitespace-nowrap">
+                  {property.code}
+                </Badge>
               </div>
+              <h2 className="truncate text-lg font-semibold text-foreground" title={property.name}>
+                {property.name}
+              </h2>
               {property.address ? (
                 <p className="truncate text-sm text-muted-foreground" title={property.address}>
                   {property.address}
@@ -151,8 +199,14 @@ async function PropertyList() {
                 <AssignManagerModal
                   propertyId={property.id}
                   propertyName={property.name}
+                  managers={existingManagers}
                   triggerLabel={t.selectProperty.assignButton}
                   title={t.selectProperty.assignTitle}
+                  existingModeLabel={t.selectProperty.assignExistingMode}
+                  newModeLabel={t.selectProperty.assignNewMode}
+                  selectContactLabel={t.selectProperty.assignSelectContact}
+                  selectPlaceholder={t.selectProperty.assignSelectPlaceholder}
+                  noContactsLabel={t.selectProperty.assignNoContacts}
                   fullNameLabel={t.selectProperty.assignFullName}
                   emailLabel={t.selectProperty.assignEmail}
                   submitLabel={t.selectProperty.assignSubmit}
