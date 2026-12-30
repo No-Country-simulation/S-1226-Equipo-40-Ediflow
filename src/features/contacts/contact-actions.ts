@@ -83,9 +83,17 @@ export async function createContactAction(
       contactCode = `C-${String((count ?? 0) + 1).padStart(4, '0')}`;
     }
 
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const { contact, event } = prepareCreateContact({
       property_id: propertyId,
-      actor_id: userData.user.id,
+      actor_id: actorRole?.contact_id ?? userData.user.id,
       code: contactCode,
       type: String(formData.get('type') ?? 'person') as ContactType,
       first_name: String(formData.get('first_name') ?? ''),
@@ -112,6 +120,7 @@ export async function createContactAction(
 
     const eventPayload = buildActivityEvent({
       ...event,
+      actor_id: actorRole?.contact_id ?? inserted.id,
       ref_id: inserted.id,
     });
     const { error: eventError } = await supabase.from('activity_event').insert(eventPayload);
