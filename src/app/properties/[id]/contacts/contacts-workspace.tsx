@@ -7,6 +7,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { ModalTrigger } from '@/components/ui/modal';
@@ -305,15 +306,37 @@ export function ContactsWorkspace({
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {contact.is_active ? (
-                        <DeactivateContactButton
-                          propertyId={propertyId}
-                          contactId={contact.id}
-                          label={commonCopy.deactivate}
-                        />
-                      ) : (
-                        <span className="text-sm text-muted-foreground">—</span>
-                      )}
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <Link
+                          href={`/properties/${propertyId}/user-roles`}
+                          title="User roles"
+                          aria-label="User roles"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                        >
+                          <svg
+                            className="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z" />
+                            <path d="M9.5 12l1.8 1.8 3.7-3.8" />
+                          </svg>
+                        </Link>
+                        {contact.is_active ? (
+                          <DeactivateContactButton
+                            propertyId={propertyId}
+                            contactId={contact.id}
+                            label={commonCopy.deactivate}
+                          />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">—</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

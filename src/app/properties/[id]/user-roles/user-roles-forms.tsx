@@ -51,14 +51,15 @@ export function GrantAccessForm({
   const needsUnit = role !== 'manager' && role !== 'staff';
 
   return (
-    <Card className="p-4">
-      <form action={formAction} className="space-y-3">
+    <Card className="p-5">
+      <form action={formAction} className="space-y-4">
         <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
-        <div className="grid gap-2.5 sm:grid-cols-3">
+
+        <div className="space-y-3">
           <select
             name="contact_id"
             required
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            className="h-10 w-full rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           >
             <option value="">{copy.contactPlaceholder}</option>
             {contacts.map((c) => (
@@ -67,45 +68,49 @@ export function GrantAccessForm({
               </option>
             ))}
           </select>
-          <select
-            name="role"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
-          >
-            {(['resident', 'owner', 'tenant', 'staff', 'manager'] as const).map((r) => (
-              <option key={r} value={r}>
-                {roleLabels[r] ?? r}
-              </option>
-            ))}
-          </select>
-          {needsUnit ? (
+
+          <div className="grid gap-3 sm:grid-cols-2">
             <select
-              name="unit_id"
-              required
-              className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+              name="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="h-10 w-full rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
             >
-              <option value="">{copy.unitPlaceholder}</option>
-              {units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.label}
+              {(['resident', 'owner', 'tenant', 'staff', 'manager'] as const).map((r) => (
+                <option key={r} value={r}>
+                  {roleLabels[r] ?? r}
                 </option>
               ))}
             </select>
-          ) : (
-            <div className="flex items-center rounded-lg border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground">
-              {copy.entireProperty}
-            </div>
-          )}
+            {needsUnit ? (
+              <select
+                name="unit_id"
+                required
+                className="h-10 w-full rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
+              >
+                <option value="">{copy.unitPlaceholder}</option>
+                {units.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="flex h-10 items-center rounded-lg border border-dashed border-border bg-surface-subtle px-3 text-xs text-muted-foreground">
+                {copy.entireProperty}
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <p className="text-xs text-muted-foreground">
             {state.status !== 'idle' ? state.message : ''}
           </p>
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-medium text-background disabled:opacity-60"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
           >
             {isPending ? savingLabel : copy.submit}
           </button>
