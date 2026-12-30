@@ -5,7 +5,7 @@
  */
 
 import { GUEST_PASS_STATUS, GUEST_PASS_TYPE, type GuestPassStatus, type GuestPassType } from '@/lib/constants/guests';
-import type { SystemRole } from '@/lib/constants/roles';
+import type { UserRoleType } from '@/lib/constants/roles';
 
 export interface QrEntryCheckInput {
   passPropertyId: string;
@@ -118,6 +118,6 @@ export function validateManualEntryInput(input: ManualEntryInput): {
  * @param role - Actor system role.
  * @returns True only for manager and staff.
  */
-export function canRecordEntry(role: SystemRole): boolean {
+export function canRecordEntry(role: UserRoleType): boolean {
   return role === 'manager' || role === 'staff';
 }
