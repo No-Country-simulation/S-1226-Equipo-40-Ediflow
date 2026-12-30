@@ -155,44 +155,63 @@ export function UserRoleActions({ propertyId, userRoleId, status, copy }: UserRo
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-wrap justify-end gap-1.5">
+      <div className="flex items-center justify-end gap-1.5">
         {status === 'pending' ? (
           <button
             type="button"
             disabled={isPending}
+            title={copy.activate}
+            aria-label={copy.activate}
             onClick={() => runTransition('active')}
-            className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-card text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
           >
-            {copy.activate}
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
           </button>
         ) : null}
         {status === 'active' ? (
           <button
             type="button"
             disabled={isPending}
+            title={copy.suspend}
+            aria-label={copy.suspend}
             onClick={() => runTransition('suspended')}
-            className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-60"
           >
-            {copy.suspend}
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
           </button>
         ) : null}
         {status === 'suspended' ? (
           <button
             type="button"
             disabled={isPending}
+            title={copy.restore}
+            aria-label={copy.restore}
             onClick={() => runTransition('active')}
-            className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-card text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
           >
-            {copy.restore}
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
           </button>
         ) : null}
         <button
           type="button"
           disabled={isPending}
+          title={copy.revoke}
+          aria-label={copy.revoke}
           onClick={() => runTransition('revoked')}
-          className="rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground disabled:opacity-60"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-card text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-60"
         >
-          {copy.revoke}
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m15 9-6 6" />
+          </svg>
         </button>
       </div>
       {error ? <span className="text-[11px] text-muted-foreground">{error}</span> : null}

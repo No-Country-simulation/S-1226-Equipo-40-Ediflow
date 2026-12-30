@@ -15,6 +15,7 @@ import type { Dictionary } from '@/lib/i18n';
 import {
   CreateContactForm,
   DeactivateContactButton,
+  EditContactForm,
   EndRelationshipButton,
   StartRelationshipForm,
 } from './contacts-forms';
@@ -22,8 +23,14 @@ import {
 export interface ContactListItem {
   id: string;
   code: string;
+  first_name?: string | null;
+  last_name?: string | null;
   display_name: string;
   type: string;
+  doc_type?: string | null;
+  doc_num?: string | null;
+  phone?: string | null;
+  email?: string | null;
   is_active: boolean;
   roles: string[];
 }
@@ -306,7 +313,20 @@ export function ContactsWorkspace({
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <ModalTrigger
+                          triggerLabel="✎"
+                          title={contact.display_name}
+                          variant="secondary"
+                          maxWidthClass="max-w-xl"
+                        >
+                          <EditContactForm
+                            propertyId={propertyId}
+                            contact={contact}
+                            copy={formsCopy.contact}
+                            savingLabel={commonCopy.saving}
+                          />
+                        </ModalTrigger>
                         <Link
                           href={`/properties/${propertyId}/user-roles?contactId=${encodeURIComponent(contact.id)}`}
                           title="User roles"

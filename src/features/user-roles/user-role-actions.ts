@@ -130,10 +130,18 @@ export async function grantAccessAction(
       };
     }
 
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const eventPayload = buildActivityEvent({
       property_id: propertyId,
       unit_id: unitId,
-      actor_id: userData.user.id,
+      actor_id: actorRole?.contact_id ?? contactId,
       event_type: ACTIVITY_EVENT.ACCESS_GRANTED,
       ref_type: 'user_role',
       ref_id: inserted.id,
@@ -216,10 +224,18 @@ export async function transitionUserRoleStatusAction(
         ? ACTIVITY_EVENT.ACCESS_RESTORED
         : STATUS_TO_EVENT[nextStatus];
 
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const eventPayload = buildActivityEvent({
       property_id: propertyId,
       unit_id: target.unit_id,
-      actor_id: userData.user.id,
+      actor_id: actorRole?.contact_id ?? null,
       event_type: eventType,
       ref_type: 'user_role',
       ref_id: target.id,

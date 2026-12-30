@@ -142,6 +142,66 @@ export async function createContactAction(
 }
 
 /**
+ * Updates basic fields of an existing contact.
+ * @param propertyId - Target property id.
+ * @param contactId - Target contact id.
+ * @param _prevState - Previous action state.
+ * @param formData - Submitted form fields.
+ * @returns Updated action state.
+ */
+export async function updateContactAction(
+  propertyId: string,
+  contactId: string,
+  _prevState: ContactActionState,
+  formData: FormData,
+): Promise<ContactActionState> {
+  try {
+    const firstName = String(formData.get('first_name') ?? '').trim();
+    const lastName = String(formData.get('last_name') ?? '').trim() || null;
+    const displayName =
+      String(formData.get('display_name') ?? '').trim() ||
+      [firstName, lastName].filter(Boolean).join(' ');
+    const type = String(formData.get('type') ?? 'person') as ContactType;
+    const docType = String(formData.get('doc_type') ?? '').trim() || null;
+    const docNum = String(formData.get('doc_num') ?? '').trim() || null;
+    const phone = String(formData.get('phone') ?? '').trim() || null;
+    const email = String(formData.get('email') ?? '').trim() || null;
+
+    if (!displayName) {
+      return { status: 'error', message: 'El nombre es obligatorio.' };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from('contact')
+      .update({
+        type,
+        first_name: firstName,
+        last_name: lastName,
+        display_name: displayName,
+        doc_type: docType,
+        doc_num: docNum,
+        phone,
+        email,
+      })
+      .eq('id', contactId)
+      .eq('property_id', propertyId);
+
+    if (error) {
+      return { status: 'error', message: error.message };
+    }
+
+    revalidatePath('/properties', 'layout');
+    return { status: 'success', message: 'Contacto actualizado.' };
+  } catch (err) {
+    return {
+      status: 'error',
+      message: err instanceof Error ? err.message : 'No se pudo actualizar el contacto.',
+    };
+  }
+}
+
+/**
  * Soft-deactivates a contact if it has no active relationships (BR-13).
  * @param propertyId - Target property id.
  * @param contactId - Target contact id.
@@ -217,10 +277,19 @@ export async function startRelationshipAction(
       return { status: 'error', message: 'Debes seleccionar una unidad para este rol.' };
     }
 
+    const contactId = String(formData.get('contact_id') ?? '').trim();
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const { relationship, event } = prepareStartRelationship({
       property_id: propertyId,
-      actor_id: userData.user.id,
-      contact_id: String(formData.get('contact_id') ?? '').trim(),
+      actor_id: actorRole?.contact_id ?? contactId,
+      contact_id: contactId,
       ref_type: refType,
       ref_id: refId,
       role,
@@ -308,10 +377,18 @@ export async function endRelationshipAction(
       return { status: 'error', message: error.message };
     }
 
+    const { data: actorRole } = await supabase
+      .from('user_role')
+      .select('contact_id')
+      .eq('property_id', propertyId)
+      .eq('user_id', userData.user.id)
+      .limit(1)
+      .maybeSingle();
+
     const eventPayload = buildActivityEvent({
       property_id: propertyId,
       unit_id: target.ref_type === 'private_unit' ? target.ref_id : null,
-      actor_id: userData.user.id,
+      actor_id: actorRole?.contact_id ?? null,
       event_type: ACTIVITY_EVENT.RELATIONSHIP_ENDED,
       ref_type: 'contact_relationship',
       ref_id: target.id,

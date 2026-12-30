@@ -74,6 +74,162 @@ export async function createLocationAction(
 }
 
 /**
+ * Updates name, code, and optional location_id for a private unit.
+ * @param propertyId - Target property id.
+ * @param unitId - Target private_unit id.
+ * @param _prevState - Previous action state.
+ * @param formData - Submitted form fields (name, optional code, location_id).
+ * @returns Updated action state.
+ */
+export async function updatePrivateUnitAction(
+  propertyId: string,
+  unitId: string,
+  _prevState: StructureActionState,
+  formData: FormData,
+): Promise<StructureActionState> {
+  try {
+    const rawLocation = String(formData.get('location_id') ?? '').trim();
+    const name = String(formData.get('name') ?? '').trim();
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
+
+    const validated = validateSpaceInput({
+      property_id: propertyId,
+      code,
+      name,
+      location_id: rawLocation || null,
+    });
+
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from('private_unit')
+      .update({
+        code: validated.code,
+        name: validated.name,
+        location_id: validated.location_id ?? null,
+      })
+      .eq('id', unitId)
+      .eq('property_id', propertyId);
+
+    if (error) {
+      return { status: 'error', message: error.message };
+    }
+
+    revalidatePath('/properties', 'layout');
+    return { status: 'success', message: 'Unidad actualizada.' };
+  } catch (err) {
+    return {
+      status: 'error',
+      message: err instanceof Error ? err.message : 'No se pudo actualizar la unidad.',
+    };
+  }
+}
+
+/**
+ * Updates name, code, and optional parent_id for a location.
+ * @param propertyId - Target property id.
+ * @param locationId - Target location id.
+ * @param _prevState - Previous action state.
+ * @param formData - Submitted form fields (name, optional code, parent_id).
+ * @returns Updated action state.
+ */
+export async function updateLocationAction(
+  propertyId: string,
+  locationId: string,
+  _prevState: StructureActionState,
+  formData: FormData,
+): Promise<StructureActionState> {
+  try {
+    const rawParent = String(formData.get('parent_id') ?? '').trim();
+    const name = String(formData.get('name') ?? '').trim();
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
+
+    const validated = validateLocationInput({
+      property_id: propertyId,
+      code,
+      name,
+      parent_id: rawParent || null,
+    });
+
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from('location')
+      .update({
+        code: validated.code,
+        name: validated.name,
+        parent_id: validated.parent_id ?? null,
+      })
+      .eq('id', locationId)
+      .eq('property_id', propertyId);
+
+    if (error) {
+      return { status: 'error', message: error.message };
+    }
+
+    revalidatePath('/properties', 'layout');
+    return { status: 'success', message: 'Ubicación actualizada.' };
+  } catch (err) {
+    return {
+      status: 'error',
+      message: err instanceof Error ? err.message : 'No se pudo actualizar la ubicación.',
+    };
+  }
+}
+
+/**
+ * Updates name, code, and optional location_id for a common area.
+ * @param propertyId - Target property id.
+ * @param areaId - Target common_area id.
+ * @param _prevState - Previous action state.
+ * @param formData - Submitted form fields (name, optional code, location_id).
+ * @returns Updated action state.
+ */
+export async function updateCommonAreaAction(
+  propertyId: string,
+  areaId: string,
+  _prevState: StructureActionState,
+  formData: FormData,
+): Promise<StructureActionState> {
+  try {
+    const rawLocation = String(formData.get('location_id') ?? '').trim();
+    const name = String(formData.get('name') ?? '').trim();
+    const rawCode = String(formData.get('code') ?? '').trim();
+    const code = rawCode ? slugifyCode(rawCode) : slugifyCode(name);
+
+    const validated = validateSpaceInput({
+      property_id: propertyId,
+      code,
+      name,
+      location_id: rawLocation || null,
+    });
+
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from('common_area')
+      .update({
+        code: validated.code,
+        name: validated.name,
+        location_id: validated.location_id ?? null,
+      })
+      .eq('id', areaId)
+      .eq('property_id', propertyId);
+
+    if (error) {
+      return { status: 'error', message: error.message };
+    }
+
+    revalidatePath('/properties', 'layout');
+    return { status: 'success', message: 'Área común actualizada.' };
+  } catch (err) {
+    return {
+      status: 'error',
+      message: err instanceof Error ? err.message : 'No se pudo actualizar el área común.',
+    };
+  }
+}
+
+/**
  * Creates a private unit for a property.
  * @param propertyId - Target property id.
  * @param _prevState - Previous action state.
