@@ -96,7 +96,10 @@ async function PropertyList() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {properties.map((property) => (
-        <Card key={property.id} className="flex flex-col overflow-hidden p-0">
+        <div
+          key={property.id}
+          className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-card transition-colors"
+        >
           <div className="relative">
             {property.image_url ? (
               <img
@@ -107,16 +110,16 @@ async function PropertyList() {
             ) : (
               <BuildingPlaceholder />
             )}
-            <div className="absolute right-3 top-3">
-              <Badge variant="neutral">{property.code}</Badge>
-            </div>
           </div>
 
-          <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+          <div className="flex flex-1 flex-col justify-between gap-4 p-5 text-left">
             <div className="space-y-1">
-              <h2 className="truncate text-lg font-semibold text-foreground" title={property.name}>
-                {property.name}
-              </h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-foreground" title={property.name}>
+                  {property.name}
+                </h2>
+                <Badge variant="neutral" className="shrink-0">{property.code}</Badge>
+              </div>
               {property.address ? (
                 <p className="truncate text-sm text-muted-foreground" title={property.address}>
                   {property.address}
@@ -124,7 +127,7 @@ async function PropertyList() {
               ) : null}
             </div>
 
-            <div className="flex items-center gap-2 whitespace-nowrap">
+            <div className="flex w-full items-center gap-2">
               <Link
                 href={`/properties/${property.code}`}
                 className="inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
@@ -159,7 +162,7 @@ async function PropertyList() {
               ) : null}
             </div>
           </div>
-        </Card>
+        </div>
       ))}
     </div>
   );
@@ -171,6 +174,7 @@ async function PropertyList() {
  * @returns The rendered selection page.
  */
 async function SelectPropertyContent() {
+  await connection();
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   const supabase = await createClient();
