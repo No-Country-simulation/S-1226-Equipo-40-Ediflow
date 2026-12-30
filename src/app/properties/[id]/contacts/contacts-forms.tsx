@@ -36,6 +36,10 @@ interface CreateContactFormProps {
  * @param props - Property id and localized copy.
  * @returns Rendered contact creation form.
  */
+function toTitleCase(value: string): string {
+  return value.replace(/\S+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+}
+
 export function CreateContactForm({ propertyId, copy, savingLabel }: CreateContactFormProps) {
   const boundAction = createContactAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
@@ -44,7 +48,7 @@ export function CreateContactForm({ propertyId, copy, savingLabel }: CreateConta
   const [type, setType] = useState<'person' | 'company'>('person');
   const [generatedCode] = useState(() => `C-${Date.now().toString(36).toUpperCase()}`);
 
-  const displayName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
+  const displayName = toTitleCase([firstName.trim(), lastName.trim()].filter(Boolean).join(' '));
 
   return (
     <Card className="p-5">
@@ -65,7 +69,7 @@ export function CreateContactForm({ propertyId, copy, savingLabel }: CreateConta
             name="first_name"
             placeholder={copy.firstNamePlaceholder}
             value={firstName}
-            onChange={(event) => setFirstName(event.target.value)}
+            onChange={(event) => setFirstName(toTitleCase(event.target.value))}
             required
             className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
@@ -73,7 +77,7 @@ export function CreateContactForm({ propertyId, copy, savingLabel }: CreateConta
             name="last_name"
             placeholder={copy.lastNamePlaceholder}
             value={lastName}
-            onChange={(event) => setLastName(event.target.value)}
+            onChange={(event) => setLastName(toTitleCase(event.target.value))}
             className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </div>
