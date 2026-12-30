@@ -6,7 +6,9 @@
  * Outputs: Interactive forms invoking Server Actions with inline feedback.
  */
 
-import { useActionState, useTransition } from 'react';
+import { useActionState, useState, useTransition } from 'react';
+import { uploadPropertyImage } from '@/app/select-property/property-image-upload';
+import { createClient } from '@/lib/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
@@ -27,22 +29,52 @@ interface PropertyInfoFormProps {
     code: string;
     name: string;
     address: string | null;
+    image_url?: string | null;
   };
   copy: Dictionary['forms']['property'];
   savingLabel: string;
+  imageLabel: string;
+  imageHint: string;
 }
 
 /**
- * Form to edit property code, name, and address.
+ * Form to edit property code, name, address, and optional building image.
  * @param props - Current property fields and localized copy.
  * @returns Rendered property edit form.
  */
-export function PropertyInfoForm({ property, copy, savingLabel }: PropertyInfoFormProps) {
+export function PropertyInfoForm({
+  property,
+  copy,
+  savingLabel,
+  imageLabel,
+  imageHint,
+}: PropertyInfoFormProps) {
   const boundAction = updatePropertyAction.bind(null, property.id);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
+  const [imageUrl, setImageUrl] = useState(property.image_url ?? '');
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleFileChange = async (file: File | null) => {
+    if (!file) {
+      return;
+    }
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const supabase = createClient();
+      const publicUrl = await uploadPropertyImage(supabase, property.code, file);
+      setImageUrl(publicUrl);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <form action={formAction} className="space-y-4">
+      <input type="hidden" name="image_url" value={imageUrl} />
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
           <span className="font-medium text-foreground">{copy.code}</span>
@@ -71,16 +103,29 @@ export function PropertyInfoForm({ property, copy, savingLabel }: PropertyInfoFo
           className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
         />
       </label>
+      <div className="space-y-1 text-sm">
+        <label htmlFor={`settings-image-${property.id}`} className="block font-medium text-foreground">
+          {imageLabel}
+        </label>
+        <input
+          id={`settings-image-${property.id}`}
+          type="file"
+          accept="image/*"
+          onChange={(event) => handleFileChange(event.target.files?.[0] ?? null)}
+          className="block w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-xs text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary-soft file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-primary-soft-foreground"
+        />
+        <p className="text-xs text-muted-foreground">{uploadError ?? imageHint}</p>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <p className="text-xs text-muted-foreground">
           {state.status !== 'idle' ? state.message : ''}
         </p>
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || uploading}
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
-          {isPending ? savingLabel : copy.submit}
+          {isPending || uploading ? savingLabel : copy.submit}
         </button>
       </div>
     </form>
