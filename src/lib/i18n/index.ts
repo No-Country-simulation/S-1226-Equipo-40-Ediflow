@@ -223,6 +223,12 @@ export interface Dictionary {
     editSuccess: string;
     imageLabel: string;
     imageHint: string;
+    assignButton: string;
+    assignTitle: string;
+    assignFullName: string;
+    assignEmail: string;
+    assignSubmit: string;
+    assignSuccess: string;
   };
   login: {
     title: string;
@@ -554,6 +560,12 @@ const es: Dictionary = {
     editSuccess: 'Propiedad actualizada.',
     imageLabel: 'Imagen del edificio (opcional)',
     imageHint: 'PNG, JPG o WEBP. Si no subes una imagen se mostrará el placeholder.',
+    assignButton: 'Asignar',
+    assignTitle: 'Asignar manager',
+    assignFullName: 'Nombre completo',
+    assignEmail: 'Correo electrónico',
+    assignSubmit: 'Asignar manager',
+    assignSuccess: 'Manager asignado (pendiente de activación).',
   },
   login: {
     title: 'Iniciar sesión',
@@ -915,6 +927,12 @@ const en: Dictionary = {
     editSuccess: 'Property updated.',
     imageLabel: 'Building image (optional)',
     imageHint: 'PNG, JPG, or WEBP. A placeholder is shown if omitted.',
+    assignButton: 'Assign',
+    assignTitle: 'Assign manager',
+    assignFullName: 'Full name',
+    assignEmail: 'Email',
+    assignSubmit: 'Assign manager',
+    assignSuccess: 'Manager assigned (pending activation).',
   },
   login: {
     title: 'Sign in',

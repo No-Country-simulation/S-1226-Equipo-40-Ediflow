@@ -10,6 +10,7 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { AssignManagerModal } from "@/app/select-property/assign-manager-modal";
 import { CreatePropertyModal } from "@/app/select-property/create-property-modal";
 import { EditPropertyModal } from "@/app/select-property/edit-property-modal";
 import { getDictionary } from "@/lib/i18n";
@@ -51,11 +52,16 @@ async function PropertyList() {
   const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("property")
-    .select("id, code, name, address, image_url")
-    .eq("is_active", true)
-    .order("name", { ascending: true });
+  const [{ data, error }, adminRes] = await Promise.all([
+    supabase
+      .from("property")
+      .select("id, code, name, address, image_url")
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+    supabase.rpc("is_platform_admin"),
+  ]);
+
+  const isPlatformAdmin = adminRes.data === true;
 
   if (error) {
     return (
@@ -111,7 +117,7 @@ async function PropertyList() {
               <Badge variant="neutral">{property.code}</Badge>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/properties/${property.code}`}
                 className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
@@ -131,6 +137,19 @@ async function PropertyList() {
                 savingLabel={t.common.saving}
                 successLabel={t.selectProperty.editSuccess}
               />
+              {isPlatformAdmin ? (
+                <AssignManagerModal
+                  propertyId={property.id}
+                  propertyName={property.name}
+                  triggerLabel={t.selectProperty.assignButton}
+                  title={t.selectProperty.assignTitle}
+                  fullNameLabel={t.selectProperty.assignFullName}
+                  emailLabel={t.selectProperty.assignEmail}
+                  submitLabel={t.selectProperty.assignSubmit}
+                  savingLabel={t.common.saving}
+                  successLabel={t.selectProperty.assignSuccess}
+                />
+              ) : null}
             </div>
           </div>
         </Card>
@@ -147,6 +166,9 @@ async function PropertyList() {
 async function SelectPropertyContent() {
   const locale = await getServerLocale();
   const t = getDictionary(locale);
+  const supabase = await createClient();
+  const { data: isAdminData } = await supabase.rpc("is_platform_admin");
+  const isPlatformAdmin = isAdminData === true;
 
   return (
     <>
@@ -154,18 +176,20 @@ async function SelectPropertyContent() {
         title={t.selectProperty.title}
         description={t.selectProperty.subtitle}
         action={
-          <CreatePropertyModal
-            triggerLabel={t.selectProperty.createButton}
-            title={t.selectProperty.createTitle}
-            codeLabel={t.forms.property.code}
-            nameLabel={t.forms.property.name}
-            addressLabel={t.forms.property.address}
-            imageLabel={t.selectProperty.imageLabel}
-            imageHint={t.selectProperty.imageHint}
-            submitLabel={t.selectProperty.createSubmit}
-            savingLabel={t.common.saving}
-            successLabel={t.selectProperty.createSuccess}
-          />
+          isPlatformAdmin ? (
+            <CreatePropertyModal
+              triggerLabel={t.selectProperty.createButton}
+              title={t.selectProperty.createTitle}
+              codeLabel={t.forms.property.code}
+              nameLabel={t.forms.property.name}
+              addressLabel={t.forms.property.address}
+              imageLabel={t.selectProperty.imageLabel}
+              imageHint={t.selectProperty.imageHint}
+              submitLabel={t.selectProperty.createSubmit}
+              savingLabel={t.common.saving}
+              successLabel={t.selectProperty.createSuccess}
+            />
+          ) : undefined
         }
       />
 
