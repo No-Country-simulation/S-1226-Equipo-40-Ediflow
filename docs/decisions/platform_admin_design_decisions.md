@@ -49,3 +49,8 @@ El modelo de `trunk` vincula cada `contact` y cada `user_role` a un único `prop
 * **Agregar `admin` global a `user_role`:** obligaría a permitir `property_id = NULL` y `contact_id = NULL`, alterando restricciones y políticas RLS existentes.
 * **Cascada de `manager`s:** agrega jerarquías innecesarias a `user_role` y complica todas las políticas RLS.
 * **Compartir `contact` entre propiedades:** rompería el aislamiento por `property_id` y obligaría a reescribir el modelo y RLS de `trunk`.
+
+## 4. Pendiente de implementar (próximo paso)
+
+* **Invitación y creación automática de logins (Supabase Auth):** actualmente, asignar un `manager` u otorgar un `user_role` crea el registro en estado `pending`, pero **no envía correos de invitación ni crea la cuenta en `auth.users`**.
+* **Para el MVP:** los usuarios con login se crean manualmente en el Dashboard de Supabase (`Authentication → Users`) y su `UID` se vincula en `public.user_role` o `public.platform_admin`.
