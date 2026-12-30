@@ -39,70 +39,102 @@ interface CreateContactFormProps {
 export function CreateContactForm({ propertyId, copy, savingLabel }: CreateContactFormProps) {
   const boundAction = createContactAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [type, setType] = useState<'person' | 'company'>('person');
+  const [generatedCode] = useState(() => `C-${Date.now().toString(36).toUpperCase()}`);
+
+  const displayName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
 
   return (
-    <Card className="p-4">
-      <form action={formAction} className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
-        <div className="grid gap-2.5 sm:grid-cols-4">
-          <input
-            name="code"
-            placeholder={copy.codePlaceholder}
-            required
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
-          />
+    <Card className="p-5">
+      <form action={formAction} className="space-y-4">
+        <input type="hidden" name="code" value={generatedCode} />
+        <input type="hidden" name="display_name" value={displayName} />
+
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
+          <span className="rounded-md bg-surface-subtle px-2 py-0.5 font-mono text-xs text-muted-foreground">
+            {generatedCode}
+          </span>
+        </div>
+
+        {/* Row 1: first and last name */}
+        <div className="grid gap-3 sm:grid-cols-2">
           <input
             name="first_name"
             placeholder={copy.firstNamePlaceholder}
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
             required
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
           <input
-            name="display_name"
-            placeholder={copy.displayNamePlaceholder}
-            required
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            name="last_name"
+            placeholder={copy.lastNamePlaceholder}
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
+        </div>
+
+        {displayName ? (
+          <p className="rounded-lg bg-surface-subtle px-3 py-1.5 text-xs text-muted-foreground">
+            {displayName}
+          </p>
+        ) : null}
+
+        {/* Row 2: type, document type, and document number */}
+        <div className="grid gap-3 sm:grid-cols-3">
           <select
             name="type"
-            defaultValue="person"
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            value={type}
+            onChange={(event) => setType(event.target.value === 'company' ? 'company' : 'person')}
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           >
             <option value="person">{copy.person}</option>
             <option value="company">{copy.company}</option>
           </select>
-        </div>
-        <div className="grid gap-2.5 sm:grid-cols-4">
-          <input
-            name="last_name"
-            placeholder={copy.lastNamePlaceholder}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
-          />
+          <select
+            name="doc_type"
+            defaultValue="national_id"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
+          >
+            <option value="national_id">DNI / ID</option>
+            <option value="passport">Passport</option>
+            <option value="tax_id">RUC / NIT</option>
+            <option value="other">Other</option>
+          </select>
           <input
             name="doc_num"
             placeholder={copy.docNumPlaceholder}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
+        </div>
+
+        {/* Row 3: phone and email */}
+        <div className="grid gap-3 sm:grid-cols-2">
           <input
             name="phone"
             placeholder={copy.phonePlaceholder}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
           <input
             name="email"
             type="email"
             placeholder={copy.emailPlaceholder}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-foreground"
+            className="h-10 rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <p className="text-xs text-muted-foreground">
             {state.status !== 'idle' ? state.message : ''}
           </p>
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-medium text-background disabled:opacity-60"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
           >
             {isPending ? savingLabel : copy.submit}
           </button>
