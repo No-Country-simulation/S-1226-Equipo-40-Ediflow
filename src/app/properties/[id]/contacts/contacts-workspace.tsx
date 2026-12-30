@@ -308,7 +308,7 @@ export function ContactsWorkspace({
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center justify-end gap-2">
                         <Link
-                          href={`/properties/${propertyId}/user-roles`}
+                          href={`/properties/${propertyId}/user-roles?contactId=${encodeURIComponent(contact.id)}`}
                           title="User roles"
                           aria-label="User roles"
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground"

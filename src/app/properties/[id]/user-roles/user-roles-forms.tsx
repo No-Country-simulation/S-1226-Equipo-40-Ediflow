@@ -30,6 +30,7 @@ interface GrantAccessFormProps {
   copy: Dictionary['forms']['grantAccess'];
   roleLabels: Record<string, string>;
   savingLabel: string;
+  defaultContactId?: string;
 }
 
 /**
@@ -44,6 +45,7 @@ export function GrantAccessForm({
   copy,
   roleLabels,
   savingLabel,
+  defaultContactId = '',
 }: GrantAccessFormProps) {
   const boundAction = grantAccessAction.bind(null, propertyId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE);
@@ -59,6 +61,7 @@ export function GrantAccessForm({
           <select
             name="contact_id"
             required
+            defaultValue={defaultContactId}
             className="h-10 w-full rounded-lg border border-border bg-surface-card px-3 text-sm text-foreground outline-none focus:border-primary"
           >
             <option value="">{copy.contactPlaceholder}</option>
