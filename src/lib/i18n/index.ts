@@ -223,6 +223,17 @@ export interface Dictionary {
     editSuccess: string;
     imageLabel: string;
     imageHint: string;
+    assignButton: string;
+    assignTitle: string;
+    assignFullName: string;
+    assignEmail: string;
+    assignSubmit: string;
+    assignSuccess: string;
+    assignExistingMode: string;
+    assignNewMode: string;
+    assignSelectContact: string;
+    assignSelectPlaceholder: string;
+    assignNoContacts: string;
   };
   login: {
     title: string;
@@ -532,9 +543,9 @@ const es: Dictionary = {
     demoNote: 'Vista previa de la base visual del proyecto.',
   },
   selectProperty: {
-    title: 'Seleccionar propiedad y unidad',
+    title: 'Seleccionar propiedad',
     subtitle:
-      'Elige el edificio o condominio y, si corresponde, la unidad privada para ver su información y actividad.',
+      'Elige el edificio o condominio para ver su información y actividad.',
     loading: 'Cargando propiedades...',
     errorTitle: 'No se pudieron cargar las propiedades',
     errorDescription:
@@ -554,6 +565,17 @@ const es: Dictionary = {
     editSuccess: 'Propiedad actualizada.',
     imageLabel: 'Imagen del edificio (opcional)',
     imageHint: 'PNG, JPG o WEBP. Si no subes una imagen se mostrará el placeholder.',
+    assignButton: 'Asignar',
+    assignTitle: 'Asignar manager',
+    assignFullName: 'Nombre completo',
+    assignEmail: 'Correo electrónico',
+    assignSubmit: 'Asignar manager',
+    assignSuccess: 'Manager asignado (pendiente de activación).',
+    assignExistingMode: 'Manager existente',
+    assignNewMode: 'Nuevo manager',
+    assignSelectContact: 'Seleccionar manager',
+    assignSelectPlaceholder: 'Elige un manager...',
+    assignNoContacts: 'Aún no hay managers registrados.',
   },
   login: {
     title: 'Iniciar sesión',
@@ -893,9 +915,9 @@ const en: Dictionary = {
     demoNote: 'Preview of the project visual foundation.',
   },
   selectProperty: {
-    title: 'Select property and unit',
+    title: 'Select property',
     subtitle:
-      'Choose a building or condominium and, when applicable, a private unit to view its information and activity.',
+      'Choose a building or condominium to view its information and activity.',
     loading: 'Loading properties...',
     errorTitle: 'Could not load properties',
     errorDescription:
@@ -915,6 +937,17 @@ const en: Dictionary = {
     editSuccess: 'Property updated.',
     imageLabel: 'Building image (optional)',
     imageHint: 'PNG, JPG, or WEBP. A placeholder is shown if omitted.',
+    assignButton: 'Assign',
+    assignTitle: 'Assign manager',
+    assignFullName: 'Full name',
+    assignEmail: 'Email',
+    assignSubmit: 'Assign manager',
+    assignSuccess: 'Manager assigned (pending activation).',
+    assignExistingMode: 'Existing manager',
+    assignNewMode: 'New manager',
+    assignSelectContact: 'Select manager',
+    assignSelectPlaceholder: 'Choose a manager...',
+    assignNoContacts: 'No managers registered yet.',
   },
   login: {
     title: 'Sign in',

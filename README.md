@@ -29,7 +29,7 @@ Instead of growing this file, detailed guides live in dedicated documents:
 * **Setup & installation:** *(pending — `docs/setup.md`)*
 * **Project brief:** [docs/project-brief.md](docs/project-brief.md)
 * **Agent & team rules:** [AGENTS.md](AGENTS.md)
-* **Design decisions:** [docs/decisions/core_foundation_design_decisions.md](docs/decisions/core_foundation_design_decisions.md)
+* **Design decisions:** [docs/decisions/core_foundation_design_decisions.md](docs/decisions/core_foundation_design_decisions.md) · [docs/decisions/platform_admin_design_decisions.md](docs/decisions/platform_admin_design_decisions.md) *(proposed)*
 * **Module spec template:** [docs/templates/module-spec-template.md](docs/templates/module-spec-template.md)
 * **Contributing guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
@@ -44,9 +44,9 @@ Instead of growing this file, detailed guides live in dedicated documents:
 
 ## Next Steps
 
-1. Add setup guide (`docs/setup.md`) and initial database migrations.
-2. Implement authentication and session refresh (`src/proxy.ts`).
-3. Build core modules (`properties`, `units`, `contacts`, `user-roles`).
+1. **User invitation & login provisioning (Supabase Auth):** Automate creating Auth accounts and linking `user_id` on `user_role` when granting access (`FL-02`). Currently, `user_role` records can be granted/requested in the UI, but **automatic email invitations are not implemented yet** — for the MVP, create demo logins manually in Supabase Dashboard (`Authentication → Users`) and link their `UID` to `public.user_role` / `public.platform_admin`.
+2. Add setup guide (`docs/setup.md`) and update `docs/data-model/` with `platform_admin` and `property.image_url`.
+3. Continue operational modules (`deliveries`, `reservations`, `requests`, `moves`).
 4. Add screenshots and demo assets to `docs/assets/`.
 
 ---

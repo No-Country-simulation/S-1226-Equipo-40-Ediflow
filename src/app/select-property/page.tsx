@@ -10,6 +10,7 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { AssignManagerModal, type AssignableManager } from "@/app/select-property/assign-manager-modal";
 import { CreatePropertyModal } from "@/app/select-property/create-property-modal";
 import { EditPropertyModal } from "@/app/select-property/edit-property-modal";
 import { getDictionary } from "@/lib/i18n";
@@ -51,11 +52,16 @@ async function PropertyList() {
   const t = getDictionary(locale);
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("property")
-    .select("id, code, name, address, image_url")
-    .eq("is_active", true)
-    .order("name", { ascending: true });
+  const [{ data, error }, adminRes] = await Promise.all([
+    supabase
+      .from("property")
+      .select("id, code, name, address, image_url")
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+    supabase.rpc("is_platform_admin"),
+  ]);
+
+  const isPlatformAdmin = adminRes.data === true;
 
   if (error) {
     return (
@@ -75,6 +81,52 @@ async function PropertyList() {
   }
 
   const properties: PropertyRow[] = (data ?? []) as PropertyRow[];
+  const existingManagers: AssignableManager[] = [];
+
+  if (isPlatformAdmin) {
+    const { data: roleRows } = await supabase
+      .from("user_role")
+      .select("user_id, contact_id")
+      .eq("role", "manager")
+      .in("status", ["active", "pending"]);
+
+    const contactIds = Array.from(
+      new Set((roleRows ?? []).map((row) => row.contact_id).filter(Boolean))
+    );
+
+    if (contactIds.length > 0) {
+      const { data: contactRows } = await supabase
+        .from("contact")
+        .select("id, display_name, email")
+        .in("id", contactIds)
+        .eq("is_active", true);
+
+      const contactById = new Map(
+        (contactRows ?? []).map((contact) => [contact.id, contact])
+      );
+      const seenKeys = new Set<string>();
+
+      for (const row of roleRows ?? []) {
+        const contact = contactById.get(row.contact_id);
+        if (!contact) {
+          continue;
+        }
+        const key = row.user_id ?? contact.email?.toLowerCase() ?? contact.id;
+        if (seenKeys.has(key)) {
+          continue;
+        }
+        seenKeys.add(key);
+        existingManagers.push({
+          key,
+          userId: row.user_id,
+          displayName: contact.display_name,
+          email: contact.email,
+        });
+      }
+
+      existingManagers.sort((a, b) => a.displayName.localeCompare(b.displayName));
+    }
+  }
 
   if (properties.length === 0) {
     return (
@@ -90,31 +142,43 @@ async function PropertyList() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {properties.map((property) => (
-        <Card key={property.id} className="overflow-hidden p-0">
-          {property.image_url ? (
-            <img
-              src={property.image_url}
-              alt={property.name}
-              className="h-36 w-full border-b border-border object-cover"
-            />
-          ) : (
-            <BuildingPlaceholder />
-          )}
-          <div className="space-y-4 p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="text-lg font-semibold text-foreground">{property.name}</h2>
-                {property.address ? (
-                  <p className="text-sm text-muted-foreground">{property.address}</p>
-                ) : null}
+        <div
+          key={property.id}
+          className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-card transition-colors"
+        >
+          <div className="relative">
+            {property.image_url ? (
+              <img
+                src={property.image_url}
+                alt={property.name}
+                className="h-40 w-full border-b border-border object-cover"
+              />
+            ) : (
+              <BuildingPlaceholder />
+            )}
+          </div>
+
+          <div className="flex flex-1 flex-col justify-between gap-5 px-6 pb-6 pt-3 text-left">
+            <div className="space-y-1">
+              <div className="flex justify-end">
+                <Badge variant="neutral" className="whitespace-nowrap">
+                  {property.code}
+                </Badge>
               </div>
-              <Badge variant="neutral">{property.code}</Badge>
+              <h2 className="truncate text-lg font-semibold text-foreground" title={property.name}>
+                {property.name}
+              </h2>
+              {property.address ? (
+                <p className="truncate text-sm text-muted-foreground" title={property.address}>
+                  {property.address}
+                </p>
+              ) : null}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center gap-2">
               <Link
                 href={`/properties/${property.code}`}
-                className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+                className="inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               >
                 {t.selectProperty.overview}
               </Link>
@@ -131,9 +195,28 @@ async function PropertyList() {
                 savingLabel={t.common.saving}
                 successLabel={t.selectProperty.editSuccess}
               />
+              {isPlatformAdmin ? (
+                <AssignManagerModal
+                  propertyId={property.id}
+                  propertyName={property.name}
+                  managers={existingManagers}
+                  triggerLabel={t.selectProperty.assignButton}
+                  title={t.selectProperty.assignTitle}
+                  existingModeLabel={t.selectProperty.assignExistingMode}
+                  newModeLabel={t.selectProperty.assignNewMode}
+                  selectContactLabel={t.selectProperty.assignSelectContact}
+                  selectPlaceholder={t.selectProperty.assignSelectPlaceholder}
+                  noContactsLabel={t.selectProperty.assignNoContacts}
+                  fullNameLabel={t.selectProperty.assignFullName}
+                  emailLabel={t.selectProperty.assignEmail}
+                  submitLabel={t.selectProperty.assignSubmit}
+                  savingLabel={t.common.saving}
+                  successLabel={t.selectProperty.assignSuccess}
+                />
+              ) : null}
             </div>
           </div>
-        </Card>
+        </div>
       ))}
     </div>
   );
@@ -145,8 +228,12 @@ async function PropertyList() {
  * @returns The rendered selection page.
  */
 async function SelectPropertyContent() {
+  await connection();
   const locale = await getServerLocale();
   const t = getDictionary(locale);
+  const supabase = await createClient();
+  const { data: isAdminData } = await supabase.rpc("is_platform_admin");
+  const isPlatformAdmin = isAdminData === true;
 
   return (
     <>
@@ -154,18 +241,20 @@ async function SelectPropertyContent() {
         title={t.selectProperty.title}
         description={t.selectProperty.subtitle}
         action={
-          <CreatePropertyModal
-            triggerLabel={t.selectProperty.createButton}
-            title={t.selectProperty.createTitle}
-            codeLabel={t.forms.property.code}
-            nameLabel={t.forms.property.name}
-            addressLabel={t.forms.property.address}
-            imageLabel={t.selectProperty.imageLabel}
-            imageHint={t.selectProperty.imageHint}
-            submitLabel={t.selectProperty.createSubmit}
-            savingLabel={t.common.saving}
-            successLabel={t.selectProperty.createSuccess}
-          />
+          isPlatformAdmin ? (
+            <CreatePropertyModal
+              triggerLabel={t.selectProperty.createButton}
+              title={t.selectProperty.createTitle}
+              codeLabel={t.forms.property.code}
+              nameLabel={t.forms.property.name}
+              addressLabel={t.forms.property.address}
+              imageLabel={t.selectProperty.imageLabel}
+              imageHint={t.selectProperty.imageHint}
+              submitLabel={t.selectProperty.createSubmit}
+              savingLabel={t.common.saving}
+              successLabel={t.selectProperty.createSuccess}
+            />
+          ) : undefined
         }
       />
 
