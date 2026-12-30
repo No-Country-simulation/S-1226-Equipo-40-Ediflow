@@ -1,7 +1,7 @@
 /**
  * Purpose: Property selection screen (SCR-01) displaying real properties allowed by RLS.
  * Inputs: Authenticated Supabase session cookies and default locale dictionary.
- * Outputs: List of accessible properties with links to trunk modules, plus sign-out action.
+ * Outputs: Grid of accessible property cards (building image or placeholder, Overview, and Edit modal) plus create-property modal.
  */
 
 import { Suspense } from "react";
@@ -10,7 +10,8 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { SignOutButton } from "@/components/ui/sign-out-button";
+import { CreatePropertyModal } from "@/app/select-property/create-property-modal";
+import { EditPropertyModal } from "@/app/select-property/edit-property-modal";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,28 @@ interface PropertyRow {
   code: string;
   name: string;
   address: string | null;
+  image_url: string | null;
+}
+
+function BuildingPlaceholder() {
+  return (
+    <div className="flex h-36 w-full items-center justify-center border-b border-border bg-surface-subtle text-muted-foreground">
+      <svg
+        className="h-12 w-12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 21h18" />
+        <path d="M5 21V7l7-4 7 4v14" />
+        <path d="M9 9h1M14 9h1M9 13h1M14 13h1M9 21v-4h6v4" />
+      </svg>
+    </div>
+  );
 }
 
 async function PropertyList() {
@@ -30,7 +53,7 @@ async function PropertyList() {
 
   const { data, error } = await supabase
     .from("property")
-    .select("id, code, name, address")
+    .select("id, code, name, address, image_url")
     .eq("is_active", true)
     .order("name", { ascending: true });
 
@@ -51,7 +74,7 @@ async function PropertyList() {
     );
   }
 
-  const properties: PropertyRow[] = data ?? [];
+  const properties: PropertyRow[] = (data ?? []) as PropertyRow[];
 
   if (properties.length === 0) {
     return (
@@ -65,17 +88,19 @@ async function PropertyList() {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {properties.map((property) => {
-        const sections = [
-          { href: `/properties/${property.code}/settings`, label: t.nav.settings },
-          { href: `/properties/${property.code}/locations`, label: t.nav.locations },
-          { href: `/properties/${property.code}/contacts`, label: t.nav.contacts },
-          { href: `/properties/${property.code}/user-roles`, label: t.nav.userRoles },
-        ];
-
-        return (
-          <Card key={property.id} className="space-y-4 p-5">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {properties.map((property) => (
+        <Card key={property.id} className="overflow-hidden p-0">
+          {property.image_url ? (
+            <img
+              src={property.image_url}
+              alt={property.name}
+              className="h-36 w-full border-b border-border object-cover"
+            />
+          ) : (
+            <BuildingPlaceholder />
+          )}
+          <div className="space-y-4 p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold text-foreground">{property.name}</h2>
@@ -86,20 +111,30 @@ async function PropertyList() {
               <Badge variant="neutral">{property.code}</Badge>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {sections.map((section) => (
-                <Link
-                  key={section.href}
-                  href={section.href}
-                  className="rounded-lg border border-border bg-surface-card px-3 py-2 text-center text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary-soft-foreground"
-                >
-                  {section.label}
-                </Link>
-              ))}
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/properties/${property.code}`}
+                className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+              >
+                {t.selectProperty.overview}
+              </Link>
+              <EditPropertyModal
+                property={property}
+                triggerLabel={t.selectProperty.edit}
+                title={t.selectProperty.editTitle}
+                codeLabel={t.forms.property.code}
+                nameLabel={t.forms.property.name}
+                addressLabel={t.forms.property.address}
+                imageLabel={t.selectProperty.imageLabel}
+                imageHint={t.selectProperty.imageHint}
+                submitLabel={t.selectProperty.editSubmit}
+                savingLabel={t.common.saving}
+                successLabel={t.selectProperty.editSuccess}
+              />
             </div>
-          </Card>
-        );
-      })}
+          </div>
+        </Card>
+      ))}
     </div>
   );
 }
@@ -118,7 +153,20 @@ async function SelectPropertyContent() {
       <PageHeader
         title={t.selectProperty.title}
         description={t.selectProperty.subtitle}
-        action={<SignOutButton />}
+        action={
+          <CreatePropertyModal
+            triggerLabel={t.selectProperty.createButton}
+            title={t.selectProperty.createTitle}
+            codeLabel={t.forms.property.code}
+            nameLabel={t.forms.property.name}
+            addressLabel={t.forms.property.address}
+            imageLabel={t.selectProperty.imageLabel}
+            imageHint={t.selectProperty.imageHint}
+            submitLabel={t.selectProperty.createSubmit}
+            savingLabel={t.common.saving}
+            successLabel={t.selectProperty.createSuccess}
+          />
+        }
       />
 
       <Suspense

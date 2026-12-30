@@ -94,6 +94,8 @@ async function SettingsContent({ params }: PropertySettingsPageProps) {
               property={property}
               copy={t.forms.property}
               savingLabel={t.common.saving}
+              imageLabel={t.selectProperty.imageLabel}
+              imageHint={t.selectProperty.imageHint}
             />
           </Card>
         </section>

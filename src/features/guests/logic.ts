@@ -14,7 +14,7 @@ import {
   type GuestPassStatus,
   type GuestPassType,
 } from '@/lib/constants/guests';
-import type { SystemRole } from '@/lib/constants/roles';
+import type { UserRoleType } from '@/lib/constants/roles';
 
 export interface PhysicalDescriptionInput {
   gender: GuestGender;
@@ -40,14 +40,14 @@ export interface GuestPassValidationResult {
 }
 
 export interface CreatePermissionContext {
-  role: SystemRole;
+  role: UserRoleType;
   isUnitRented: boolean;
   ownerUseRented: boolean;
   isGuestRegRestricted: boolean;
 }
 
 export interface CancelPermissionContext {
-  role: SystemRole;
+  role: UserRoleType;
   actorContactId: string;
   passRegBy: string;
   passStatus: GuestPassStatus;

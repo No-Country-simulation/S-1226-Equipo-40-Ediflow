@@ -48,14 +48,28 @@ export async function updatePropertyAction(
       address: String(formData.get('address') ?? ''),
     });
 
+    const rawImageUrl = formData.get('image_url');
+    const imageUrl = typeof rawImageUrl === 'string' && rawImageUrl.trim() ? rawImageUrl.trim() : null;
+
     const supabase = await createClient();
+    const updatePayload: {
+      code: string;
+      name: string;
+      address: string | null;
+      image_url?: string | null;
+    } = {
+      code: validated.code,
+      name: validated.name,
+      address: validated.address,
+    };
+
+    if (imageUrl !== null) {
+      updatePayload.image_url = imageUrl;
+    }
+
     const { error } = await supabase
       .from('property')
-      .update({
-        code: validated.code,
-        name: validated.name,
-        address: validated.address,
-      })
+      .update(updatePayload)
       .eq('id', propertyId);
 
     if (error) {

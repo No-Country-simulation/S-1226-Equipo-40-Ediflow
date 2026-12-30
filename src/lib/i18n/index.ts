@@ -212,6 +212,17 @@ export interface Dictionary {
     emptyTitle: string;
     emptyDescription: string;
     quickLinksTitle: string;
+    overview: string;
+    edit: string;
+    createButton: string;
+    createTitle: string;
+    createSubmit: string;
+    createSuccess: string;
+    editTitle: string;
+    editSubmit: string;
+    editSuccess: string;
+    imageLabel: string;
+    imageHint: string;
   };
   login: {
     title: string;
@@ -532,6 +543,17 @@ const es: Dictionary = {
     emptyDescription:
       'Tu usuario aún no tiene propiedades activas asignadas en user_role.',
     quickLinksTitle: 'Explorar secciones de la propiedad',
+    overview: 'Resumen',
+    edit: 'Editar',
+    createButton: 'Crear propiedad',
+    createTitle: 'Nueva propiedad',
+    createSubmit: 'Crear',
+    createSuccess: 'Propiedad creada.',
+    editTitle: 'Editar propiedad',
+    editSubmit: 'Guardar cambios',
+    editSuccess: 'Propiedad actualizada.',
+    imageLabel: 'Imagen del edificio (opcional)',
+    imageHint: 'PNG, JPG o WEBP. Si no subes una imagen se mostrará el placeholder.',
   },
   login: {
     title: 'Iniciar sesión',
@@ -882,6 +904,17 @@ const en: Dictionary = {
     emptyDescription:
       'Your user does not have active properties assigned in user_role yet.',
     quickLinksTitle: 'Explore property sections',
+    overview: 'Overview',
+    edit: 'Edit',
+    createButton: 'Create property',
+    createTitle: 'New property',
+    createSubmit: 'Create',
+    createSuccess: 'Property created.',
+    editTitle: 'Edit property',
+    editSubmit: 'Save changes',
+    editSuccess: 'Property updated.',
+    imageLabel: 'Building image (optional)',
+    imageHint: 'PNG, JPG, or WEBP. A placeholder is shown if omitted.',
   },
   login: {
     title: 'Sign in',
