@@ -74,10 +74,19 @@ export async function createContactAction(
       }
     }
 
+    let contactCode = String(formData.get('code') ?? '').trim();
+    if (!contactCode) {
+      const { count } = await supabase
+        .from('contact')
+        .select('id', { count: 'exact', head: true })
+        .eq('property_id', propertyId);
+      contactCode = `C-${String((count ?? 0) + 1).padStart(4, '0')}`;
+    }
+
     const { contact, event } = prepareCreateContact({
       property_id: propertyId,
       actor_id: userData.user.id,
-      code: String(formData.get('code') ?? ''),
+      code: contactCode,
       type: String(formData.get('type') ?? 'person') as ContactType,
       first_name: String(formData.get('first_name') ?? ''),
       last_name: String(formData.get('last_name') ?? '') || null,

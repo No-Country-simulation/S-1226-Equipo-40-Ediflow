@@ -46,22 +46,16 @@ export function CreateContactForm({ propertyId, copy, savingLabel }: CreateConta
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [type, setType] = useState<'person' | 'company'>('person');
-  const [generatedCode] = useState(() => `C-${Date.now().toString(36).toUpperCase()}`);
 
   const displayName = toTitleCase([firstName.trim(), lastName.trim()].filter(Boolean).join(' '));
 
   return (
     <Card className="p-5">
       <form action={formAction} className="space-y-4">
-        <input type="hidden" name="code" value={generatedCode} />
+        <input type="hidden" name="code" value="" />
         <input type="hidden" name="display_name" value={displayName} />
 
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
-          <span className="rounded-md bg-surface-subtle px-2 py-0.5 font-mono text-xs text-muted-foreground">
-            {generatedCode}
-          </span>
-        </div>
+        <h3 className="text-sm font-semibold text-foreground">{copy.heading}</h3>
 
         {/* Row 1: first and last name */}
         <div className="grid gap-3 sm:grid-cols-2">
