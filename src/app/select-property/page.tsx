@@ -104,26 +104,29 @@ async function PropertyList() {
       const contactById = new Map(
         (contactRows ?? []).map((contact) => [contact.id, contact])
       );
-      const seenKeys = new Set<string>();
+      const managersByKey = new Map<string, AssignableManager>();
 
       for (const row of roleRows ?? []) {
         const contact = contactById.get(row.contact_id);
         if (!contact) {
           continue;
         }
-        const key = row.user_id ?? contact.email?.toLowerCase() ?? contact.id;
-        if (seenKeys.has(key)) {
-          continue;
+        const key = contact.email?.toLowerCase() ?? row.user_id ?? contact.id;
+        const existing = managersByKey.get(key);
+        if (!existing) {
+          managersByKey.set(key, {
+            key,
+            userId: row.user_id,
+            displayName: contact.display_name,
+            email: contact.email,
+          });
+        } else if (!existing.userId && row.user_id) {
+          // Prefer the entry that already has a linked Supabase Auth user_id.
+          existing.userId = row.user_id;
         }
-        seenKeys.add(key);
-        existingManagers.push({
-          key,
-          userId: row.user_id,
-          displayName: contact.display_name,
-          email: contact.email,
-        });
       }
 
+      existingManagers.push(...managersByKey.values());
       existingManagers.sort((a, b) => a.displayName.localeCompare(b.displayName));
     }
   }

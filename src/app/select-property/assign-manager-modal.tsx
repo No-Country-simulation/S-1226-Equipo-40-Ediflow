@@ -113,10 +113,12 @@ export function AssignManagerModal({
       }
 
       if (!contactId) {
+        const contactCode = `MGR-${Date.now().toString(36).toUpperCase()}`;
         const { data: createdContact, error: contactError } = await supabase
           .from('contact')
           .insert({
             property_id: propertyId,
+            code: contactCode,
             type: 'person',
             first_name: targetName,
             display_name: targetName,
