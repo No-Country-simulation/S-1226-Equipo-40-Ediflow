@@ -11,7 +11,12 @@ import { createClient } from '@/lib/supabase/server';
 import { ENTRY_TYPE } from '@/lib/constants/entries';
 import type { GuestPassStatus, GuestPassType } from '@/lib/constants/guests';
 import type { UserRoleType } from '@/lib/constants/roles';
-import { canRecordEntry, evaluateQrEntry, type QrEntryCheckResult } from '@/features/entries/logic';
+import {
+  canRecordEntry,
+  evaluateQrEntry,
+  validateManualEntryInput,
+  type QrEntryCheckResult,
+} from '@/features/entries/logic';
 
 export interface ValidatedQrPassSummary {
   passId: string;
@@ -303,5 +308,92 @@ export async function recordCheckOutAction(
   });
 
   revalidatePath(`/properties`, 'layout');
+  return { ok: true };
+}
+
+export interface CreateManualEntryPayload {
+  unitId: string;
+  guestId: string;
+  apprBy: string;
+  docNum?: string;
+  inAt?: string;
+  inAtEdited?: boolean;
+  note?: string;
+}
+
+/**
+ * Records a manual entry exception (no QR or failed/used QR) with required appr_by and rec_by.
+ * @param propertyId - Property UUID.
+ * @param payload - Unit, guest contact, approving contact, and optional note.
+ * @returns Success flag and optional error codes.
+ */
+export async function createManualEntryAction(
+  propertyId: string,
+  payload: CreateManualEntryPayload
+): Promise<{ ok: boolean; errors?: string[] }> {
+  const supabase = await createClient();
+  const actor = await getActorRole(supabase, propertyId);
+  if (!actor || !canRecordEntry(actor.role)) {
+    return { ok: false, errors: ['unauthorized'] };
+  }
+
+  const validation = validateManualEntryInput({
+    unitId: payload.unitId,
+    guestId: payload.guestId,
+    apprBy: payload.apprBy,
+    recBy: actor.contactId,
+  });
+
+  if (!validation.valid) {
+    return { ok: false, errors: validation.errors };
+  }
+
+  // Reconcile guest doc_num on contact when provided during manual check-in.
+  const trimmedDoc = payload.docNum?.trim();
+  if (trimmedDoc) {
+    await supabase
+      .from('contact')
+      .update({ doc_num: trimmedDoc })
+      .eq('id', payload.guestId)
+      .eq('property_id', propertyId);
+  }
+
+  const inAtIso = payload.inAt ? new Date(payload.inAt).toISOString() : new Date().toISOString();
+
+  const { data: entry, error } = await supabase
+    .from('entry_log')
+    .insert({
+      property_id: propertyId,
+      unit_id: payload.unitId,
+      guest_id: payload.guestId,
+      pass_id: null,
+      entry_type: ENTRY_TYPE.MANUAL,
+      in_at: inAtIso,
+      appr_by: payload.apprBy,
+      rec_by: actor.contactId,
+      note: payload.note?.trim() || null,
+    })
+    .select('id')
+    .single();
+
+  if (error || !entry) {
+    return { ok: false, errors: [error?.message ?? 'record_error'] };
+  }
+
+  await supabase.from('activity_event').insert({
+    property_id: propertyId,
+    unit_id: payload.unitId,
+    ref_type: 'entry_log',
+    ref_id: entry.id,
+    event_type: payload.inAtEdited ? 'entry_manual_in_at_edited' : 'entry_manual_recorded',
+    actor_id: actor.contactId,
+    detail: {
+      entry_type: ENTRY_TYPE.MANUAL,
+      in_at_edited: Boolean(payload.inAtEdited),
+      in_at: inAtIso,
+    },
+  });
+
+  revalidatePath('/properties', 'layout');
   return { ok: true };
 }

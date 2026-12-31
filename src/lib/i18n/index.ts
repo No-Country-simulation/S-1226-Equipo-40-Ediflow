@@ -328,6 +328,20 @@ export interface Dictionary {
     checkOutButton: string;
     checkingOut: string;
     entryTypes: Record<string, string>;
+    manualForm: {
+      heading: string;
+      unitLabel: string;
+      guestLabel: string;
+      docNumLabel: string;
+      docNumPlaceholder: string;
+      approverLabel: string;
+      inAtLabel: string;
+      noteLabel: string;
+      notePlaceholder: string;
+      submit: string;
+      submitting: string;
+      error: string;
+    };
     scanner: {
       startCamera: string;
       stopCamera: string;
@@ -766,6 +780,20 @@ const es: Dictionary = {
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
+    },
+    manualForm: {
+      heading: 'Registrar ingreso manual de excepción',
+      unitLabel: 'Unidad',
+      guestLabel: 'Invitado',
+      docNumLabel: 'Documento (opcional)',
+      docNumPlaceholder: 'Número de documento',
+      approverLabel: 'Aprobado por',
+      inAtLabel: 'Fecha y hora de entrada',
+      noteLabel: 'Nota (opcional)',
+      notePlaceholder: 'Ej. Sin QR / QR vencido',
+      submit: 'Registrar ingreso',
+      submitting: 'Registrando...',
+      error: 'No se pudo registrar el ingreso manual.',
     },
     scanner: {
       startCamera: 'Activar cámara',
@@ -1214,6 +1242,20 @@ const en: Dictionary = {
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
+    },
+    manualForm: {
+      heading: 'Record manual entry exception',
+      unitLabel: 'Unit',
+      guestLabel: 'Guest',
+      docNumLabel: 'Document (optional)',
+      docNumPlaceholder: 'Document number',
+      approverLabel: 'Approved by',
+      inAtLabel: 'Check-in date and time',
+      noteLabel: 'Note (optional)',
+      notePlaceholder: 'E.g. No QR / Expired QR',
+      submit: 'Record entry',
+      submitting: 'Recording...',
+      error: 'Could not record the manual entry.',
     },
     scanner: {
       startCamera: 'Start camera',
