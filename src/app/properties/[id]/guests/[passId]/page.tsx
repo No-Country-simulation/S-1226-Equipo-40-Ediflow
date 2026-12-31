@@ -14,6 +14,7 @@ import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { getGuestPassById } from '@/features/guests/queries';
 import { GuestPassQr } from '@/features/guests/components/guest-pass-qr';
+import { CancelPassButton } from '@/features/guests/components/cancel-pass-button';
 
 interface GuestPassDetailPageProps {
   params: Promise<{ id: string; passId: string }>;
@@ -54,9 +55,20 @@ async function GuestPassDetailContent({ params }: GuestPassDetailPageProps) {
             <p className="text-xs uppercase text-muted-foreground">{dict.guests.guestColumn}</p>
             <p className="text-lg font-semibold text-foreground">{pass.guestName}</p>
           </div>
-          <span className="inline-flex rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-foreground">
-            {dict.guests.statuses[pass.status] ?? pass.status}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-foreground">
+              {dict.guests.statuses[pass.status] ?? pass.status}
+            </span>
+            {pass.status === 'active' ? (
+              <CancelPassButton
+                propertyId={propertyRes.data.id}
+                passId={pass.id}
+                label={dict.guests.cancelPassButton}
+                cancellingLabel={dict.guests.cancelPassButton}
+                errorLabel={dict.guests.loadError}
+              />
+            ) : null}
+          </div>
         </div>
 
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">

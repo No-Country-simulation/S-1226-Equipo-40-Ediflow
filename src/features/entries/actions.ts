@@ -214,16 +214,75 @@ export async function confirmQrEntryAction(
   });
 
   if (!check.allowed) {
+    // BR-03 / DEC-04: persist lazy expiration when an active pass is validated after valid_to.
+    if (check.reason === 'pass_expired' && check.nextPassStatus !== row.status) {
+      await supabase
+        .from('guest_pass')
+        .update({ status: check.nextPassStatus })
+        .eq('id', row.id)
+        .eq('property_id', propertyId);
+      revalidatePath(`/properties/${propertyId}/guests`);
+    }
     return { ok: false, reason: check.reason };
   }
 
-  // Reconcile missing doc_num on the contact record when provided at reception.
+  // BR-05 / AC-04: reconcile missing doc_num at reception; reuse existing contact if duplicate.
+  let resolvedGuestId = row.guest_id;
   if (!guestHasDocNum && trimmedDoc) {
-    await supabase
+    const { data: existingContact } = await supabase
       .from('contact')
-      .update({ doc_num: trimmedDoc })
-      .eq('id', row.guest_id)
-      .eq('property_id', propertyId);
+      .select('id')
+      .eq('property_id', propertyId)
+      .eq('doc_num', trimmedDoc)
+      .neq('id', row.guest_id)
+      .limit(1)
+      .maybeSingle();
+
+    if (existingContact?.id) {
+      resolvedGuestId = existingContact.id;
+
+      const { data: existingRel } = await supabase
+        .from('contact_relationship')
+        .select('id')
+        .eq('property_id', propertyId)
+        .eq('contact_id', resolvedGuestId)
+        .eq('ref_type', 'private_unit')
+        .eq('ref_id', row.unit_id)
+        .eq('role', 'guest')
+        .limit(1)
+        .maybeSingle();
+
+      if (!existingRel) {
+        await supabase.from('contact_relationship').insert({
+          property_id: propertyId,
+          contact_id: resolvedGuestId,
+          ref_type: 'private_unit',
+          ref_id: row.unit_id,
+          role: 'guest',
+          valid_from: new Date().toISOString().slice(0, 10),
+          is_active: true,
+        });
+      }
+
+      await supabase
+        .from('guest_pass')
+        .update({ guest_id: resolvedGuestId })
+        .eq('id', row.id)
+        .eq('property_id', propertyId);
+
+      // Deactivate the temporary contact without hard delete.
+      await supabase
+        .from('contact')
+        .update({ is_active: false })
+        .eq('id', row.guest_id)
+        .eq('property_id', propertyId);
+    } else {
+      await supabase
+        .from('contact')
+        .update({ doc_num: trimmedDoc })
+        .eq('id', row.guest_id)
+        .eq('property_id', propertyId);
+    }
   }
 
   const { data: entry, error: entryError } = await supabase
@@ -231,7 +290,7 @@ export async function confirmQrEntryAction(
     .insert({
       property_id: propertyId,
       unit_id: row.unit_id,
-      guest_id: row.guest_id,
+      guest_id: resolvedGuestId,
       pass_id: row.id,
       entry_type: ENTRY_TYPE.QR,
       appr_by: row.reg_by,
@@ -258,9 +317,9 @@ export async function confirmQrEntryAction(
     unit_id: row.unit_id,
     ref_type: 'entry_log',
     ref_id: entry.id,
-    event_type: 'entry_qr_checked_in',
+    event_type: 'entry_recorded',
     actor_id: actor.contactId,
-    detail: { pass_id: row.id, next_pass_status: check.nextPassStatus },
+    detail: { entry_type: ENTRY_TYPE.QR, pass_id: row.id, next_pass_status: check.nextPassStatus },
   });
 
   revalidatePath(`/properties/${propertyId}/entries`);
