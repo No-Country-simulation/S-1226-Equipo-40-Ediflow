@@ -290,6 +290,20 @@ export interface Dictionary {
       validFromLabel: string;
       validToLabel: string;
       physicalDescHeading: string;
+      showPhysicalDesc: string;
+      hidePhysicalDesc: string;
+      companionPlaceholder: string;
+      addCompanion: string;
+      removeCompanion: string;
+      companionsLockedHint: string;
+      genderLabel: string;
+      ageRangeLabel: string;
+      heightRangeLabel: string;
+      buildLabel: string;
+      genders: Record<string, string>;
+      ageRanges: Record<string, string>;
+      heightRanges: Record<string, string>;
+      builds: Record<string, string>;
       submit: string;
     };
   };
@@ -311,6 +325,8 @@ export interface Dictionary {
     recorderColumn: string;
     noteColumn: string;
     insideStatus: string;
+    checkOutButton: string;
+    checkingOut: string;
     entryTypes: Record<string, string>;
     scanner: {
       startCamera: string;
@@ -690,6 +706,40 @@ const es: Dictionary = {
       validFromLabel: 'Válido desde',
       validToLabel: 'Válido hasta',
       physicalDescHeading: 'Descripción física (obligatoria si no hay documento)',
+      showPhysicalDesc: 'Mostrar descripción física',
+      hidePhysicalDesc: 'Ocultar descripción física',
+      companionPlaceholder: 'Nombre del acompañante',
+      addCompanion: 'Agregar',
+      removeCompanion: 'Quitar',
+      companionsLockedHint: 'Aumenta el máximo de personas a más de 1 para agregar acompañantes.',
+      genderLabel: 'Género',
+      ageRangeLabel: 'Rango de edad',
+      heightRangeLabel: 'Estatura',
+      buildLabel: 'Complexión',
+      genders: {
+        male: 'Masculino',
+        female: 'Femenino',
+        other: 'Otro',
+        unspecified: 'Sin especificar',
+      },
+      ageRanges: {
+        under_18: 'Menor de 18',
+        '18_25': '18 a 25',
+        '26_35': '26 a 35',
+        '36_50': '36 a 50',
+        '51_65': '51 a 65',
+        over_65: 'Mayor de 65',
+      },
+      heightRanges: {
+        short: 'Baja',
+        medium: 'Media',
+        tall: 'Alta',
+      },
+      builds: {
+        slim: 'Delgada',
+        average: 'Media',
+        heavy: 'Robusta',
+      },
       submit: 'Emitir pase',
     },
   },
@@ -711,6 +761,8 @@ const es: Dictionary = {
     recorderColumn: 'Registrado por',
     noteColumn: 'Nota',
     insideStatus: 'En el edificio',
+    checkOutButton: 'Registrar salida',
+    checkingOut: 'Registrando...',
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
@@ -1102,6 +1154,40 @@ const en: Dictionary = {
       validFromLabel: 'Valid from',
       validToLabel: 'Valid to',
       physicalDescHeading: 'Physical description (required if document is absent)',
+      showPhysicalDesc: 'Show physical description',
+      hidePhysicalDesc: 'Hide physical description',
+      companionPlaceholder: 'Companion name',
+      addCompanion: 'Add',
+      removeCompanion: 'Remove',
+      companionsLockedHint: 'Increase max guests above 1 to add companions.',
+      genderLabel: 'Gender',
+      ageRangeLabel: 'Age range',
+      heightRangeLabel: 'Height',
+      buildLabel: 'Build',
+      genders: {
+        male: 'Male',
+        female: 'Female',
+        other: 'Other',
+        unspecified: 'Unspecified',
+      },
+      ageRanges: {
+        under_18: 'Under 18',
+        '18_25': '18 to 25',
+        '26_35': '26 to 35',
+        '36_50': '36 to 50',
+        '51_65': '51 to 65',
+        over_65: 'Over 65',
+      },
+      heightRanges: {
+        short: 'Short',
+        medium: 'Medium',
+        tall: 'Tall',
+      },
+      builds: {
+        slim: 'Slim',
+        average: 'Average',
+        heavy: 'Heavy',
+      },
       submit: 'Issue pass',
     },
   },
@@ -1123,6 +1209,8 @@ const en: Dictionary = {
     recorderColumn: 'Recorded by',
     noteColumn: 'Note',
     insideStatus: 'Inside',
+    checkOutButton: 'Check out',
+    checkingOut: 'Recording...',
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',

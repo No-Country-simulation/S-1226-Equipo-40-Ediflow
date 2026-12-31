@@ -262,3 +262,46 @@ export async function confirmQrEntryAction(
   revalidatePath(`/properties/${propertyId}/guests`);
   return { ok: true };
 }
+
+/**
+ * Records a guest check-out timestamp on an existing entry_log row.
+ * Does not modify the associated guest_pass status.
+ * @param propertyId - Property UUID.
+ * @param entryId - entry_log UUID.
+ * @returns Success flag or error reason.
+ */
+export async function recordCheckOutAction(
+  propertyId: string,
+  entryId: string
+): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const actor = await getActorRole(supabase, propertyId);
+  if (!actor || !canRecordEntry(actor.role)) {
+    return { ok: false };
+  }
+
+  const { data: updated, error } = await supabase
+    .from('entry_log')
+    .update({ out_at: new Date().toISOString() })
+    .eq('id', entryId)
+    .eq('property_id', propertyId)
+    .is('out_at', null)
+    .select('id, unit_id')
+    .maybeSingle();
+
+  if (error || !updated) {
+    return { ok: false };
+  }
+
+  await supabase.from('activity_event').insert({
+    property_id: propertyId,
+    unit_id: updated.unit_id,
+    ref_type: 'entry_log',
+    ref_id: updated.id,
+    event_type: 'entry_checked_out',
+    actor_id: actor.contactId,
+  });
+
+  revalidatePath(`/properties`, 'layout');
+  return { ok: true };
+}

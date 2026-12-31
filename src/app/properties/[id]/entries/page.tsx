@@ -12,6 +12,7 @@ import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { listEntryLogs } from '@/features/entries/queries';
+import { CheckOutButton } from '@/features/entries/components/check-out-button';
 
 interface EntriesPageProps {
   params: Promise<{ id: string }>;
@@ -94,7 +95,19 @@ async function EntriesContent({ params }: EntriesPageProps) {
                     {new Date(entry.inAt).toLocaleString()}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {entry.outAt ? new Date(entry.outAt).toLocaleString() : dict.entries.insideStatus}
+                    {entry.outAt ? (
+                      new Date(entry.outAt).toLocaleString()
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>{dict.entries.insideStatus}</span>
+                        <CheckOutButton
+                          propertyId={propertyId}
+                          entryId={entry.id}
+                          label={dict.entries.checkOutButton}
+                          loadingLabel={dict.entries.checkingOut}
+                        />
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-foreground">{entry.apprByName}</td>
                   <td className="px-4 py-3 text-foreground">{entry.recByName}</td>
