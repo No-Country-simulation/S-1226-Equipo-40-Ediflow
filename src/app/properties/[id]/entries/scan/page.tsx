@@ -1,22 +1,34 @@
 /**
  * Purpose: Provide the responsive reception QR scanner entry point (SCR-02).
- * Inputs: Route param id (property UUID).
- * Outputs: Server-rendered scanner shell page ready for QR camera/manual code integration.
+ * Inputs: Route param id (property code or UUID).
+ * Outputs: Server-rendered scanner page mounting the interactive camera/manual QR scanner.
  */
 
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
+import { QrScannerClient } from '@/features/entries/components/qr-scanner-client';
 
 interface EntriesScanPageProps {
   params: Promise<{ id: string }>;
 }
 
 async function EntriesScanContent({ params }: EntriesScanPageProps) {
-  const { id: propertyId } = await params;
+  await connection();
+  const { id: segment } = await params;
   const locale = await getServerLocale();
   const dict = getDictionary(locale);
+  const supabase = await createClient();
+
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    notFound();
+  }
 
   return (
     <main className="mx-auto max-w-xl space-y-6 p-6">
@@ -26,23 +38,28 @@ async function EntriesScanContent({ params }: EntriesScanPageProps) {
           <p className="mt-1 text-sm text-muted-foreground">{dict.entries.scanSubtitle}</p>
         </div>
         <Link
-          href={`/properties/${propertyId}/entries`}
+          href={`/properties/${segment}/entries`}
           className="text-sm font-medium text-foreground underline hover:opacity-75"
         >
           {dict.common.back}
         </Link>
       </div>
 
-      <section className="rounded-lg border border-dashed border-border bg-surface-card p-8 text-center">
-        <p className="text-sm text-muted-foreground">{dict.common.comingSoon}</p>
-      </section>
+      <QrScannerClient
+        propertyId={propertyRes.data.id}
+        labels={{
+          ...dict.entries.scanner,
+          passTypes: dict.guests.passTypes,
+          statuses: dict.guests.statuses,
+        }}
+      />
     </main>
   );
 }
 
 /**
  * Renders the front desk QR scanner page wrapped in Suspense.
- * @param props - Route params containing the property id.
+ * @param props - Route params containing the property code or UUID.
  * @returns Server-rendered scanner page.
  */
 export default function EntriesScanPage({ params }: EntriesScanPageProps) {

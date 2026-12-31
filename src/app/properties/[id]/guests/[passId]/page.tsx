@@ -13,6 +13,7 @@ import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { getGuestPassById } from '@/features/guests/queries';
+import { GuestPassQr } from '@/features/guests/components/guest-pass-qr';
 
 interface GuestPassDetailPageProps {
   params: Promise<{ id: string; passId: string }>;
@@ -92,12 +93,19 @@ async function GuestPassDetailContent({ params }: GuestPassDetailPageProps) {
           ) : null}
         </dl>
 
-        <div className="rounded-md border border-dashed border-border bg-surface-subtle p-4 text-center">
-          <p className="text-xs uppercase text-muted-foreground">{dict.guests.qrLabel}</p>
-          <p className="mt-1 font-mono text-base font-semibold tracking-wider text-foreground">
-            {pass.qrCode}
-          </p>
-        </div>
+        <GuestPassQr
+          qrCode={pass.qrCode}
+          guestName={pass.guestName}
+          unitName={pass.unitName}
+          labels={{
+            qrLabel: dict.guests.qrLabel,
+            downloadQr: dict.guests.downloadQr,
+            shareQr: dict.guests.shareQr,
+            copyCode: dict.guests.copyCode,
+            codeCopied: dict.guests.codeCopied,
+            shareText: dict.guests.shareText,
+          }}
+        />
       </section>
     </main>
   );

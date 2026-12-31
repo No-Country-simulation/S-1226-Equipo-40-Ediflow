@@ -270,6 +270,11 @@ export interface Dictionary {
     maxGuestsColumn: string;
     detailTitle: string;
     qrLabel: string;
+    downloadQr: string;
+    shareQr: string;
+    copyCode: string;
+    codeCopied: string;
+    shareText: string;
     registeredByLabel: string;
     companionsLabel: string;
     passTypes: Record<string, string>;
@@ -307,6 +312,32 @@ export interface Dictionary {
     noteColumn: string;
     insideStatus: string;
     entryTypes: Record<string, string>;
+    scanner: {
+      startCamera: string;
+      stopCamera: string;
+      cameraError: string;
+      manualLabel: string;
+      manualPlaceholder: string;
+      validateButton: string;
+      validating: string;
+      scanAnother: string;
+      allowedTitle: string;
+      deniedTitle: string;
+      guestLabel: string;
+      unitLabel: string;
+      typeLabel: string;
+      statusLabel: string;
+      validityLabel: string;
+      docNumLabel: string;
+      docNumPlaceholder: string;
+      noteLabel: string;
+      notePlaceholder: string;
+      confirmEntry: string;
+      confirming: string;
+      entryRecorded: string;
+      recordError: string;
+      reasons: Record<string, string>;
+    };
   };
 }
 
@@ -631,6 +662,11 @@ const es: Dictionary = {
     maxGuestsColumn: 'Personas',
     detailTitle: 'Detalle del pase',
     qrLabel: 'Código QR',
+    downloadQr: 'Descargar QR',
+    shareQr: 'Compartir',
+    copyCode: 'Copiar código',
+    codeCopied: '¡Copiado!',
+    shareText: 'Pase de visita Ediflow',
     registeredByLabel: 'Registrado por',
     companionsLabel: 'Acompañantes',
     passTypes: {
@@ -678,6 +714,41 @@ const es: Dictionary = {
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
+    },
+    scanner: {
+      startCamera: 'Activar cámara',
+      stopCamera: 'Detener cámara',
+      cameraError: 'No se pudo acceder a la cámara. Usa el ingreso manual o verifica los permisos HTTPS.',
+      manualLabel: 'Código QR manual',
+      manualPlaceholder: 'Pega o escribe el código del pase',
+      validateButton: 'Validar',
+      validating: 'Validando...',
+      scanAnother: 'Escanear otro',
+      allowedTitle: 'Pase válido',
+      deniedTitle: 'Ingreso no permitido',
+      guestLabel: 'Invitado',
+      unitLabel: 'Unidad',
+      typeLabel: 'Tipo',
+      statusLabel: 'Estado',
+      validityLabel: 'Vigencia',
+      docNumLabel: 'Documento (opcional)',
+      docNumPlaceholder: 'Número de documento',
+      noteLabel: 'Nota de excepción (opcional)',
+      notePlaceholder: 'Ej. Autorizado sin documento',
+      confirmEntry: 'Registrar ingreso',
+      confirming: 'Registrando...',
+      entryRecorded: 'Ingreso registrado correctamente.',
+      recordError: 'No se pudo registrar el ingreso.',
+      reasons: {
+        not_found: 'No se encontró un pase con ese código en esta propiedad.',
+        wrong_property: 'El pase pertenece a otra propiedad.',
+        pass_cancelled: 'El pase fue cancelado.',
+        pass_used: 'El pase de uso único ya fue utilizado.',
+        pass_expired: 'El pase está vencido.',
+        not_yet_valid: 'El pase aún no está vigente.',
+        doc_num_or_note_required: 'El invitado no tiene documento registrado. Ingresa el documento o una nota de excepción.',
+        unauthorized: 'No tienes permisos para registrar ingresos.',
+      },
     },
   },
 };
@@ -1003,6 +1074,11 @@ const en: Dictionary = {
     maxGuestsColumn: 'Guests',
     detailTitle: 'Pass details',
     qrLabel: 'QR code',
+    downloadQr: 'Download QR',
+    shareQr: 'Share',
+    copyCode: 'Copy code',
+    codeCopied: 'Copied!',
+    shareText: 'Ediflow visitor pass',
     registeredByLabel: 'Registered by',
     companionsLabel: 'Companions',
     passTypes: {
@@ -1050,6 +1126,41 @@ const en: Dictionary = {
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
+    },
+    scanner: {
+      startCamera: 'Start camera',
+      stopCamera: 'Stop camera',
+      cameraError: 'Could not access the camera. Use manual input or check HTTPS permissions.',
+      manualLabel: 'Manual QR code',
+      manualPlaceholder: 'Paste or type the pass code',
+      validateButton: 'Validate',
+      validating: 'Validating...',
+      scanAnother: 'Scan another',
+      allowedTitle: 'Valid pass',
+      deniedTitle: 'Entry denied',
+      guestLabel: 'Guest',
+      unitLabel: 'Unit',
+      typeLabel: 'Type',
+      statusLabel: 'Status',
+      validityLabel: 'Validity',
+      docNumLabel: 'Document (optional)',
+      docNumPlaceholder: 'Document number',
+      noteLabel: 'Exception note (optional)',
+      notePlaceholder: 'E.g. Authorized without ID',
+      confirmEntry: 'Check in',
+      confirming: 'Recording...',
+      entryRecorded: 'Entry recorded successfully.',
+      recordError: 'Could not record the entry.',
+      reasons: {
+        not_found: 'No pass found with that code in this property.',
+        wrong_property: 'The pass belongs to another property.',
+        pass_cancelled: 'The pass was cancelled.',
+        pass_used: 'The single-use pass has already been used.',
+        pass_expired: 'The pass has expired.',
+        not_yet_valid: 'The pass is not valid yet.',
+        doc_num_or_note_required: 'The guest has no document on file. Enter the document or an exception note.',
+        unauthorized: 'You do not have permission to record entries.',
+      },
     },
   },
 };
