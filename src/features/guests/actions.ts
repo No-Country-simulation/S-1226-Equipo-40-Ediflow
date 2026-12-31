@@ -11,9 +11,12 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { GUEST_PASS_STATUS, type GuestPassType } from '@/lib/constants/guests';
 import {
+  canCancelGuestPass,
+  canCreateGuestPass,
   validateGuestPassInput,
   type PhysicalDescriptionInput,
 } from '@/features/guests/logic';
+import type { UserRoleType } from '@/lib/constants/roles';
 
 export interface CreateGuestPassPayload {
   unitId: string;
@@ -64,8 +67,43 @@ export async function createGuestPassAction(
     .limit(1)
     .maybeSingle();
 
-  if (!roleRow?.contact_id || roleRow.role === 'staff') {
+  if (!roleRow?.contact_id) {
     return { ok: false, errors: ['unauthorized'] };
+  }
+
+  const actorRole = roleRow.role as UserRoleType;
+
+  const { data: ownerUseConfig } = await supabase
+    .from('property_config')
+    .select('cfg_val')
+    .eq('property_id', propertyId)
+    .eq('cfg_key', 'owner_use_rented')
+    .limit(1)
+    .maybeSingle();
+
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: activeTenant } = await supabase
+    .from('contact_relationship')
+    .select('id, valid_from, valid_to')
+    .eq('property_id', propertyId)
+    .eq('ref_type', 'private_unit')
+    .eq('ref_id', payload.unitId)
+    .eq('role', 'tenant')
+    .lte('valid_from', today)
+    .or(`valid_to.is.null,valid_to.gte.${today}`)
+    .limit(1)
+    .maybeSingle();
+
+  // unit_service table is not yet in the database schema; treat guest_reg as enabled by default.
+  const permission = canCreateGuestPass({
+    role: actorRole,
+    isUnitRented: Boolean(activeTenant),
+    ownerUseRented: ownerUseConfig?.cfg_val === 'true',
+    isGuestRegRestricted: false,
+  });
+
+  if (!permission.allowed) {
+    return { ok: false, errors: [permission.reason ?? 'unauthorized'] };
   }
 
   const validation = validateGuestPassInput({
@@ -144,6 +182,7 @@ export async function createGuestPassAction(
       ref_type: 'private_unit',
       ref_id: payload.unitId,
       role: 'guest',
+      valid_from: today,
       is_active: true,
     });
   }
@@ -176,11 +215,93 @@ export async function createGuestPassAction(
     unit_id: payload.unitId,
     ref_type: 'guest_pass',
     ref_id: pass.id,
-    event_type: 'guest_pass_created',
+    event_type: 'guest_registered',
     actor_id: roleRow.contact_id,
     detail: { pass_type: payload.passType, max_guests: payload.maxGuests },
   });
 
   revalidatePath(`/properties/${propertyId}/guests`);
   return { ok: true, passId: pass.id };
+}
+
+export interface CancelGuestPassResult {
+  ok: boolean;
+  error?: string;
+}
+
+/**
+ * Cancels an active guest_pass without deleting the record (FL-03, BR-07, AC-05).
+ * @param propertyId - Property UUID.
+ * @param passId - guest_pass UUID to cancel.
+ * @returns Object indicating success or error code.
+ */
+export async function cancelGuestPassAction(
+  propertyId: string,
+  passId: string
+): Promise<CancelGuestPassResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { ok: false, error: 'unauthorized' };
+  }
+
+  const { data: roleRow } = await supabase
+    .from('user_role')
+    .select('contact_id, role')
+    .eq('user_id', user.id)
+    .eq('property_id', propertyId)
+    .eq('status', 'active')
+    .limit(1)
+    .maybeSingle();
+
+  if (!roleRow?.contact_id) {
+    return { ok: false, error: 'unauthorized' };
+  }
+
+  const { data: passRow, error: passError } = await supabase
+    .from('guest_pass')
+    .select('id, unit_id, reg_by, status')
+    .eq('id', passId)
+    .eq('property_id', propertyId)
+    .maybeSingle();
+
+  if (passError || !passRow) {
+    return { ok: false, error: 'not_found' };
+  }
+
+  const allowed = canCancelGuestPass({
+    role: roleRow.role as UserRoleType,
+    actorContactId: roleRow.contact_id,
+    passRegBy: passRow.reg_by,
+    passStatus: passRow.status as 'active' | 'used' | 'expired' | 'cancelled',
+  });
+
+  if (!allowed) {
+    return { ok: false, error: 'forbidden' };
+  }
+
+  const { error: updateError } = await supabase
+    .from('guest_pass')
+    .update({ status: GUEST_PASS_STATUS.CANCELLED })
+    .eq('id', passRow.id)
+    .eq('property_id', propertyId);
+
+  if (updateError) {
+    return { ok: false, error: 'cancel_failed' };
+  }
+
+  await supabase.from('activity_event').insert({
+    property_id: propertyId,
+    unit_id: passRow.unit_id,
+    ref_type: 'guest_pass',
+    ref_id: passRow.id,
+    event_type: 'guest_pass_cancelled',
+    actor_id: roleRow.contact_id,
+    detail: {},
+  });
+
+  revalidatePath(`/properties/${propertyId}/guests`);
+  return { ok: true };
 }

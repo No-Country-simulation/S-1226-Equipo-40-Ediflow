@@ -676,7 +676,7 @@ const es: Dictionary = {
     },
   },
   guests: {
-    title: 'Invitados y pases',
+    title: 'Invitados y Pases',
     subtitle: 'Registro de invitados y pases de visita con código QR por unidad.',
     loading: 'Cargando invitados...',
     loadError: 'No se pudieron cargar los invitados.',
@@ -758,7 +758,7 @@ const es: Dictionary = {
     },
   },
   entries: {
-    title: 'Bitácora de ingresos',
+    title: 'Bitácora de Ingresos',
     subtitle: 'Registro de entradas por QR e ingresos manuales de excepción.',
     loading: 'Cargando ingresos...',
     loadError: 'No se pudo cargar la bitácora de ingresos.',
@@ -1138,7 +1138,7 @@ const en: Dictionary = {
     },
   },
   guests: {
-    title: 'Guests & passes',
+    title: 'Guests & Passes',
     subtitle: 'Guest registration and QR visit passes per unit.',
     loading: 'Loading guests...',
     loadError: 'Could not load guests.',
@@ -1220,7 +1220,7 @@ const en: Dictionary = {
     },
   },
   entries: {
-    title: 'Entries log',
+    title: 'Entries Log',
     subtitle: 'Record of QR entries and manual exception check-ins.',
     loading: 'Loading entries...',
     loadError: 'Could not load entries log.',
