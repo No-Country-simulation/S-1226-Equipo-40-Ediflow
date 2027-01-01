@@ -8,6 +8,7 @@ import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { listGeneralRequestSummaries, listRequests } from '@/features/requests/queries';
 import { CreateRequestModal } from '@/features/requests/components/create-request-modal';
+import { EditRequestModal } from '@/features/requests/components/edit-request-modal';
 import { resolveProperty } from '@/features/properties/resolve-property';
 import { REQUEST_CATEGORY_CONFIG } from '@/lib/constants/requests';
 import { getDictionary } from '@/lib/i18n';
@@ -115,35 +116,44 @@ async function RequestsContent({ params }: RequestsPageProps) {
   }
 
   const propertyId = propertyRes.data.id;
-  const [requestsResult, generalResult, unitsRes, areasRes, categoriesRes] = await Promise.all([
-    listRequests(supabase, propertyId),
-    listGeneralRequestSummaries(supabase, propertyId),
-    supabase
-      .from('private_unit')
-      .select('id, name')
-      .eq('property_id', propertyId)
-      .eq('is_active', true)
-      .order('name', { ascending: true }),
-    supabase
-      .from('common_area')
-      .select('id, name')
-      .eq('property_id', propertyId)
-      .eq('is_active', true)
-      .order('name', { ascending: true }),
-    supabase
-      .from('config_option')
-      .select('code, name')
-      .eq('property_id', propertyId)
-      .eq('category', REQUEST_CATEGORY_CONFIG)
-      .eq('is_active', true)
-      .order('sort_order', { ascending: true }),
-  ]);
+  const [requestsResult, generalResult, unitsRes, areasRes, categoriesRes, subcategoriesRes] =
+    await Promise.all([
+      listRequests(supabase, propertyId),
+      listGeneralRequestSummaries(supabase, propertyId),
+      supabase
+        .from('private_unit')
+        .select('id, name')
+        .eq('property_id', propertyId)
+        .eq('is_active', true)
+        .order('name', { ascending: true }),
+      supabase
+        .from('common_area')
+        .select('id, name')
+        .eq('property_id', propertyId)
+        .eq('is_active', true)
+        .order('name', { ascending: true }),
+      supabase
+        .from('config_option')
+        .select('code, name')
+        .eq('property_id', propertyId)
+        .eq('category', REQUEST_CATEGORY_CONFIG)
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true }),
+      supabase
+        .from('config_option')
+        .select('code, name')
+        .eq('property_id', propertyId)
+        .eq('category', 'request_subcategory')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true }),
+    ]);
 
   const requests = requestsResult.data ?? [];
   const generalSummaries = generalResult.data ?? [];
   const units = unitsRes.data ?? [];
   const areas = areasRes.data ?? [];
   const categories = categoriesRes.data ?? [];
+  const subcategories = subcategoriesRes.data ?? [];
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
@@ -157,6 +167,7 @@ async function RequestsContent({ params }: RequestsPageProps) {
           units={units}
           areas={areas}
           categories={categories}
+          subcategories={subcategories}
           locale={locale}
         />
       </header>
@@ -177,6 +188,8 @@ async function RequestsContent({ params }: RequestsPageProps) {
                   <th className="px-4 py-3">{locale === 'es' ? 'Prioridad' : 'Priority'}</th>
                   <th className="px-4 py-3">{locale === 'es' ? 'Estado' : 'Status'}</th>
                   <th className="px-4 py-3">{locale === 'es' ? 'Fecha y hora' : 'Date & time'}</th>
+                  <th className="px-4 py-3">{locale === 'es' ? 'Resolución est.' : 'Est. resolution'}</th>
+                  <th className="px-4 py-3">{locale === 'es' ? 'Acciones' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -189,7 +202,10 @@ async function RequestsContent({ params }: RequestsPageProps) {
                       </p>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {CATEGORY_LABELS[locale][item.category] ?? item.category}
+                      <p>{CATEGORY_LABELS[locale][item.category] ?? item.category}</p>
+                      {item.subcategory ? (
+                        <p className="text-xs text-muted-foreground">{item.subcategory}</p>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -211,6 +227,22 @@ async function RequestsContent({ params }: RequestsPageProps) {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
                       {formatDateTime(item.createdAt, locale)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
+                      {formatDateTime(item.dueAt, locale)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      {item.status === 'open' ? (
+                        <EditRequestModal
+                          propertySegment={segment}
+                          item={item}
+                          categories={categories}
+                          subcategories={subcategories}
+                          locale={locale}
+                        />
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

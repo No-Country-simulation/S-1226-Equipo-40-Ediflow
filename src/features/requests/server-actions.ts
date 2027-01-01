@@ -31,6 +31,11 @@ export async function createRequestAction(
   const reqType = String(formData.get('reqType') ?? 'request') as RequestType;
   const priority = String(formData.get('priority') ?? 'medium') as RequestPriority;
   const category = String(formData.get('category') ?? 'general').trim();
+  const subcategoryRaw = String(formData.get('subcategory') ?? '').trim();
+  const subcategory = subcategoryRaw || null;
+  const dueAtRaw = String(formData.get('dueAt') ?? '').trim();
+  const parsedDueAt = dueAtRaw ? new Date(dueAtRaw) : null;
+  const dueAt = parsedDueAt && !Number.isNaN(parsedDueAt.getTime()) ? parsedDueAt.toISOString() : null;
   const title = String(formData.get('title') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim();
   const locationType = String(formData.get('locationType') ?? 'property');
@@ -76,9 +81,11 @@ export async function createRequestAction(
       areaId,
       reqType,
       category,
+      subcategory,
       priority,
       title,
       description,
+      dueAt,
       affectsUnit,
       isGeneral,
     },
@@ -86,6 +93,71 @@ export async function createRequestAction(
 
   if (result.error) {
     return { ok: false, error: result.error };
+  }
+
+  revalidatePath(`/properties/${segment}/requests`);
+  return { ok: true, error: null };
+}
+
+/**
+ * Updates an existing request (fields or cancellation with reason).
+ * RLS enforces that creators can only edit/cancel while status is 'open'.
+ * @param _prevState - Previous form action state.
+ * @param formData - Submitted form fields.
+ * @returns Action state indicating success or failure.
+ */
+export async function updateRequestAction(
+  _prevState: CreateRequestActionState,
+  formData: FormData,
+): Promise<CreateRequestActionState> {
+  const segment = String(formData.get('propertySegment') ?? '').trim();
+  const requestId = String(formData.get('requestId') ?? '').trim();
+  const title = String(formData.get('title') ?? '').trim();
+  const description = String(formData.get('description') ?? '').trim();
+  const category = String(formData.get('category') ?? '').trim();
+  const subcategoryRaw = String(formData.get('subcategory') ?? '').trim();
+  const subcategory = subcategoryRaw || null;
+  const priority = String(formData.get('priority') ?? 'medium') as RequestPriority;
+  const dueAtRaw = String(formData.get('dueAt') ?? '').trim();
+  const parsedDueAt = dueAtRaw ? new Date(dueAtRaw) : null;
+  const dueAt = parsedDueAt && !Number.isNaN(parsedDueAt.getTime()) ? parsedDueAt.toISOString() : null;
+  const intent = String(formData.get('intent') ?? 'save');
+  const cancelReasonRaw = String(formData.get('cancelReason') ?? '').trim();
+
+  if (!requestId || !title || !description || !category) {
+    return { ok: false, error: 'missing_required_fields' };
+  }
+
+  const supabase = await createClient();
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return { ok: false, error: 'property_not_found' };
+  }
+  const propertyId = propertyRes.data.id;
+
+  const isCancel = intent === 'cancel';
+  const { error } = await supabase
+    .from('request')
+    .update({
+      title,
+      description,
+      category,
+      subcategory,
+      priority,
+      due_at: dueAt,
+      ...(isCancel
+        ? {
+            status: 'cancelled',
+            closed_at: new Date().toISOString(),
+            cancel_reason: cancelReasonRaw || null,
+          }
+        : {}),
+    })
+    .eq('id', requestId)
+    .eq('property_id', propertyId);
+
+  if (error) {
+    return { ok: false, error: error.message };
   }
 
   revalidatePath(`/properties/${segment}/requests`);

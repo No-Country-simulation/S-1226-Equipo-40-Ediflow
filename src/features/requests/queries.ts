@@ -15,6 +15,7 @@ export interface RequestListItem {
   areaId: string | null;
   reqType: RequestType;
   category: string;
+  subcategory: string | null;
   priority: RequestPriority;
   title: string;
   description: string;
@@ -23,6 +24,8 @@ export interface RequestListItem {
   isGeneral: boolean;
   createdBy: string;
   assignedTo: string | null;
+  dueAt: string | null;
+  cancelReason: string | null;
   closedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -34,8 +37,10 @@ export interface RequestGeneralSummaryItem {
   areaId: string | null;
   reqType: string | null;
   category: string | null;
+  subcategory: string | null;
   title: string | null;
   status: string | null;
+  dueAt: string | null;
   createdAt: string | null;
 }
 
@@ -77,6 +82,7 @@ export async function listRequests(
       areaId: row.area_id,
       reqType: row.req_type as RequestType,
       category: row.category,
+      subcategory: row.subcategory,
       priority: row.priority as RequestPriority,
       title: row.title,
       description: row.description,
@@ -85,6 +91,8 @@ export async function listRequests(
       isGeneral: row.is_general,
       createdBy: row.created_by,
       assignedTo: row.assigned_to,
+      dueAt: row.due_at,
+      cancelReason: row.cancel_reason,
       closedAt: row.closed_at,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -105,7 +113,7 @@ export async function listGeneralRequestSummaries(
 ): Promise<{ data: RequestGeneralSummaryItem[] | null; error: string | null }> {
   const { data, error } = await supabase
     .from('request_general_summary')
-    .select('id, property_id, area_id, req_type, category, title, status, created_at')
+    .select('id, property_id, area_id, req_type, category, subcategory, title, status, due_at, created_at')
     .eq('property_id', propertyId)
     .order('created_at', { ascending: false });
 
@@ -120,8 +128,10 @@ export async function listGeneralRequestSummaries(
       areaId: row.area_id,
       reqType: row.req_type,
       category: row.category,
+      subcategory: row.subcategory,
       title: row.title,
       status: row.status,
+      dueAt: row.due_at,
       createdAt: row.created_at,
     })),
     error: null,

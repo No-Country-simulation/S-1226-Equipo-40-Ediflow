@@ -29,6 +29,7 @@ interface CreateRequestModalProps {
   units: OptionItem[];
   areas: OptionItem[];
   categories: CategoryOption[];
+  subcategories: CategoryOption[];
   locale: 'es' | 'en';
 }
 
@@ -91,12 +92,19 @@ export function CreateRequestModal({
   units,
   areas,
   categories,
+  subcategories,
   locale,
 }: CreateRequestModalProps) {
   const [state, formAction, isPending] = useActionState(createRequestAction, INITIAL_STATE);
   const [locationType, setLocationType] = useState<'property' | 'unit' | 'area'>('property');
   const isEs = locale === 'es';
   const categoryOptions = categories.length > 0 ? categories : DEFAULT_CATEGORIES[locale];
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    categoryOptions[0]?.code ?? 'general',
+  );
+  const filteredSubcategories = subcategories.filter((sub) =>
+    sub.code.startsWith(`${selectedCategory}.`),
+  );
 
   return (
     <ModalTrigger
@@ -138,20 +146,48 @@ export function CreateRequestModal({
           </label>
         </div>
 
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block space-y-1 text-xs font-medium text-foreground">
+            <span>{isEs ? 'Categoría' : 'Category'}</span>
+            <select
+              name="category"
+              required
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm"
+            >
+              {categoryOptions.map((cat) => (
+                <option key={cat.code} value={cat.code}>
+                  {CATEGORY_LABELS[locale][cat.code] ?? cat.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1 text-xs font-medium text-foreground">
+            <span>{isEs ? 'Subcategoría (opcional)' : 'Subcategory (optional)'}</span>
+            <select
+              name="subcategory"
+              defaultValue=""
+              className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm"
+            >
+              <option value="">{isEs ? 'Sin especificar' : 'Not specified'}</option>
+              {filteredSubcategories.map((sub) => (
+                <option key={sub.code} value={sub.code}>
+                  {sub.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
         <label className="block space-y-1 text-xs font-medium text-foreground">
-          <span>{isEs ? 'Categoría' : 'Category'}</span>
-          <select
-            name="category"
-            required
-            defaultValue={categoryOptions[0]?.code ?? 'general'}
+          <span>{isEs ? 'Fecha estimada de resolución (opcional)' : 'Estimated resolution date (optional)'}</span>
+          <input
+            type="datetime-local"
+            name="dueAt"
             className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm"
-          >
-            {categoryOptions.map((cat) => (
-              <option key={cat.code} value={cat.code}>
-                {CATEGORY_LABELS[locale][cat.code] ?? cat.name}
-              </option>
-            ))}
-          </select>
+          />
         </label>
 
         <div className="grid grid-cols-2 gap-3">

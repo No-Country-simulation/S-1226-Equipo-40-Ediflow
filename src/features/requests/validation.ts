@@ -22,9 +22,11 @@ export interface CreateRequestInput {
   areaId?: string | null;
   reqType: RequestType;
   category: string;
+  subcategory?: string | null;
   priority: RequestPriority;
   title: string;
   description: string;
+  dueAt?: string | null;
   affectsUnit?: boolean;
   isGeneral?: boolean;
 }
