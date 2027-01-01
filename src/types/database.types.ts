@@ -693,17 +693,20 @@ export type Database = {
                     affects_unit: boolean
                     area_id: string | null
                     assigned_to: string | null
+                    cancel_reason: string | null
                     category: string
                     closed_at: string | null
                     created_at: string
                     created_by: string
                     description: string
+                    due_at: string | null
                     id: string
                     is_general: boolean
                     priority: string
                     property_id: string
                     req_type: string
                     status: string
+                    subcategory: string | null
                     title: string
                     unit_id: string | null
                     updated_at: string
@@ -713,17 +716,20 @@ export type Database = {
                     affects_unit?: boolean
                     area_id?: string | null
                     assigned_to?: string | null
+                    cancel_reason?: string | null
                     category: string
                     closed_at?: string | null
                     created_at?: string
                     created_by: string
                     description: string
+                    due_at?: string | null
                     id?: string
                     is_general?: boolean
                     priority?: string
                     property_id: string
                     req_type: string
                     status?: string
+                    subcategory?: string | null
                     title: string
                     unit_id?: string | null
                     updated_at?: string
@@ -732,17 +738,20 @@ export type Database = {
                     affects_unit?: boolean
                     area_id?: string | null
                     assigned_to?: string | null
+                    cancel_reason?: string | null
                     category?: string
                     closed_at?: string | null
                     created_at?: string
                     created_by?: string
                     description?: string
+                    due_at?: string | null
                     id?: string
                     is_general?: boolean
                     priority?: string
                     property_id?: string
                     req_type?: string
                     status?: string
+                    subcategory?: string | null
                     title?: string
                     unit_id?: string | null
                     updated_at?: string
@@ -990,10 +999,12 @@ export type Database = {
                     area_id: string | null
                     category: string | null
                     created_at: string | null
+                    due_at: string | null
                     id: string | null
                     property_id: string | null
                     req_type: string | null
                     status: string | null
+                    subcategory: string | null
                     title: string | null
                 }
                 ComputedFields: never
@@ -1001,20 +1012,24 @@ export type Database = {
                     area_id?: string | null
                     category?: string | null
                     created_at?: string | null
+                    due_at?: string | null
                     id?: string | null
                     property_id?: string | null
                     req_type?: string | null
                     status?: string | null
+                    subcategory?: string | null
                     title?: string | null
                 }
                 Update: {
                     area_id?: string | null
                     category?: string | null
                     created_at?: string | null
+                    due_at?: string | null
                     id?: string | null
                     property_id?: string | null
                     req_type?: string | null
                     status?: string | null
+                    subcategory?: string | null
                     title?: string | null
                 }
                 Relationships: [
