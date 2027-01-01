@@ -13,8 +13,6 @@ import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { getGuestPassById } from '@/features/guests/queries';
-import { GuestPassQr } from '@/features/guests/components/guest-pass-qr';
-import { CancelPassButton } from '@/features/guests/components/cancel-pass-button';
 
 interface GuestPassDetailPageProps {
   params: Promise<{ id: string; passId: string }>;
@@ -55,20 +53,9 @@ async function GuestPassDetailContent({ params }: GuestPassDetailPageProps) {
             <p className="text-xs uppercase text-muted-foreground">{dict.guests.guestColumn}</p>
             <p className="text-lg font-semibold text-foreground">{pass.guestName}</p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="inline-flex rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-foreground">
-              {dict.guests.statuses[pass.status] ?? pass.status}
-            </span>
-            {pass.status === 'active' ? (
-              <CancelPassButton
-                propertyId={propertyRes.data.id}
-                passId={pass.id}
-                label={dict.guests.cancelPassButton}
-                cancellingLabel={dict.guests.cancelPassButton}
-                errorLabel={dict.guests.loadError}
-              />
-            ) : null}
-          </div>
+          <span className="inline-flex rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-foreground">
+            {dict.guests.statuses[pass.status] ?? pass.status}
+          </span>
         </div>
 
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
@@ -105,19 +92,12 @@ async function GuestPassDetailContent({ params }: GuestPassDetailPageProps) {
           ) : null}
         </dl>
 
-        <GuestPassQr
-          qrCode={pass.qrCode}
-          guestName={pass.guestName}
-          unitName={pass.unitName}
-          labels={{
-            qrLabel: dict.guests.qrLabel,
-            downloadQr: dict.guests.downloadQr,
-            shareQr: dict.guests.shareQr,
-            copyCode: dict.guests.copyCode,
-            codeCopied: dict.guests.codeCopied,
-            shareText: dict.guests.shareText,
-          }}
-        />
+        <div className="rounded-md border border-dashed border-border bg-surface-subtle p-4 text-center">
+          <p className="text-xs uppercase text-muted-foreground">{dict.guests.qrLabel}</p>
+          <p className="mt-1 font-mono text-base font-semibold tracking-wider text-foreground">
+            {pass.qrCode}
+          </p>
+        </div>
       </section>
     </main>
   );
