@@ -191,7 +191,51 @@ export async function updateRequestAction(
     return { ok: false, error: error.message };
   }
 
+  // Upload any newly attached photos during edit to the private Storage bucket.
+  const files = formData
+    .getAll('attachments')
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+  if (files.length > 0) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { data: roleRow } = user
+      ? await supabase
+          .from('user_role')
+          .select('contact_id')
+          .eq('property_id', propertyId)
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .limit(1)
+          .maybeSingle()
+      : { data: null };
+
+    if (roleRow) {
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = `${propertyId}/${requestId}/${Date.now()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage
+          .from(REQUEST_ATTACHMENTS_BUCKET)
+          .upload(storagePath, file, {
+            contentType: file.type || 'application/octet-stream',
+            upsert: false,
+          });
+
+        if (!uploadError) {
+          await supabase.from('request_attachment').insert({
+            property_id: propertyId,
+            request_id: requestId,
+            storage_path: storagePath,
+            uploaded_by: roleRow.contact_id,
+          });
+        }
+      }
+    }
+  }
+
   revalidatePath(`/properties/${segment}/requests`);
+  revalidatePath(`/properties/${segment}/requests/${requestId}`);
   return { ok: true, error: null };
 }
 

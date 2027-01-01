@@ -175,6 +175,17 @@ export function EditRequestModal({
         </div>
 
         <label className="block space-y-1 text-xs font-medium text-foreground">
+          <span>{isEs ? 'Agregar fotografías (opcional)' : 'Add photos (optional)'}</span>
+          <input
+            type="file"
+            name="attachments"
+            accept="image/*"
+            multiple
+            className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-xs text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-surface-subtle file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
+          />
+        </label>
+
+        <label className="block space-y-1 text-xs font-medium text-foreground">
           <span>{isEs ? 'Motivo de cancelación (opcional)' : 'Cancellation reason (optional)'}</span>
           <input
             type="text"
