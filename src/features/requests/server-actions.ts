@@ -11,7 +11,12 @@ import { createClient } from '@/lib/supabase/server';
 import { addRequestComment, createRequest, updateRequestStatus } from '@/features/requests/actions';
 import { resolveProperty } from '@/features/properties/resolve-property';
 import { ACTIVITY_EVENT } from '@/lib/constants/events';
-import type { RequestPriority, RequestStatus, RequestType } from '@/lib/constants/requests';
+import {
+  REQUEST_ATTACHMENTS_BUCKET,
+  type RequestPriority,
+  type RequestStatus,
+  type RequestType,
+} from '@/lib/constants/requests';
 
 export interface CreateRequestActionState {
   ok: boolean;
@@ -92,8 +97,33 @@ export async function createRequestAction(
     },
   );
 
-  if (result.error) {
-    return { ok: false, error: result.error };
+  if (result.error || !result.id) {
+    return { ok: false, error: result.error ?? 'create_failed' };
+  }
+
+  // Upload optional photo attachments to private Storage bucket and record metadata.
+  const files = formData
+    .getAll('attachments')
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+  for (const file of files) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storagePath = `${propertyId}/${result.id}/${Date.now()}-${safeName}`;
+    const { error: uploadError } = await supabase.storage
+      .from(REQUEST_ATTACHMENTS_BUCKET)
+      .upload(storagePath, file, {
+        contentType: file.type || 'application/octet-stream',
+        upsert: false,
+      });
+
+    if (!uploadError) {
+      await supabase.from('request_attachment').insert({
+        property_id: propertyId,
+        request_id: result.id,
+        storage_path: storagePath,
+        uploaded_by: roleRow.contact_id,
+      });
+    }
   }
 
   revalidatePath(`/properties/${segment}/requests`);

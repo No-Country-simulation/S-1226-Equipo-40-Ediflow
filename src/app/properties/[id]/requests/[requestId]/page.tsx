@@ -17,6 +17,7 @@ import { resolveProperty } from '@/features/properties/resolve-property';
 import {
   ALLOWED_REQUEST_TRANSITIONS,
   canActorResolveRequest,
+  REQUEST_ATTACHMENTS_BUCKET,
   REQUEST_STATUS,
   type RequestStatus,
 } from '@/lib/constants/requests';
@@ -75,7 +76,8 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: request }, commentsRes, eventsRes, roleRes, assigneesRes] = await Promise.all([
+  const [{ data: request }, commentsRes, eventsRes, roleRes, assigneesRes, attachmentsRes] =
+    await Promise.all([
     supabase
       .from('request')
       .select('*')
@@ -106,6 +108,12 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
       .eq('property_id', propertyId)
       .in('role', ['manager', 'staff', 'provider'])
       .is('valid_to', null),
+    supabase
+      .from('request_attachment')
+      .select('id, storage_path, created_at')
+      .eq('property_id', propertyId)
+      .eq('request_id', requestId)
+      .order('created_at', { ascending: true }),
   ]);
 
   if (!request) {
@@ -127,6 +135,19 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
   const canPostInternal = canManage;
   const comments = commentsRes.data ?? [];
   const events = eventsRes.data ?? [];
+  const rawAttachments = attachmentsRes.data ?? [];
+  const attachmentUrls = await Promise.all(
+    rawAttachments.map(async (att) => {
+      const { data } = await supabase.storage
+        .from(REQUEST_ATTACHMENTS_BUCKET)
+        .createSignedUrl(att.storage_path, 3600);
+      return {
+        id: att.id,
+        url: data?.signedUrl ?? null,
+        createdAt: att.created_at,
+      };
+    }),
+  );
 
   const assigneeOptions = (assigneesRes.data ?? []).map((row) => {
     const contactRel = row.contact as { display_name: string } | null;
@@ -168,6 +189,34 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
         </div>
 
         <p className="whitespace-pre-wrap text-sm text-foreground">{request.description}</p>
+
+        {attachmentUrls.length > 0 ? (
+          <div className="space-y-2 border-t border-border pt-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {isEs ? 'Fotografías adjuntas' : 'Attached photos'}
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              {attachmentUrls.map((att) =>
+                att.url ? (
+                  <a
+                    key={att.id}
+                    href={att.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block overflow-hidden rounded-lg border border-border hover:border-primary"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={att.url}
+                      alt={isEs ? 'Adjunto de solicitud' : 'Request attachment'}
+                      className="h-24 w-24 object-cover"
+                    />
+                  </a>
+                ) : null,
+              )}
+            </div>
+          </div>
+        ) : null}
 
         <dl className="grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs text-muted-foreground sm:grid-cols-3">
           <div>

@@ -18,6 +18,12 @@ import { createClient } from '@/lib/supabase/server';
 
 interface RequestsPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{
+    status?: string;
+    priority?: string;
+    category?: string;
+    reqType?: string;
+  }>;
 }
 
 const STATUS_LABELS: Record<'es' | 'en', Record<string, string>> = {
@@ -98,9 +104,14 @@ function formatDateTime(iso: string | null, locale: 'es' | 'en'): string {
  * @param props - Route params containing the property code or UUID.
  * @returns Requests list content.
  */
-async function RequestsContent({ params }: RequestsPageProps) {
+async function RequestsContent({ params, searchParams }: RequestsPageProps) {
   await connection();
   const { id: segment } = await params;
+  const filters = await searchParams;
+  const statusFilter = filters.status?.trim() ?? '';
+  const priorityFilter = filters.priority?.trim() ?? '';
+  const categoryFilter = filters.category?.trim() ?? '';
+  const reqTypeFilter = filters.reqType?.trim() ?? '';
   const locale = await getServerLocale();
   const dict = getDictionary(locale);
   const supabase = await createClient();
@@ -149,7 +160,14 @@ async function RequestsContent({ params }: RequestsPageProps) {
         .order('sort_order', { ascending: true }),
     ]);
 
-  const requests = requestsResult.data ?? [];
+  const allRequests = requestsResult.data ?? [];
+  const requests = allRequests.filter((item) => {
+    if (statusFilter && item.status !== statusFilter) return false;
+    if (priorityFilter && item.priority !== priorityFilter) return false;
+    if (categoryFilter && item.category !== categoryFilter) return false;
+    if (reqTypeFilter && item.reqType !== reqTypeFilter) return false;
+    return true;
+  });
   const generalSummaries = generalResult.data ?? [];
   const units = unitsRes.data ?? [];
   const areas = areasRes.data ?? [];
@@ -175,6 +193,82 @@ async function RequestsContent({ params }: RequestsPageProps) {
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">{dict.requests.visibleTitle}</h2>
+        <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface-card p-3">
+          <label className="space-y-1 text-xs font-medium text-foreground">
+            <span>{locale === 'es' ? 'Estado' : 'Status'}</span>
+            <select
+              name="status"
+              defaultValue={statusFilter}
+              className="block rounded-md border border-border bg-surface-card px-2.5 py-1.5 text-xs"
+            >
+              <option value="">{locale === 'es' ? 'Todos' : 'All'}</option>
+              {Object.entries(STATUS_LABELS[locale]).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs font-medium text-foreground">
+            <span>{locale === 'es' ? 'Prioridad' : 'Priority'}</span>
+            <select
+              name="priority"
+              defaultValue={priorityFilter}
+              className="block rounded-md border border-border bg-surface-card px-2.5 py-1.5 text-xs"
+            >
+              <option value="">{locale === 'es' ? 'Todas' : 'All'}</option>
+              {Object.entries(PRIORITY_LABELS[locale]).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs font-medium text-foreground">
+            <span>{locale === 'es' ? 'Tipo' : 'Type'}</span>
+            <select
+              name="reqType"
+              defaultValue={reqTypeFilter}
+              className="block rounded-md border border-border bg-surface-card px-2.5 py-1.5 text-xs"
+            >
+              <option value="">{locale === 'es' ? 'Todos' : 'All'}</option>
+              {Object.entries(TYPE_LABELS[locale]).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-xs font-medium text-foreground">
+            <span>{locale === 'es' ? 'Categoría' : 'Category'}</span>
+            <select
+              name="category"
+              defaultValue={categoryFilter}
+              className="block rounded-md border border-border bg-surface-card px-2.5 py-1.5 text-xs"
+            >
+              <option value="">{locale === 'es' ? 'Todas' : 'All'}</option>
+              {Object.entries(CATEGORY_LABELS[locale]).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+          >
+            {locale === 'es' ? 'Filtrar' : 'Filter'}
+          </button>
+          {statusFilter || priorityFilter || categoryFilter || reqTypeFilter ? (
+            <Link
+              href={`/properties/${segment}/requests`}
+              className="inline-flex h-8 items-center justify-center rounded-md border border-border px-3 text-xs font-medium text-muted-foreground hover:bg-surface-subtle hover:text-foreground"
+            >
+              {locale === 'es' ? 'Limpiar' : 'Clear'}
+            </Link>
+          ) : null}
+        </form>
         {requestsResult.error ? (
           <p className="text-sm text-red-600">{requestsResult.error}</p>
         ) : requests.length === 0 ? (
@@ -310,10 +404,10 @@ async function RequestsContent({ params }: RequestsPageProps) {
   );
 }
 
-export default function RequestsPage({ params }: RequestsPageProps) {
+export default function RequestsPage({ params, searchParams }: RequestsPageProps) {
   return (
     <Suspense fallback={<main className="p-6 text-sm text-muted-foreground">...</main>}>
-      <RequestsContent params={params} />
+      <RequestsContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
