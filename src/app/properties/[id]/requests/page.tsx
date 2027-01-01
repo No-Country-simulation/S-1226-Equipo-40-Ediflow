@@ -128,7 +128,8 @@ async function RequestsContent({ params, searchParams }: RequestsPageProps) {
   }
 
   const propertyId = propertyRes.data.id;
-  const [requestsResult, generalResult, unitsRes, areasRes, categoriesRes, subcategoriesRes] =
+  const { data: authData } = await supabase.auth.getUser();
+  const [requestsResult, generalResult, unitsRes, areasRes, categoriesRes, subcategoriesRes, roleRes] =
     await Promise.all([
       listRequests(supabase, propertyId),
       listGeneralRequestSummaries(supabase, propertyId),
@@ -158,7 +159,22 @@ async function RequestsContent({ params, searchParams }: RequestsPageProps) {
         .eq('category', 'request_subcategory')
         .eq('is_active', true)
         .order('sort_order', { ascending: true }),
+      authData.user
+        ? supabase
+            .from('user_role')
+            .select('role')
+            .eq('property_id', propertyId)
+            .eq('user_id', authData.user.id)
+            .eq('status', 'active')
+            .limit(1)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
     ]);
+
+  const canAssign = roleRes.data?.role === 'manager' || roleRes.data?.role === 'staff';
+  const subcategoryNameMap = new Map<string, string>(
+    (subcategoriesRes.data ?? []).map((s) => [s.code, s.name]),
+  );
 
   const allRequests = requestsResult.data ?? [];
   const requests = allRequests.filter((item) => {
@@ -304,7 +320,9 @@ async function RequestsContent({ params, searchParams }: RequestsPageProps) {
                     <td className="px-4 py-3 text-muted-foreground">
                       <p>{CATEGORY_LABELS[locale][item.category] ?? item.category}</p>
                       {item.subcategory ? (
-                        <p className="text-xs text-muted-foreground">{item.subcategory}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {subcategoryNameMap.get(item.subcategory) ?? item.subcategory}
+                        </p>
                       ) : null}
                     </td>
                     <td className="px-4 py-3">
@@ -332,17 +350,42 @@ async function RequestsContent({ params, searchParams }: RequestsPageProps) {
                       {formatDateTime(item.dueAt, locale)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
-                      {item.status === 'open' ? (
-                        <EditRequestModal
-                          propertySegment={segment}
-                          item={item}
-                          categories={categories}
-                          subcategories={subcategories}
-                          locale={locale}
-                        />
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/properties/${segment}/requests/${item.id}`}
+                          title={locale === 'es' ? 'Ver detalle' : 'View details'}
+                          aria-label={locale === 'es' ? 'Ver detalle' : 'View details'}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:bg-surface-subtle hover:text-foreground"
+                        >
+                          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </Link>
+                        {item.status === 'open' ? (
+                          <EditRequestModal
+                            propertySegment={segment}
+                            item={item}
+                            categories={categories}
+                            subcategories={subcategories}
+                            locale={locale}
+                          />
+                        ) : null}
+                        {canAssign ? (
+                          <Link
+                            href={`/properties/${segment}/requests/${item.id}#assign`}
+                            title={locale === 'es' ? 'Asignar responsable' : 'Assign responsible'}
+                            aria-label={locale === 'es' ? 'Asignar responsable' : 'Assign responsible'}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:bg-surface-subtle hover:text-foreground"
+                          >
+                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                              <circle cx="9" cy="7" r="4" />
+                              <path d="M19 8v6M22 11h-6" />
+                            </svg>
+                          </Link>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

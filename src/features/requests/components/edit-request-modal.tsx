@@ -6,8 +6,7 @@
  * Outputs: Compact edit trigger button and modal form submitting to updateRequestAction.
  */
 
-import { useActionState, useState } from 'react';
-import { ModalTrigger } from '@/components/ui/modal';
+import { useActionState, useEffect, useState } from 'react';
 import {
   updateRequestAction,
   type CreateRequestActionState,
@@ -71,18 +70,64 @@ export function EditRequestModal({
   locale,
 }: EditRequestModalProps) {
   const [state, formAction, isPending] = useActionState(updateRequestAction, INITIAL_STATE);
+  const [open, setOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(item.category);
   const isEs = locale === 'es';
   const filteredSubcategories = subcategories.filter((s) =>
     s.code.startsWith(`${selectedCategory}.`),
   );
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  const label = isEs ? 'Editar' : 'Edit';
+
   return (
-    <ModalTrigger
-      triggerLabel={isEs ? 'Editar' : 'Edit'}
-      title={isEs ? 'Editar o cancelar solicitud' : 'Edit or cancel request'}
-      variant="secondary"
-    >
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        title={label}
+        aria-label={label}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:bg-surface-subtle hover:text-foreground"
+      >
+        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </button>
+
+      {open ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-foreground/30 backdrop-blur-[1px]"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEs ? 'Editar o cancelar solicitud' : 'Edit or cancel request'}
+            className="relative z-10 w-full max-w-lg rounded-2xl border border-border bg-surface-card p-6 shadow-xl"
+          >
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3">
+              <h3 className="text-base font-semibold text-foreground">
+                {isEs ? 'Editar o cancelar solicitud' : 'Edit or cancel request'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={isEs ? 'Cerrar' : 'Close'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
+              >
+                ×
+              </button>
+            </div>
       <form
         action={formAction}
         className="max-h-[75vh] space-y-4 overflow-y-auto pr-1 text-left whitespace-normal"
@@ -228,6 +273,9 @@ export function EditRequestModal({
           </button>
         </div>
       </form>
-    </ModalTrigger>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }

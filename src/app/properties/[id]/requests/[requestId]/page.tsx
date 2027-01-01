@@ -28,6 +28,59 @@ interface RequestDetailPageProps {
   params: Promise<{ id: string; requestId: string }>;
 }
 
+const TYPE_LABELS: Record<'es' | 'en', Record<string, string>> = {
+  es: { request: 'Solicitud', incident: 'Incidente' },
+  en: { request: 'Request', incident: 'Incident' },
+};
+
+const PRIORITY_LABELS: Record<'es' | 'en', Record<string, string>> = {
+  es: { low: 'Baja', medium: 'Media', high: 'Alta', urgent: 'Urgente' },
+  en: { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' },
+};
+
+const CATEGORY_LABELS: Record<'es' | 'en', Record<string, string>> = {
+  es: {
+    maintenance: 'Mantenimiento',
+    utilities: 'Servicios básicos',
+    coexistence: 'Convivencia',
+    cleaning: 'Limpieza',
+    security: 'Seguridad',
+    general: 'General',
+    other: 'Otros',
+  },
+  en: {
+    maintenance: 'Maintenance',
+    utilities: 'Utilities',
+    coexistence: 'Coexistence',
+    cleaning: 'Cleaning',
+    security: 'Security',
+    general: 'General',
+    other: 'Other',
+  },
+};
+
+const ROLE_LABELS: Record<'es' | 'en', Record<string, string>> = {
+  es: { manager: 'Administrador', staff: 'Personal', provider: 'Proveedor' },
+  en: { manager: 'Manager', staff: 'Staff', provider: 'Provider' },
+};
+
+const EVENT_LABELS: Record<'es' | 'en', Record<string, string>> = {
+  es: {
+    request_created: 'Solicitud creada',
+    request_assigned: 'Responsable asignado',
+    request_status_changed: 'Estado actualizado',
+    request_comment_added: 'Comentario agregado',
+    request_closed: 'Solicitud cerrada',
+  },
+  en: {
+    request_created: 'Request created',
+    request_assigned: 'Assignee updated',
+    request_status_changed: 'Status updated',
+    request_comment_added: 'Comment added',
+    request_closed: 'Request closed',
+  },
+};
+
 const STATUS_LABELS: Record<'es' | 'en', Record<string, string>> = {
   es: {
     open: 'Abierta',
@@ -187,8 +240,9 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
           <div>
             <h1 className="text-2xl font-semibold text-foreground">{request.title}</h1>
             <p className="text-xs text-muted-foreground">
-              {request.req_type} · {request.category}
-              {request.subcategory ? ` / ${request.subcategory}` : ''} · {request.priority}
+              {TYPE_LABELS[locale][request.req_type] ?? request.req_type} ·{' '}
+              {CATEGORY_LABELS[locale][request.category] ?? request.category} ·{' '}
+              {PRIORITY_LABELS[locale][request.priority] ?? request.priority}
             </p>
           </div>
           <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium">
@@ -249,7 +303,10 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
       </section>
 
       {canManage ? (
-        <section className="grid gap-4 rounded-lg border border-border bg-surface-card p-6 sm:grid-cols-2">
+        <section
+          id="assign"
+          className="grid gap-4 rounded-lg border border-border bg-surface-card p-6 sm:grid-cols-2"
+        >
           <form action={assignRequestAction} className="space-y-3">
             <input type="hidden" name="propertySegment" value={segment} />
             <input type="hidden" name="requestId" value={request.id} />
@@ -264,7 +321,7 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
                 <option value="">{isEs ? 'Sin asignar' : 'Unassigned'}</option>
                 {assigneeOptions.map((opt) => (
                   <option key={`${opt.id}-${opt.role}`} value={opt.id}>
-                    {opt.name} ({opt.role})
+                    {opt.name} ({ROLE_LABELS[locale][opt.role] ?? opt.role})
                   </option>
                 ))}
               </select>
@@ -390,7 +447,9 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
           <ul className="divide-y divide-border text-sm">
             {events.map((ev) => (
               <li key={ev.id} className="flex items-center justify-between py-2">
-                <span className="font-mono text-xs text-foreground">{ev.event_type}</span>
+                <span className="text-xs font-medium text-foreground">
+                  {EVENT_LABELS[locale][ev.event_type] ?? ev.event_type}
+                </span>
                 <span className="text-xs text-muted-foreground">
                   {formatDateTime(ev.created_at, locale)}
                 </span>
