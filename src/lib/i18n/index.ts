@@ -270,11 +270,6 @@ export interface Dictionary {
     maxGuestsColumn: string;
     detailTitle: string;
     qrLabel: string;
-    downloadQr: string;
-    shareQr: string;
-    copyCode: string;
-    codeCopied: string;
-    shareText: string;
     registeredByLabel: string;
     companionsLabel: string;
     passTypes: Record<string, string>;
@@ -290,20 +285,6 @@ export interface Dictionary {
       validFromLabel: string;
       validToLabel: string;
       physicalDescHeading: string;
-      showPhysicalDesc: string;
-      hidePhysicalDesc: string;
-      companionPlaceholder: string;
-      addCompanion: string;
-      removeCompanion: string;
-      companionsLockedHint: string;
-      genderLabel: string;
-      ageRangeLabel: string;
-      heightRangeLabel: string;
-      buildLabel: string;
-      genders: Record<string, string>;
-      ageRanges: Record<string, string>;
-      heightRanges: Record<string, string>;
-      builds: Record<string, string>;
       submit: string;
     };
   };
@@ -325,49 +306,7 @@ export interface Dictionary {
     recorderColumn: string;
     noteColumn: string;
     insideStatus: string;
-    checkOutButton: string;
-    checkingOut: string;
     entryTypes: Record<string, string>;
-    manualForm: {
-      heading: string;
-      unitLabel: string;
-      guestLabel: string;
-      docNumLabel: string;
-      docNumPlaceholder: string;
-      approverLabel: string;
-      inAtLabel: string;
-      noteLabel: string;
-      notePlaceholder: string;
-      submit: string;
-      submitting: string;
-      error: string;
-    };
-    scanner: {
-      startCamera: string;
-      stopCamera: string;
-      cameraError: string;
-      manualLabel: string;
-      manualPlaceholder: string;
-      validateButton: string;
-      validating: string;
-      scanAnother: string;
-      allowedTitle: string;
-      deniedTitle: string;
-      guestLabel: string;
-      unitLabel: string;
-      typeLabel: string;
-      statusLabel: string;
-      validityLabel: string;
-      docNumLabel: string;
-      docNumPlaceholder: string;
-      noteLabel: string;
-      notePlaceholder: string;
-      confirmEntry: string;
-      confirming: string;
-      entryRecorded: string;
-      recordError: string;
-      reasons: Record<string, string>;
-    };
   };
 }
 
@@ -676,7 +615,7 @@ const es: Dictionary = {
     },
   },
   guests: {
-    title: 'Invitados y Pases',
+    title: 'Invitados y pases',
     subtitle: 'Registro de invitados y pases de visita con código QR por unidad.',
     loading: 'Cargando invitados...',
     loadError: 'No se pudieron cargar los invitados.',
@@ -692,11 +631,6 @@ const es: Dictionary = {
     maxGuestsColumn: 'Personas',
     detailTitle: 'Detalle del pase',
     qrLabel: 'Código QR',
-    downloadQr: 'Descargar QR',
-    shareQr: 'Compartir',
-    copyCode: 'Copiar código',
-    codeCopied: '¡Copiado!',
-    shareText: 'Pase de visita Ediflow',
     registeredByLabel: 'Registrado por',
     companionsLabel: 'Acompañantes',
     passTypes: {
@@ -720,45 +654,11 @@ const es: Dictionary = {
       validFromLabel: 'Válido desde',
       validToLabel: 'Válido hasta',
       physicalDescHeading: 'Descripción física (obligatoria si no hay documento)',
-      showPhysicalDesc: 'Mostrar descripción física',
-      hidePhysicalDesc: 'Ocultar descripción física',
-      companionPlaceholder: 'Nombre del acompañante',
-      addCompanion: 'Agregar',
-      removeCompanion: 'Quitar',
-      companionsLockedHint: 'Aumenta el máximo de personas a más de 1 para agregar acompañantes.',
-      genderLabel: 'Género',
-      ageRangeLabel: 'Rango de edad',
-      heightRangeLabel: 'Estatura',
-      buildLabel: 'Complexión',
-      genders: {
-        male: 'Masculino',
-        female: 'Femenino',
-        other: 'Otro',
-        unspecified: 'Sin especificar',
-      },
-      ageRanges: {
-        under_18: 'Menor de 18',
-        '18_25': '18 a 25',
-        '26_35': '26 a 35',
-        '36_50': '36 a 50',
-        '51_65': '51 a 65',
-        over_65: 'Mayor de 65',
-      },
-      heightRanges: {
-        short: 'Baja',
-        medium: 'Media',
-        tall: 'Alta',
-      },
-      builds: {
-        slim: 'Delgada',
-        average: 'Media',
-        heavy: 'Robusta',
-      },
       submit: 'Emitir pase',
     },
   },
   entries: {
-    title: 'Bitácora de Ingresos',
+    title: 'Bitácora de ingresos',
     subtitle: 'Registro de entradas por QR e ingresos manuales de excepción.',
     loading: 'Cargando ingresos...',
     loadError: 'No se pudo cargar la bitácora de ingresos.',
@@ -775,60 +675,9 @@ const es: Dictionary = {
     recorderColumn: 'Registrado por',
     noteColumn: 'Nota',
     insideStatus: 'En el edificio',
-    checkOutButton: 'Registrar salida',
-    checkingOut: 'Registrando...',
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
-    },
-    manualForm: {
-      heading: 'Registrar ingreso manual de excepción',
-      unitLabel: 'Unidad',
-      guestLabel: 'Invitado',
-      docNumLabel: 'Documento (opcional)',
-      docNumPlaceholder: 'Número de documento',
-      approverLabel: 'Aprobado por',
-      inAtLabel: 'Fecha y hora de entrada',
-      noteLabel: 'Nota (opcional)',
-      notePlaceholder: 'Ej. Sin QR / QR vencido',
-      submit: 'Registrar ingreso',
-      submitting: 'Registrando...',
-      error: 'No se pudo registrar el ingreso manual.',
-    },
-    scanner: {
-      startCamera: 'Activar cámara',
-      stopCamera: 'Detener cámara',
-      cameraError: 'No se pudo acceder a la cámara. Usa el ingreso manual o verifica los permisos HTTPS.',
-      manualLabel: 'Código QR manual',
-      manualPlaceholder: 'Pega o escribe el código del pase',
-      validateButton: 'Validar',
-      validating: 'Validando...',
-      scanAnother: 'Escanear otro',
-      allowedTitle: 'Pase válido',
-      deniedTitle: 'Ingreso no permitido',
-      guestLabel: 'Invitado',
-      unitLabel: 'Unidad',
-      typeLabel: 'Tipo',
-      statusLabel: 'Estado',
-      validityLabel: 'Vigencia',
-      docNumLabel: 'Documento (opcional)',
-      docNumPlaceholder: 'Número de documento',
-      noteLabel: 'Nota de excepción (opcional)',
-      notePlaceholder: 'Ej. Autorizado sin documento',
-      confirmEntry: 'Registrar ingreso',
-      confirming: 'Registrando...',
-      entryRecorded: 'Ingreso registrado correctamente.',
-      recordError: 'No se pudo registrar el ingreso.',
-      reasons: {
-        not_found: 'No se encontró un pase con ese código en esta propiedad.',
-        wrong_property: 'El pase pertenece a otra propiedad.',
-        pass_cancelled: 'El pase fue cancelado.',
-        pass_used: 'El pase de uso único ya fue utilizado.',
-        pass_expired: 'El pase está vencido.',
-        not_yet_valid: 'El pase aún no está vigente.',
-        doc_num_or_note_required: 'El invitado no tiene documento registrado. Ingresa el documento o una nota de excepción.',
-        unauthorized: 'No tienes permisos para registrar ingresos.',
-      },
     },
   },
 };
@@ -1138,7 +987,7 @@ const en: Dictionary = {
     },
   },
   guests: {
-    title: 'Guests & Passes',
+    title: 'Guests & passes',
     subtitle: 'Guest registration and QR visit passes per unit.',
     loading: 'Loading guests...',
     loadError: 'Could not load guests.',
@@ -1154,11 +1003,6 @@ const en: Dictionary = {
     maxGuestsColumn: 'Guests',
     detailTitle: 'Pass details',
     qrLabel: 'QR code',
-    downloadQr: 'Download QR',
-    shareQr: 'Share',
-    copyCode: 'Copy code',
-    codeCopied: 'Copied!',
-    shareText: 'Ediflow visitor pass',
     registeredByLabel: 'Registered by',
     companionsLabel: 'Companions',
     passTypes: {
@@ -1182,45 +1026,11 @@ const en: Dictionary = {
       validFromLabel: 'Valid from',
       validToLabel: 'Valid to',
       physicalDescHeading: 'Physical description (required if document is absent)',
-      showPhysicalDesc: 'Show physical description',
-      hidePhysicalDesc: 'Hide physical description',
-      companionPlaceholder: 'Companion name',
-      addCompanion: 'Add',
-      removeCompanion: 'Remove',
-      companionsLockedHint: 'Increase max guests above 1 to add companions.',
-      genderLabel: 'Gender',
-      ageRangeLabel: 'Age range',
-      heightRangeLabel: 'Height',
-      buildLabel: 'Build',
-      genders: {
-        male: 'Male',
-        female: 'Female',
-        other: 'Other',
-        unspecified: 'Unspecified',
-      },
-      ageRanges: {
-        under_18: 'Under 18',
-        '18_25': '18 to 25',
-        '26_35': '26 to 35',
-        '36_50': '36 to 50',
-        '51_65': '51 to 65',
-        over_65: 'Over 65',
-      },
-      heightRanges: {
-        short: 'Short',
-        medium: 'Medium',
-        tall: 'Tall',
-      },
-      builds: {
-        slim: 'Slim',
-        average: 'Average',
-        heavy: 'Heavy',
-      },
       submit: 'Issue pass',
     },
   },
   entries: {
-    title: 'Entries Log',
+    title: 'Entries log',
     subtitle: 'Record of QR entries and manual exception check-ins.',
     loading: 'Loading entries...',
     loadError: 'Could not load entries log.',
@@ -1237,60 +1047,9 @@ const en: Dictionary = {
     recorderColumn: 'Recorded by',
     noteColumn: 'Note',
     insideStatus: 'Inside',
-    checkOutButton: 'Check out',
-    checkingOut: 'Recording...',
     entryTypes: {
       qr: 'QR',
       manual: 'Manual',
-    },
-    manualForm: {
-      heading: 'Record manual entry exception',
-      unitLabel: 'Unit',
-      guestLabel: 'Guest',
-      docNumLabel: 'Document (optional)',
-      docNumPlaceholder: 'Document number',
-      approverLabel: 'Approved by',
-      inAtLabel: 'Check-in date and time',
-      noteLabel: 'Note (optional)',
-      notePlaceholder: 'E.g. No QR / Expired QR',
-      submit: 'Record entry',
-      submitting: 'Recording...',
-      error: 'Could not record the manual entry.',
-    },
-    scanner: {
-      startCamera: 'Start camera',
-      stopCamera: 'Stop camera',
-      cameraError: 'Could not access the camera. Use manual input or check HTTPS permissions.',
-      manualLabel: 'Manual QR code',
-      manualPlaceholder: 'Paste or type the pass code',
-      validateButton: 'Validate',
-      validating: 'Validating...',
-      scanAnother: 'Scan another',
-      allowedTitle: 'Valid pass',
-      deniedTitle: 'Entry denied',
-      guestLabel: 'Guest',
-      unitLabel: 'Unit',
-      typeLabel: 'Type',
-      statusLabel: 'Status',
-      validityLabel: 'Validity',
-      docNumLabel: 'Document (optional)',
-      docNumPlaceholder: 'Document number',
-      noteLabel: 'Exception note (optional)',
-      notePlaceholder: 'E.g. Authorized without ID',
-      confirmEntry: 'Check in',
-      confirming: 'Recording...',
-      entryRecorded: 'Entry recorded successfully.',
-      recordError: 'Could not record the entry.',
-      reasons: {
-        not_found: 'No pass found with that code in this property.',
-        wrong_property: 'The pass belongs to another property.',
-        pass_cancelled: 'The pass was cancelled.',
-        pass_used: 'The single-use pass has already been used.',
-        pass_expired: 'The pass has expired.',
-        not_yet_valid: 'The pass is not valid yet.',
-        doc_num_or_note_required: 'The guest has no document on file. Enter the document or an exception note.',
-        unauthorized: 'You do not have permission to record entries.',
-      },
     },
   },
 };

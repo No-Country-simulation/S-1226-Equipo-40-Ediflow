@@ -535,31 +535,6 @@ export type Database = {
                     },
                 ]
             }
-            platform_admin: {
-                Row: {
-                    created_at: string
-                    id: string
-                    is_active: boolean
-                    updated_at: string
-                    user_id: string
-                }
-                ComputedFields: never
-                Insert: {
-                    created_at?: string
-                    id?: string
-                    is_active?: boolean
-                    updated_at?: string
-                    user_id: string
-                }
-                Update: {
-                    created_at?: string
-                    id?: string
-                    is_active?: boolean
-                    updated_at?: string
-                    user_id?: string
-                }
-                Relationships: []
-            }
             private_unit: {
                 Row: {
                     code: string
@@ -615,7 +590,6 @@ export type Database = {
                     code: string
                     created_at: string
                     id: string
-                    image_url: string | null
                     is_active: boolean
                     name: string
                     updated_at: string
@@ -626,7 +600,6 @@ export type Database = {
                     code: string
                     created_at?: string
                     id?: string
-                    image_url?: string | null
                     is_active?: boolean
                     name: string
                     updated_at?: string
@@ -636,7 +609,6 @@ export type Database = {
                     code?: string
                     created_at?: string
                     id?: string
-                    image_url?: string | null
                     is_active?: boolean
                     name?: string
                     updated_at?: string
@@ -684,226 +656,6 @@ export type Database = {
                         columns: ["property_id"]
                         isOneToOne: false
                         referencedRelation: "property"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            request: {
-                Row: {
-                    affects_unit: boolean
-                    area_id: string | null
-                    assigned_to: string | null
-                    category: string
-                    closed_at: string | null
-                    created_at: string
-                    created_by: string
-                    description: string
-                    id: string
-                    is_general: boolean
-                    priority: string
-                    property_id: string
-                    req_type: string
-                    status: string
-                    title: string
-                    unit_id: string | null
-                    updated_at: string
-                }
-                ComputedFields: never
-                Insert: {
-                    affects_unit?: boolean
-                    area_id?: string | null
-                    assigned_to?: string | null
-                    category: string
-                    closed_at?: string | null
-                    created_at?: string
-                    created_by: string
-                    description: string
-                    id?: string
-                    is_general?: boolean
-                    priority?: string
-                    property_id: string
-                    req_type: string
-                    status?: string
-                    title: string
-                    unit_id?: string | null
-                    updated_at?: string
-                }
-                Update: {
-                    affects_unit?: boolean
-                    area_id?: string | null
-                    assigned_to?: string | null
-                    category?: string
-                    closed_at?: string | null
-                    created_at?: string
-                    created_by?: string
-                    description?: string
-                    id?: string
-                    is_general?: boolean
-                    priority?: string
-                    property_id?: string
-                    req_type?: string
-                    status?: string
-                    title?: string
-                    unit_id?: string | null
-                    updated_at?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "request_area_id_fkey"
-                        columns: ["area_id"]
-                        isOneToOne: false
-                        referencedRelation: "common_area"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_assigned_to_fkey"
-                        columns: ["assigned_to"]
-                        isOneToOne: false
-                        referencedRelation: "contact"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_created_by_fkey"
-                        columns: ["created_by"]
-                        isOneToOne: false
-                        referencedRelation: "contact"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_property_id_fkey"
-                        columns: ["property_id"]
-                        isOneToOne: false
-                        referencedRelation: "property"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_unit_id_fkey"
-                        columns: ["unit_id"]
-                        isOneToOne: false
-                        referencedRelation: "private_unit"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            request_attachment: {
-                Row: {
-                    created_at: string
-                    id: string
-                    property_id: string
-                    request_id: string
-                    storage_path: string
-                    updated_at: string
-                    uploaded_by: string
-                }
-                ComputedFields: never
-                Insert: {
-                    created_at?: string
-                    id?: string
-                    property_id: string
-                    request_id: string
-                    storage_path: string
-                    updated_at?: string
-                    uploaded_by: string
-                }
-                Update: {
-                    created_at?: string
-                    id?: string
-                    property_id?: string
-                    request_id?: string
-                    storage_path?: string
-                    updated_at?: string
-                    uploaded_by?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "request_attachment_property_id_fkey"
-                        columns: ["property_id"]
-                        isOneToOne: false
-                        referencedRelation: "property"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_attachment_request_id_fkey"
-                        columns: ["request_id"]
-                        isOneToOne: false
-                        referencedRelation: "request"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_attachment_request_id_fkey"
-                        columns: ["request_id"]
-                        isOneToOne: false
-                        referencedRelation: "request_general_summary"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_attachment_uploaded_by_fkey"
-                        columns: ["uploaded_by"]
-                        isOneToOne: false
-                        referencedRelation: "contact"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
-            request_comment: {
-                Row: {
-                    author_id: string
-                    body: string
-                    created_at: string
-                    id: string
-                    is_internal: boolean
-                    property_id: string
-                    request_id: string
-                    updated_at: string
-                }
-                ComputedFields: never
-                Insert: {
-                    author_id: string
-                    body: string
-                    created_at?: string
-                    id?: string
-                    is_internal?: boolean
-                    property_id: string
-                    request_id: string
-                    updated_at?: string
-                }
-                Update: {
-                    author_id?: string
-                    body?: string
-                    created_at?: string
-                    id?: string
-                    is_internal?: boolean
-                    property_id?: string
-                    request_id?: string
-                    updated_at?: string
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "request_comment_author_id_fkey"
-                        columns: ["author_id"]
-                        isOneToOne: false
-                        referencedRelation: "contact"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_comment_property_id_fkey"
-                        columns: ["property_id"]
-                        isOneToOne: false
-                        referencedRelation: "property"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_comment_request_id_fkey"
-                        columns: ["request_id"]
-                        isOneToOne: false
-                        referencedRelation: "request"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_comment_request_id_fkey"
-                        columns: ["request_id"]
-                        isOneToOne: false
-                        referencedRelation: "request_general_summary"
                         referencedColumns: ["id"]
                     },
                 ]
@@ -985,55 +737,7 @@ export type Database = {
             }
         }
         Views: {
-            request_general_summary: {
-                Row: {
-                    area_id: string | null
-                    category: string | null
-                    created_at: string | null
-                    id: string | null
-                    property_id: string | null
-                    req_type: string | null
-                    status: string | null
-                    title: string | null
-                }
-                ComputedFields: never
-                Insert: {
-                    area_id?: string | null
-                    category?: string | null
-                    created_at?: string | null
-                    id?: string | null
-                    property_id?: string | null
-                    req_type?: string | null
-                    status?: string | null
-                    title?: string | null
-                }
-                Update: {
-                    area_id?: string | null
-                    category?: string | null
-                    created_at?: string | null
-                    id?: string | null
-                    property_id?: string | null
-                    req_type?: string | null
-                    status?: string | null
-                    title?: string | null
-                }
-                Relationships: [
-                    {
-                        foreignKeyName: "request_area_id_fkey"
-                        columns: ["area_id"]
-                        isOneToOne: false
-                        referencedRelation: "common_area"
-                        referencedColumns: ["id"]
-                    },
-                    {
-                        foreignKeyName: "request_property_id_fkey"
-                        columns: ["property_id"]
-                        isOneToOne: false
-                        referencedRelation: "property"
-                        referencedColumns: ["id"]
-                    },
-                ]
-            }
+            [_ in never]: never
         }
         Functions: {
             current_contact_id: { Args: { p_property_id: string }; Returns: string }
@@ -1045,7 +749,6 @@ export type Database = {
                 Args: { p_property_id: string; p_roles: string[]; p_unit_id: string }
                 Returns: boolean
             }
-            is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
             is_unit_rented: {
                 Args: { p_property_id: string; p_unit_id: string }
                 Returns: boolean

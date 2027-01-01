@@ -12,7 +12,6 @@ import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { listGuestPasses } from '@/features/guests/queries';
-import { InviteGuestModal } from '@/features/guests/components/invite-guest-modal';
 
 interface GuestsPageProps {
   params: Promise<{ id: string }>;
@@ -42,17 +41,7 @@ async function GuestsContent({ params }: GuestsPageProps) {
   }
   const propertyId = propertyRes.data.id;
 
-  const [{ data: passes, error }, { data: unitsData }] = await Promise.all([
-    listGuestPasses(supabase, propertyId),
-    supabase
-      .from('private_unit')
-      .select('id, name')
-      .eq('property_id', propertyId)
-      .eq('is_active', true)
-      .order('name', { ascending: true }),
-  ]);
-
-  const units = unitsData ?? [];
+  const { data: passes, error } = await listGuestPasses(supabase, propertyId);
 
   return (
     <main className="space-y-6 p-6">
@@ -61,41 +50,6 @@ async function GuestsContent({ params }: GuestsPageProps) {
           <h1 className="text-2xl font-semibold text-foreground">{dict.guests.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{dict.guests.subtitle}</p>
         </div>
-        <InviteGuestModal
-          propertyId={propertyId}
-          segment={segment}
-          units={units}
-          labels={{
-            button: dict.guests.newPassButton,
-            heading: dict.guests.form.heading,
-            unitLabel: dict.guests.form.unitLabel,
-            firstNameLabel: dict.guests.form.firstNameLabel,
-            docNumLabel: dict.guests.form.docNumLabel,
-            passTypeLabel: dict.guests.form.passTypeLabel,
-            maxGuestsLabel: dict.guests.form.maxGuestsLabel,
-            companionsLabel: dict.guests.form.companionsLabel,
-            companionPlaceholder: dict.guests.form.companionPlaceholder,
-            addCompanion: dict.guests.form.addCompanion,
-            removeCompanion: dict.guests.form.removeCompanion,
-            companionsLockedHint: dict.guests.form.companionsLockedHint,
-            validFromLabel: dict.guests.form.validFromLabel,
-            validToLabel: dict.guests.form.validToLabel,
-            physicalDescHeading: dict.guests.form.physicalDescHeading,
-            showPhysicalDesc: dict.guests.form.showPhysicalDesc,
-            hidePhysicalDesc: dict.guests.form.hidePhysicalDesc,
-            genderLabel: dict.guests.form.genderLabel,
-            ageRangeLabel: dict.guests.form.ageRangeLabel,
-            heightRangeLabel: dict.guests.form.heightRangeLabel,
-            buildLabel: dict.guests.form.buildLabel,
-            genders: dict.guests.form.genders,
-            ageRanges: dict.guests.form.ageRanges,
-            heightRanges: dict.guests.form.heightRanges,
-            builds: dict.guests.form.builds,
-            submit: dict.guests.form.submit,
-            cancel: dict.common.cancel,
-            passTypes: dict.guests.passTypes,
-          }}
-        />
       </div>
 
       {error ? (
