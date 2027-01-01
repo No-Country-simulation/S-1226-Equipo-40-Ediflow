@@ -8,7 +8,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { createRequest } from '@/features/requests/actions';
+import { addRequestComment, createRequest } from '@/features/requests/actions';
 import { resolveProperty } from '@/features/properties/resolve-property';
 import type { RequestPriority, RequestType } from '@/lib/constants/requests';
 
@@ -162,4 +162,61 @@ export async function updateRequestAction(
 
   revalidatePath(`/properties/${segment}/requests`);
   return { ok: true, error: null };
+}
+
+/**
+ * Adds a public comment or internal note to a request (DEC-08).
+ * @param formData - Submitted form fields.
+ */
+export async function addRequestCommentAction(formData: FormData): Promise<void> {
+  const segment = String(formData.get('propertySegment') ?? '').trim();
+  const requestId = String(formData.get('requestId') ?? '').trim();
+  const unitIdRaw = String(formData.get('unitId') ?? '').trim();
+  const body = String(formData.get('body') ?? '').trim();
+  const isInternal = formData.get('isInternal') === 'on';
+
+  if (!segment || !requestId || !body) {
+    return;
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return;
+  }
+
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return;
+  }
+  const propertyId = propertyRes.data.id;
+
+  const { data: roleRow } = await supabase
+    .from('user_role')
+    .select('contact_id, role')
+    .eq('property_id', propertyId)
+    .eq('user_id', user.id)
+    .eq('status', 'active')
+    .limit(1)
+    .maybeSingle();
+
+  if (!roleRow) {
+    return;
+  }
+
+  await addRequestComment(
+    supabase,
+    { contactId: roleRow.contact_id, role: roleRow.role },
+    {
+      propertyId,
+      unitId: unitIdRaw || null,
+      requestId,
+      body,
+      isInternal,
+    },
+  );
+
+  revalidatePath(`/properties/${segment}/requests/${requestId}`);
 }

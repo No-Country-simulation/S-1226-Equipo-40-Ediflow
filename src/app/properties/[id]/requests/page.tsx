@@ -5,6 +5,7 @@
  */
 
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { connection } from 'next/server';
 import { listGeneralRequestSummaries, listRequests } from '@/features/requests/queries';
 import { CreateRequestModal } from '@/features/requests/components/create-request-modal';
@@ -196,7 +197,12 @@ async function RequestsContent({ params }: RequestsPageProps) {
                 {requests.map((item) => (
                   <tr key={item.id} className="hover:bg-surface-subtle/50">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-foreground">{item.title}</p>
+                      <Link
+                        href={`/properties/${segment}/requests/${item.id}`}
+                        className="font-medium text-foreground hover:text-primary hover:underline"
+                      >
+                        {item.title}
+                      </Link>
                       <p className="text-xs text-muted-foreground">
                         {TYPE_LABELS[locale][item.reqType] ?? item.reqType}
                       </p>
