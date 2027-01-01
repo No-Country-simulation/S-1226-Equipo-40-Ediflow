@@ -41,6 +41,7 @@ export interface Dictionary {
     userRoles: string;
     guests: string;
     entries: string;
+    requests: string;
   };
   settings: {
     title: string;
@@ -403,6 +404,7 @@ const es: Dictionary = {
     userRoles: 'Accesos y roles',
     guests: 'Invitados',
     entries: 'Ingresos',
+    requests: 'Solicitudes',
   },
   settings: {
     title: 'Configuración',
@@ -865,6 +867,7 @@ const en: Dictionary = {
     userRoles: 'Access & roles',
     guests: 'Guests',
     entries: 'Entries',
+    requests: 'Requests',
   },
   settings: {
     title: 'Settings',
