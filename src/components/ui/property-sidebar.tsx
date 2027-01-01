@@ -134,6 +134,7 @@ export function PropertySidebar({
         { key: 'user-roles', href: `${base}/user-roles`, label: navLabels.userRoles, icon: 'user-roles' },
         { key: 'guests', href: `${base}/guests`, label: navLabels.guests, icon: 'contacts' },
         { key: 'entries', href: `${base}/entries`, label: navLabels.entries, icon: 'user-roles' },
+        { key: 'requests', href: `${base}/requests`, label: navLabels.requests, icon: 'settings' },
       ],
     },
   ];

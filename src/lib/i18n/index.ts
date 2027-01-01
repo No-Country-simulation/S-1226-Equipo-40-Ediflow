@@ -41,6 +41,7 @@ export interface Dictionary {
     userRoles: string;
     guests: string;
     entries: string;
+    requests: string;
   };
   settings: {
     title: string;
@@ -307,6 +308,16 @@ export interface Dictionary {
       submit: string;
     };
   };
+  requests: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    visibleTitle: string;
+    empty: string;
+    generalTitle: string;
+    generalEmpty: string;
+  };
   entries: {
     title: string;
     subtitle: string;
@@ -403,6 +414,7 @@ const es: Dictionary = {
     userRoles: 'Accesos y roles',
     guests: 'Invitados',
     entries: 'Ingresos',
+    requests: 'Solicitudes',
   },
   settings: {
     title: 'Configuración',
@@ -757,6 +769,16 @@ const es: Dictionary = {
       submit: 'Emitir pase',
     },
   },
+  requests: {
+    title: 'Solicitudes e Incidentes',
+    subtitle: 'Seguimiento de solicitudes, mantenimiento e incidentes de la propiedad.',
+    loading: 'Cargando solicitudes...',
+    loadError: 'No se pudieron cargar las solicitudes.',
+    visibleTitle: 'Tus solicitudes visibles',
+    empty: 'No hay solicitudes registradas.',
+    generalTitle: 'Resumen general y de áreas comunes',
+    generalEmpty: 'No hay reportes generales.',
+  },
   entries: {
     title: 'Bitácora de Ingresos',
     subtitle: 'Registro de entradas por QR e ingresos manuales de excepción.',
@@ -865,6 +887,7 @@ const en: Dictionary = {
     userRoles: 'Access & roles',
     guests: 'Guests',
     entries: 'Entries',
+    requests: 'Requests',
   },
   settings: {
     title: 'Settings',
@@ -1218,6 +1241,16 @@ const en: Dictionary = {
       },
       submit: 'Issue pass',
     },
+  },
+  requests: {
+    title: 'Requests & Incidents',
+    subtitle: 'Track property requests, maintenance, and incidents.',
+    loading: 'Loading requests...',
+    loadError: 'Could not load requests.',
+    visibleTitle: 'Your visible requests',
+    empty: 'No requests found.',
+    generalTitle: 'General & common area summary',
+    generalEmpty: 'No general reports.',
   },
   entries: {
     title: 'Entries Log',

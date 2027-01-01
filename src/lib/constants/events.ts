@@ -24,6 +24,11 @@ export const ACTIVITY_EVENT_TYPES = [
   'guest_registered',
   'guest_pass_cancelled',
   'entry_recorded',
+  'request_created',
+  'request_assigned',
+  'request_status_changed',
+  'request_comment_added',
+  'request_closed',
 ] as const;
 
 export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];
@@ -48,4 +53,9 @@ export const ACTIVITY_EVENT = {
   GUEST_REGISTERED: 'guest_registered',
   GUEST_PASS_CANCELLED: 'guest_pass_cancelled',
   ENTRY_RECORDED: 'entry_recorded',
+  REQUEST_CREATED: 'request_created',
+  REQUEST_ASSIGNED: 'request_assigned',
+  REQUEST_STATUS_CHANGED: 'request_status_changed',
+  REQUEST_COMMENT_ADDED: 'request_comment_added',
+  REQUEST_CLOSED: 'request_closed',
 } as const satisfies Record<string, ActivityEventType>;
