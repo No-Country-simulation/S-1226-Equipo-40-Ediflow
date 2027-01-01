@@ -8,9 +8,10 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { addRequestComment, createRequest } from '@/features/requests/actions';
+import { addRequestComment, createRequest, updateRequestStatus } from '@/features/requests/actions';
 import { resolveProperty } from '@/features/properties/resolve-property';
-import type { RequestPriority, RequestType } from '@/lib/constants/requests';
+import { ACTIVITY_EVENT } from '@/lib/constants/events';
+import type { RequestPriority, RequestStatus, RequestType } from '@/lib/constants/requests';
 
 export interface CreateRequestActionState {
   ok: boolean;
@@ -219,4 +220,133 @@ export async function addRequestCommentAction(formData: FormData): Promise<void>
   );
 
   revalidatePath(`/properties/${segment}/requests/${requestId}`);
+}
+
+/**
+ * Transitions a request status from the detail screen (SCR-03), enforcing DEC-03.
+ * @param formData - Submitted form fields.
+ */
+export async function changeRequestStatusAction(formData: FormData): Promise<void> {
+  const segment = String(formData.get('propertySegment') ?? '').trim();
+  const requestId = String(formData.get('requestId') ?? '').trim();
+  const unitIdRaw = String(formData.get('unitId') ?? '').trim();
+  const currentStatus = String(formData.get('currentStatus') ?? '').trim() as RequestStatus;
+  const nextStatus = String(formData.get('nextStatus') ?? '').trim() as RequestStatus;
+  const assignedToRaw = String(formData.get('assignedTo') ?? '').trim();
+
+  if (!segment || !requestId || !currentStatus || !nextStatus) {
+    return;
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return;
+  }
+
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return;
+  }
+  const propertyId = propertyRes.data.id;
+
+  const { data: roleRow } = await supabase
+    .from('user_role')
+    .select('contact_id, role')
+    .eq('property_id', propertyId)
+    .eq('user_id', user.id)
+    .eq('status', 'active')
+    .limit(1)
+    .maybeSingle();
+
+  if (!roleRow) {
+    return;
+  }
+
+  await updateRequestStatus(
+    supabase,
+    { contactId: roleRow.contact_id, role: roleRow.role },
+    {
+      propertyId,
+      unitId: unitIdRaw || null,
+      requestId,
+      currentStatus,
+      nextStatus,
+      assignedToContactId: assignedToRaw || null,
+    },
+  );
+
+  revalidatePath(`/properties/${segment}/requests/${requestId}`);
+  revalidatePath(`/properties/${segment}/requests`);
+}
+
+/**
+ * Assigns or reassigns a responsible contact (manager, staff, or provider) to a request.
+ * Logs request_assigned in activity_event without sensitive personal data.
+ * @param formData - Submitted form fields.
+ */
+export async function assignRequestAction(formData: FormData): Promise<void> {
+  const segment = String(formData.get('propertySegment') ?? '').trim();
+  const requestId = String(formData.get('requestId') ?? '').trim();
+  const unitIdRaw = String(formData.get('unitId') ?? '').trim();
+  const assignedToRaw = String(formData.get('assignedTo') ?? '').trim();
+
+  if (!segment || !requestId) {
+    return;
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return;
+  }
+
+  const propertyRes = await resolveProperty(supabase, segment);
+  if (propertyRes.error || !propertyRes.data) {
+    return;
+  }
+  const propertyId = propertyRes.data.id;
+
+  const { data: roleRow } = await supabase
+    .from('user_role')
+    .select('contact_id, role')
+    .eq('property_id', propertyId)
+    .eq('user_id', user.id)
+    .eq('status', 'active')
+    .limit(1)
+    .maybeSingle();
+
+  if (!roleRow || (roleRow.role !== 'manager' && roleRow.role !== 'staff')) {
+    return;
+  }
+
+  const assignedTo = assignedToRaw || null;
+  const { error } = await supabase
+    .from('request')
+    .update({ assigned_to: assignedTo })
+    .eq('id', requestId)
+    .eq('property_id', propertyId);
+
+  if (error) {
+    return;
+  }
+
+  await supabase.from('activity_event').insert({
+    property_id: propertyId,
+    unit_id: unitIdRaw || null,
+    actor_id: roleRow.contact_id,
+    event_type: ACTIVITY_EVENT.REQUEST_ASSIGNED,
+    ref_type: 'request',
+    ref_id: requestId,
+    detail: {
+      assigned_to: assignedTo,
+    },
+  });
+
+  revalidatePath(`/properties/${segment}/requests/${requestId}`);
+  revalidatePath(`/properties/${segment}/requests`);
 }

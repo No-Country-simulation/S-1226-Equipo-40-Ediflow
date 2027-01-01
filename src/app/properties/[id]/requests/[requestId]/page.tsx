@@ -8,8 +8,18 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { listRequestComments } from '@/features/requests/queries';
-import { addRequestCommentAction } from '@/features/requests/server-actions';
+import {
+  addRequestCommentAction,
+  assignRequestAction,
+  changeRequestStatusAction,
+} from '@/features/requests/server-actions';
 import { resolveProperty } from '@/features/properties/resolve-property';
+import {
+  ALLOWED_REQUEST_TRANSITIONS,
+  canActorResolveRequest,
+  REQUEST_STATUS,
+  type RequestStatus,
+} from '@/lib/constants/requests';
 import { getServerLocale } from '@/lib/i18n/server';
 import { createClient } from '@/lib/supabase/server';
 
@@ -65,7 +75,7 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: request }, commentsRes, eventsRes, roleRes] = await Promise.all([
+  const [{ data: request }, commentsRes, eventsRes, roleRes, assigneesRes] = await Promise.all([
     supabase
       .from('request')
       .select('*')
@@ -83,13 +93,19 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
     user
       ? supabase
           .from('user_role')
-          .select('role')
+          .select('contact_id, role')
           .eq('property_id', propertyId)
           .eq('user_id', user.id)
           .eq('status', 'active')
           .limit(1)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from('contact_relationship')
+      .select('contact_id, role, contact ( display_name )')
+      .eq('property_id', propertyId)
+      .in('role', ['manager', 'staff', 'provider'])
+      .is('valid_to', null),
   ]);
 
   if (!request) {
@@ -105,9 +121,29 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
     );
   }
 
-  const canPostInternal = roleRes.data?.role === 'manager' || roleRes.data?.role === 'staff';
+  const actorRole = roleRes.data?.role ?? '';
+  const actorContactId = roleRes.data?.contact_id ?? '';
+  const canManage = actorRole === 'manager' || actorRole === 'staff';
+  const canPostInternal = canManage;
   const comments = commentsRes.data ?? [];
   const events = eventsRes.data ?? [];
+
+  const assigneeOptions = (assigneesRes.data ?? []).map((row) => {
+    const contactRel = row.contact as { display_name: string } | null;
+    return {
+      id: row.contact_id,
+      role: row.role,
+      name: contactRel?.display_name ?? row.contact_id,
+    };
+  });
+
+  const currentStatus = request.status as RequestStatus;
+  const nextStatuses = ALLOWED_REQUEST_TRANSITIONS[currentStatus].filter((target) => {
+    if (target === REQUEST_STATUS.CLOSED_RESOLVED) {
+      return canActorResolveRequest(actorRole, actorContactId, request.assigned_to);
+    }
+    return true;
+  });
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6">
@@ -154,6 +190,67 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
           ) : null}
         </dl>
       </section>
+
+      {canManage ? (
+        <section className="grid gap-4 rounded-lg border border-border bg-surface-card p-6 sm:grid-cols-2">
+          <form action={assignRequestAction} className="space-y-3">
+            <input type="hidden" name="propertySegment" value={segment} />
+            <input type="hidden" name="requestId" value={request.id} />
+            <input type="hidden" name="unitId" value={request.unit_id ?? ''} />
+            <label className="block space-y-1 text-xs font-medium text-foreground">
+              <span>{isEs ? 'Responsable asignado' : 'Assigned to'}</span>
+              <select
+                name="assignedTo"
+                defaultValue={request.assigned_to ?? ''}
+                className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm"
+              >
+                <option value="">{isEs ? 'Sin asignar' : 'Unassigned'}</option>
+                {assigneeOptions.map((opt) => (
+                  <option key={`${opt.id}-${opt.role}`} value={opt.id}>
+                    {opt.name} ({opt.role})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="submit"
+              className="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface-card px-3.5 text-xs font-semibold text-foreground hover:bg-surface-subtle"
+            >
+              {isEs ? 'Guardar asignación' : 'Save assignment'}
+            </button>
+          </form>
+
+          {nextStatuses.length > 0 ? (
+            <form action={changeRequestStatusAction} className="space-y-3">
+              <input type="hidden" name="propertySegment" value={segment} />
+              <input type="hidden" name="requestId" value={request.id} />
+              <input type="hidden" name="unitId" value={request.unit_id ?? ''} />
+              <input type="hidden" name="currentStatus" value={request.status} />
+              <input type="hidden" name="assignedTo" value={request.assigned_to ?? ''} />
+              <label className="block space-y-1 text-xs font-medium text-foreground">
+                <span>{isEs ? 'Cambiar estado' : 'Change status'}</span>
+                <select
+                  name="nextStatus"
+                  defaultValue={nextStatuses[0]}
+                  className="w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm"
+                >
+                  {nextStatuses.map((st) => (
+                    <option key={st} value={st}>
+                      {STATUS_LABELS[locale][st] ?? st}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+              >
+                {isEs ? 'Actualizar estado' : 'Update status'}
+              </button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="space-y-4 rounded-lg border border-border bg-surface-card p-6">
         <h2 className="text-lg font-medium">{isEs ? 'Comentarios y notas' : 'Comments & notes'}</h2>
