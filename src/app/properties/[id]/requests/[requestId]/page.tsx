@@ -149,14 +149,22 @@ async function RequestDetailContent({ params }: RequestDetailPageProps) {
     }),
   );
 
-  const assigneeOptions = (assigneesRes.data ?? []).map((row) => {
+  const seenAssignees = new Set<string>();
+  const assigneeOptions = (assigneesRes.data ?? []).reduce<
+    { id: string; role: string; name: string }[]
+  >((acc, row) => {
+    if (seenAssignees.has(row.contact_id)) {
+      return acc;
+    }
+    seenAssignees.add(row.contact_id);
     const contactRel = row.contact as { display_name: string } | null;
-    return {
+    acc.push({
       id: row.contact_id,
       role: row.role,
       name: contactRel?.display_name ?? row.contact_id,
-    };
-  });
+    });
+    return acc;
+  }, []);
 
   const currentStatus = request.status as RequestStatus;
   const nextStatuses = ALLOWED_REQUEST_TRANSITIONS[currentStatus].filter((target) => {
