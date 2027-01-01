@@ -12,6 +12,8 @@ import { resolveProperty } from '@/features/properties/resolve-property';
 import { getDictionary } from '@/lib/i18n';
 import { getServerLocale } from '@/lib/i18n/server';
 import { listEntryLogs } from '@/features/entries/queries';
+import { CheckOutButton } from '@/features/entries/components/check-out-button';
+import { ManualEntryModal } from '@/features/entries/components/manual-entry-modal';
 
 interface EntriesPageProps {
   params: Promise<{ id: string }>;
@@ -41,7 +43,25 @@ async function EntriesContent({ params }: EntriesPageProps) {
   }
   const propertyId = propertyRes.data.id;
 
-  const { data: entries, error } = await listEntryLogs(supabase, propertyId);
+  const [{ data: entries, error }, { data: unitsData }, { data: contactsData }] =
+    await Promise.all([
+      listEntryLogs(supabase, propertyId),
+      supabase
+        .from('private_unit')
+        .select('id, name')
+        .eq('property_id', propertyId)
+        .eq('is_active', true)
+        .order('name', { ascending: true }),
+      supabase
+        .from('contact')
+        .select('id, display_name')
+        .eq('property_id', propertyId)
+        .eq('is_active', true)
+        .order('display_name', { ascending: true }),
+    ]);
+
+  const unitOptions = (unitsData ?? []).map((u) => ({ id: u.id, label: u.name }));
+  const contactOptions = (contactsData ?? []).map((c) => ({ id: c.id, label: c.display_name }));
 
   return (
     <main className="space-y-6 p-6">
@@ -50,12 +70,24 @@ async function EntriesContent({ params }: EntriesPageProps) {
           <h1 className="text-2xl font-semibold text-foreground">{dict.entries.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{dict.entries.subtitle}</p>
         </div>
-        <Link
-          href={`/properties/${segment}/entries/scan`}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-        >
-          {dict.entries.scanTitle}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <ManualEntryModal
+            propertyId={propertyId}
+            units={unitOptions}
+            contacts={contactOptions}
+            labels={{
+              button: dict.entries.manualEntryButton,
+              ...dict.entries.manualForm,
+              cancel: dict.common.cancel,
+            }}
+          />
+          <Link
+            href={`/properties/${segment}/entries/scan`}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+          >
+            {dict.entries.scanTitle}
+          </Link>
+        </div>
       </div>
 
       {error ? (
@@ -94,7 +126,19 @@ async function EntriesContent({ params }: EntriesPageProps) {
                     {new Date(entry.inAt).toLocaleString()}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {entry.outAt ? new Date(entry.outAt).toLocaleString() : dict.entries.insideStatus}
+                    {entry.outAt ? (
+                      new Date(entry.outAt).toLocaleString()
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>{dict.entries.insideStatus}</span>
+                        <CheckOutButton
+                          propertyId={propertyId}
+                          entryId={entry.id}
+                          label={dict.entries.checkOutButton}
+                          loadingLabel={dict.entries.checkingOut}
+                        />
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-foreground">{entry.apprByName}</td>
                   <td className="px-4 py-3 text-foreground">{entry.recByName}</td>
