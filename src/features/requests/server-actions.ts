@@ -366,6 +366,9 @@ export async function assignRequestAction(formData: FormData): Promise<void> {
   const requestId = String(formData.get('requestId') ?? '').trim();
   const unitIdRaw = String(formData.get('unitId') ?? '').trim();
   const assignedToRaw = String(formData.get('assignedTo') ?? '').trim();
+  const dueAtRaw = String(formData.get('dueAt') ?? '').trim();
+  const parsedDueAt = dueAtRaw ? new Date(dueAtRaw) : null;
+  const dueAt = parsedDueAt && !Number.isNaN(parsedDueAt.getTime()) ? parsedDueAt.toISOString() : null;
 
   if (!segment || !requestId) {
     return;
@@ -401,7 +404,7 @@ export async function assignRequestAction(formData: FormData): Promise<void> {
   const assignedTo = assignedToRaw || null;
   const { error } = await supabase
     .from('request')
-    .update({ assigned_to: assignedTo })
+    .update({ assigned_to: assignedTo, due_at: dueAt })
     .eq('id', requestId)
     .eq('property_id', propertyId);
 
@@ -422,5 +425,6 @@ export async function assignRequestAction(formData: FormData): Promise<void> {
   });
 
   revalidatePath(`/properties/${segment}/requests/${requestId}`);
+  revalidatePath(`/properties/${segment}/requests/${requestId}/manage`);
   revalidatePath(`/properties/${segment}/requests`);
 }

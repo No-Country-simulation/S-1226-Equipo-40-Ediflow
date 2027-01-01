@@ -373,9 +373,9 @@ async function RequestsContent({ params, searchParams }: RequestsPageProps) {
                         ) : null}
                         {canAssign ? (
                           <Link
-                            href={`/properties/${segment}/requests/${item.id}#assign`}
-                            title={locale === 'es' ? 'Asignar responsable' : 'Assign responsible'}
-                            aria-label={locale === 'es' ? 'Asignar responsable' : 'Assign responsible'}
+                            href={`/properties/${segment}/requests/${item.id}/manage`}
+                            title={locale === 'es' ? 'Asignar y gestionar' : 'Assign & manage'}
+                            aria-label={locale === 'es' ? 'Asignar y gestionar' : 'Assign & manage'}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface-card text-muted-foreground transition-colors hover:border-primary hover:bg-surface-subtle hover:text-foreground"
                           >
                             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
