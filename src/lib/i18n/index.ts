@@ -308,6 +308,16 @@ export interface Dictionary {
       submit: string;
     };
   };
+  requests: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    visibleTitle: string;
+    empty: string;
+    generalTitle: string;
+    generalEmpty: string;
+  };
   entries: {
     title: string;
     subtitle: string;
@@ -758,6 +768,16 @@ const es: Dictionary = {
       },
       submit: 'Emitir pase',
     },
+  },
+  requests: {
+    title: 'Solicitudes e Incidentes',
+    subtitle: 'Seguimiento de solicitudes, mantenimiento e incidentes de la propiedad.',
+    loading: 'Cargando solicitudes...',
+    loadError: 'No se pudieron cargar las solicitudes.',
+    visibleTitle: 'Tus solicitudes visibles',
+    empty: 'No hay solicitudes registradas.',
+    generalTitle: 'Resumen general y de áreas comunes',
+    generalEmpty: 'No hay reportes generales.',
   },
   entries: {
     title: 'Bitácora de Ingresos',
@@ -1221,6 +1241,16 @@ const en: Dictionary = {
       },
       submit: 'Issue pass',
     },
+  },
+  requests: {
+    title: 'Requests & Incidents',
+    subtitle: 'Track property requests, maintenance, and incidents.',
+    loading: 'Loading requests...',
+    loadError: 'Could not load requests.',
+    visibleTitle: 'Your visible requests',
+    empty: 'No requests found.',
+    generalTitle: 'General & common area summary',
+    generalEmpty: 'No general reports.',
   },
   entries: {
     title: 'Entries Log',
